@@ -1,7 +1,7 @@
 {
   "name": "zeitrechner-desktop",
   "productName": "Zeitrechner",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Zeitrechner / Time Converter als Windows-Programm",
   "main": "main.js",
   "private": true,
