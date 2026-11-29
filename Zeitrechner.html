@@ -64,6 +64,11 @@
   .wt-box .lbl { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
   .wt-box .big { font-size: 24px; font-weight: 700; font-family: Consolas, "Cascadia Mono", monospace; margin-top: 4px; }
   .neg { color: #dc2626; }
+  .wt-read { margin-top: 8px; font-size: 14px; display: flex; gap: 4px 14px; flex-wrap: wrap; align-items: baseline; min-height: 1.4em; }
+  button.link { background: none; border: none; padding: 0; color: var(--accent); font-weight: 600; text-decoration: underline; cursor: pointer; }
+  button.link:hover { background: none; color: var(--accent-dark); }
+  .hint { font-size: 12px; color: var(--muted); margin: 8px 0 0; }
+  [hidden] { display: none !important; }
 
   /* Druck / PDF */
   .print-only { display: none; }
@@ -135,10 +140,15 @@
         </div>
         <button id="wtAdd" title="Aktuellen Stundenwert ins Protokoll übernehmen">+ Ins Protokoll</button>
       </div>
+      <div class="wt-read">
+        <span id="wtReadText"></span>
+        <button type="button" class="link" id="wtAlt" hidden></button>
+      </div>
       <div class="radio">
         <label><input type="radio" name="wtMode" value="dec" checked> Dezimalstunden (4,25 = 4 Std 15 Min)</label>
         <label><input type="radio" name="wtMode" value="hm"> Stunden,Minuten (4,15 = 4 Std 15 Min)</label>
       </div>
+      <p class="hint">Doppelpunkt (4:15) = immer Stunden:Minuten. Komma (4,25) = je nach Modus. Tipp: Im Zweifel den Doppelpunkt verwenden.</p>
       <div class="error" id="wtErr"></div>
       <div class="wt-out">
         <div class="wt-box"><div class="lbl">Stunden:Minuten</div><div class="big" id="wtHM">–</div></div>
@@ -293,7 +303,7 @@
   const wtMode = () => document.querySelector('input[name="wtMode"]:checked').value;
 
   // Liefert { min } (Gesamtminuten mit Vorzeichen), { error } oder { empty }
-  function wtParse(str) {
+  function wtParse(str, mode) {
     let s = str.trim().replace(/\s/g, '').replace('−', '-');
     if (s === '') return { empty: true };
     let sign = 1;
@@ -307,13 +317,13 @@
       return { min: sign * (parseInt(m[1] || '0', 10) * 60 + min) };
     }
 
-    if (wtMode() === 'hm') {
+    if (mode === 'hm') {
       m = s.match(/^(\d*)(?:[,.](\d*))?$/);
       if (!m || (!m[1] && !m[2])) return { error: 'Bitte einen Wert wie 4,15 oder 4:15 eingeben.' };
       const mm = m[2] || '';
       if (mm.length !== 0 && mm.length !== 2) return { error: 'Minuten bitte zweistellig angeben, z. B. 4,05 oder 4,50.' };
       const min = mm ? parseInt(mm, 10) : 0;
-      if (min > 59) return { error: 'Minuten müssen zwischen 0 und 59 liegen.' };
+      if (min > 59) return { error: `${min} Minuten gibt es nicht: Im Modus Stunden,Minuten sind nur 0 bis 59 Minuten erlaubt.` };
       return { min: sign * (parseInt(m[1] || '0', 10) * 60 + min) };
     }
 
@@ -340,9 +350,37 @@
     };
   }
 
+  const WT_MODE_NAME = { dec: 'Dezimalstunden', hm: 'Stunden,Minuten', colon: 'Doppelpunkt = Stunden:Minuten' };
+
+  // Kurzform wie "4 Std 9 Min"
+  function wtDescribe(totalMin) {
+    const abs = Math.abs(totalMin), r = Math.round(abs);
+    const sg = totalMin < 0 && r > 0 ? '−' : '';
+    return (Math.abs(abs - r) > 1e-6 ? 'ca. ' : '') + sg + Math.floor(r / 60) + ' Std ' + (r % 60) + ' Min';
+  }
+
   function wtRender() {
-    const p = wtParse(wtEl.value);
+    const mode = wtMode();
+    const p = wtParse(wtEl.value, mode);
+    const kind = wtEl.value.includes(':') ? 'colon' : mode;
     $('wtErr').textContent = p.error || '';
+
+    // Wie wurde die Eingabe verstanden?
+    $('wtReadText').textContent = p.min === undefined ? '' : `Gelesen als: ${wtDescribe(p.min)} (${WT_MODE_NAME[kind]})`;
+
+    // Andere Lesart anbieten, wenn sie gültig ist und etwas anderes ergibt
+    const other = mode === 'dec' ? 'hm' : 'dec';
+    const q = kind === 'colon' ? {} : wtParse(wtEl.value, other);
+    const alt = $('wtAlt');
+    if (q.min !== undefined && (p.min === undefined || Math.abs(q.min - p.min) > 1e-6)) {
+      alt.textContent = `Meintest du ${wtDescribe(q.min)}?`;
+      alt.title = `Zum Modus „${WT_MODE_NAME[other]}“ wechseln`;
+      alt.dataset.mode = other;
+      alt.hidden = false;
+    } else {
+      alt.hidden = true;
+    }
+
     if (p.min === undefined) {
       $('wtHM').textContent = $('wtDec').textContent = '–';
       $('wtText').textContent = '';
@@ -352,7 +390,8 @@
     $('wtHM').textContent = f.hm;
     $('wtDec').textContent = f.dec;
     ['wtHM', 'wtDec'].forEach(id => $(id).classList.toggle('neg', f.neg));
-    $('wtText').innerHTML = '<b>Lesbar:</b> ' + f.text;
+    $('wtText').innerHTML = '<b>Lesbar:</b> ' + f.text
+      + '<p class="hint">Dezimalstunden werden oft auf Lohnzetteln und Zeitkonten verwendet.</p>';
     return f;
   }
 
@@ -371,6 +410,11 @@
   wtEl.addEventListener('keydown', e => { if (e.key === 'Enter') $('wtAdd').click(); });
   wtEl.addEventListener('input', wtRender);
   document.querySelectorAll('input[name="wtMode"]').forEach(el => el.addEventListener('change', wtRender));
+  $('wtAlt').addEventListener('click', () => {
+    document.querySelector(`input[name="wtMode"][value="${$('wtAlt').dataset.mode}"]`).checked = true;
+    wtRender();
+    wtEl.focus();
+  });
   wtRender();
 
   valEl.addEventListener('keydown', e => { if (e.key === 'Enter') $('addLog').click(); });
