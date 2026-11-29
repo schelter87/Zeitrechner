@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zeitrechner</title>
+<style>
+  :root {
+    --bg: #f4f5f7; --card: #ffffff; --text: #1d2330; --muted: #6b7280;
+    --accent: #2563eb; --accent-dark: #1d4ed8; --border: #e2e5ea; --hl: #eef4ff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif; font-size: 15px;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 32px 16px 48px; }
+  h1 { margin: 0 0 4px; font-size: 28px; }
+  .sub { color: var(--muted); margin: 0 0 24px; }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 20px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,.04);
+  }
+  .inputs { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+  .field { display: flex; flex-direction: column; gap: 6px; flex: 1 1 180px; }
+  label { font-size: 13px; color: var(--muted); font-weight: 600; }
+  input, select {
+    font: inherit; padding: 10px 12px; border: 1px solid var(--border);
+    border-radius: 8px; background: #fff; color: var(--text); width: 100%;
+  }
+  input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: transparent; }
+  button {
+    font: inherit; font-weight: 600; padding: 10px 16px; border-radius: 8px;
+    border: 1px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer;
+  }
+  button:hover { background: var(--accent-dark); }
+  button.ghost { background: #fff; color: var(--accent); }
+  button.ghost:hover { background: var(--hl); }
+  button.danger { border-color: #dc2626; background: #fff; color: #dc2626; }
+  button.danger:hover { background: #fef2f2; }
+  .opts { margin-top: 12px; font-size: 13px; color: var(--muted); display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+  .opts select { width: auto; padding: 6px 8px; }
+  .error { color: #dc2626; margin-top: 10px; font-size: 14px; min-height: 1em; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+  th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; font-family: Consolas, "Cascadia Mono", monospace; }
+  tr.src td { background: var(--hl); font-weight: 600; }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+  .readable { margin-top: 14px; padding: 12px; background: var(--hl); border-radius: 8px; }
+  .log-entry { border-top: 1px solid var(--border); padding: 12px 0; }
+  .log-entry:first-child { border-top: none; }
+  .log-head { font-weight: 600; margin-bottom: 4px; }
+  .log-time { color: var(--muted); font-size: 12px; }
+  .log-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 2px 16px; font-size: 13px; margin-top: 6px; }
+  .log-grid span b { font-family: Consolas, monospace; font-weight: 600; }
+  .empty { color: var(--muted); font-style: italic; }
+  h2 { font-size: 18px; margin: 0 0 12px; }
+
+  /* Druck / PDF */
+  .print-only { display: none; }
+  @media print {
+    body { background: #fff; font-size: 12px; }
+    .no-print { display: none !important; }
+    .print-only { display: block; }
+    .wrap { padding: 0; max-width: none; }
+    .card { border: none; box-shadow: none; padding: 0; margin-bottom: 12px; }
+    .log-entry { page-break-inside: avoid; }
+    .log-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="print-only">
+    <h1>Protokoll – Zeitumrechnung</h1>
+    <p class="sub" id="printDate"></p>
+  </div>
+
+  <div class="no-print">
+    <h1>Zeitrechner</h1>
+    <p class="sub">Wert eingeben und Einheit wählen. Alle anderen Einheiten werden sofort berechnet.</p>
+
+    <div class="card">
+      <div class="inputs">
+        <div class="field">
+          <label for="val">Wert</label>
+          <input id="val" type="text" inputmode="decimal" value="24" autofocus>
+        </div>
+        <div class="field">
+          <label for="unit">Einheit</label>
+          <select id="unit"></select>
+        </div>
+        <button id="addLog" title="Aktuelle Berechnung ins Protokoll übernehmen">+ Ins Protokoll</button>
+      </div>
+      <div class="opts">
+        <span>Jahreslänge:
+          <select id="yearMode">
+            <option value="365.25">365,25 Tage (Durchschnitt inkl. Schaltjahre)</option>
+            <option value="365">365 Tage</option>
+            <option value="365.2425">365,2425 Tage (gregorianisch)</option>
+          </select>
+        </span>
+        <span>Nachkommastellen:
+          <select id="decimals">
+            <option>0</option><option>2</option><option selected>4</option><option>6</option><option>10</option>
+          </select>
+        </span>
+      </div>
+      <div class="error" id="err"></div>
+
+      <table>
+        <thead><tr><th>Einheit</th><th style="text-align:right">Ergebnis</th></tr></thead>
+        <tbody id="results"></tbody>
+      </table>
+      <div class="readable" id="readable"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Protokoll</h2>
+    <div id="log"><p class="empty">Noch keine Einträge. Klicke auf „+ Ins Protokoll“.</p></div>
+    <div class="actions no-print">
+      <button id="pdf">📄 PDF-Protokoll erstellen / Drucken</button>
+      <button class="danger" id="clear">Protokoll leeren</button>
+    </div>
+  </div>
+
+  <p class="sub no-print" style="font-size:12px">
+    Hinweis: Im Druckdialog als Ziel „Als PDF speichern“ bzw. „Microsoft Print to PDF“ wählen, um eine PDF-Datei zu erhalten.
+    Monate werden als 1/12 Jahr gerechnet.
+  </p>
+</div>
+
+<script>
+  // Alle Faktoren in Sekunden; Jahr-abhängige Einheiten werden dynamisch berechnet
+  const UNITS = [
+    { id: 'ms',  name: 'Millisekunden', sec: () => 0.001 },
+    { id: 's',   name: 'Sekunden',      sec: () => 1 },
+    { id: 'min', name: 'Minuten',       sec: () => 60 },
+    { id: 'h',   name: 'Stunden',       sec: () => 3600 },
+    { id: 'd',   name: 'Tage',          sec: () => 86400 },
+    { id: 'w',   name: 'Wochen',        sec: () => 604800 },
+    { id: 'mo',  name: 'Monate',        sec: y => y * 86400 / 12 },
+    { id: 'y',   name: 'Jahre',         sec: y => y * 86400 },
+    { id: 'dec', name: 'Jahrzehnte',    sec: y => y * 86400 * 10 },
+    { id: 'c',   name: 'Jahrhunderte',  sec: y => y * 86400 * 100 },
+  ];
+
+  const $ = id => document.getElementById(id);
+  const valEl = $('val'), unitEl = $('unit'), yearEl = $('yearMode'), decEl = $('decimals');
+  let log = [];
+
+  UNITS.forEach(u => {
+    const o = document.createElement('option');
+    o.value = u.id; o.textContent = u.name;
+    if (u.id === 'h') o.selected = true;
+    unitEl.appendChild(o);
+  });
+
+  function parseNum(str) {
+    let s = str.trim().replace(/\s/g, '');
+    if (s === '') return NaN;
+    // deutsches Format: 1.234,5 -> 1234.5
+    if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
+    return /^[-+]?\d*\.?\d+(e[-+]?\d+)?$/i.test(s) ? parseFloat(s) : NaN;
+  }
+
+  function fmt(n, dec) {
+    if (!isFinite(n)) return '–';
+    if (n !== 0 && Math.abs(n) < Math.pow(10, -dec)) {
+      return n.toExponential(3).replace('.', ',');
+    }
+    return n.toLocaleString('de-DE', { minimumFractionDigits: 0, maximumFractionDigits: dec });
+  }
+
+  function readable(totalSec, y) {
+    if (!isFinite(totalSec)) return '';
+    const neg = totalSec < 0; let s = Math.abs(totalSec);
+    const parts = [];
+    const steps = [
+      ['Jahr', 'Jahre', y * 86400], ['Tag', 'Tage', 86400],
+      ['Stunde', 'Stunden', 3600], ['Minute', 'Minuten', 60],
+    ];
+    for (const [sg, pl, f] of steps) {
+      const n = Math.floor(s / f);
+      if (n > 0) { parts.push(n.toLocaleString('de-DE') + ' ' + (n === 1 ? sg : pl)); s -= n * f; }
+    }
+    const rs = Math.round(s * 1000) / 1000;
+    if (rs > 0 || parts.length === 0) parts.push(rs.toLocaleString('de-DE') + ' ' + (rs === 1 ? 'Sekunde' : 'Sekunden'));
+    return (neg ? '− ' : '') + parts.join(', ');
+  }
+
+  function compute() {
+    const v = parseNum(valEl.value);
+    const y = parseFloat(yearEl.value);
+    const unit = UNITS.find(u => u.id === unitEl.value);
+    if (isNaN(v)) return null;
+    const totalSec = v * unit.sec(y);
+    return {
+      value: v, unit, y, totalSec,
+      rows: UNITS.map(u => ({ u, val: totalSec / u.sec(y) })),
+    };
+  }
+
+  function render() {
+    const dec = parseInt(decEl.value, 10);
+    const r = compute();
+    const tbody = $('results');
+    tbody.innerHTML = '';
+    if (!r) {
+      $('err').textContent = valEl.value.trim() ? 'Bitte eine gültige Zahl eingeben (z. B. 12,5).' : '';
+      $('readable').textContent = '';
+      return;
+    }
+    $('err').textContent = '';
+    r.rows.forEach(({ u, val }) => {
+      const tr = document.createElement('tr');
+      if (u.id === r.unit.id) tr.className = 'src';
+      tr.innerHTML = `<td>${u.name}</td><td class="num">${fmt(val, dec)}</td>`;
+      tbody.appendChild(tr);
+    });
+    $('readable').innerHTML = '<b>Lesbar:</b> ' + readable(r.totalSec, r.y);
+  }
+
+  function renderLog() {
+    const el = $('log');
+    if (!log.length) { el.innerHTML = '<p class="empty">Noch keine Einträge. Klicke auf „+ Ins Protokoll“.</p>'; return; }
+    el.innerHTML = log.map((e, i) => `
+      <div class="log-entry">
+        <div class="log-head">${i + 1}. ${e.input}</div>
+        <div class="log-time">${e.time} · Jahreslänge ${e.year} Tage</div>
+        <div class="log-grid">${e.rows.map(r => `<span>${r.name}: <b>${r.val}</b></span>`).join('')}</div>
+        <div style="font-size:13px;margin-top:4px">≙ ${e.readable}</div>
+      </div>`).join('');
+  }
+
+  $('addLog').addEventListener('click', () => {
+    const r = compute();
+    if (!r) { $('err').textContent = 'Bitte zuerst eine gültige Zahl eingeben.'; return; }
+    const dec = parseInt(decEl.value, 10);
+    log.push({
+      time: new Date().toLocaleString('de-DE'),
+      input: `${fmt(r.value, 10)} ${r.unit.name}`,
+      year: r.y.toLocaleString('de-DE'),
+      rows: r.rows.filter(x => x.u.id !== r.unit.id).map(x => ({ name: x.u.name, val: fmt(x.val, dec) })),
+      readable: readable(r.totalSec, r.y),
+    });
+    renderLog();
+  });
+
+  $('clear').addEventListener('click', () => { log = []; renderLog(); });
+
+  $('pdf').addEventListener('click', () => {
+    if (!log.length) $('addLog').click();
+    $('printDate').textContent = 'Erstellt am ' + new Date().toLocaleString('de-DE');
+    window.print();
+  });
+
+  valEl.addEventListener('keydown', e => { if (e.key === 'Enter') $('addLog').click(); });
+  [valEl, unitEl, yearEl, decEl].forEach(el => el.addEventListener('input', render));
+  render();
+</script>
+</body>
+</html>
