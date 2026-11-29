@@ -94,6 +94,23 @@ Die Online-Version unter https://schelter87.github.io/Zeitrechner/ lässt sich a
 
 Hinweis: Die Installation und der Offline-Speicher funktionieren nur, wenn die Seite über `https://` (oder lokal über `http://localhost`) aufgerufen wird. Beim direkten Öffnen der HTML-Datei per Doppelklick (`file://`) läuft das Programm ganz normal, aber ohne App-Funktionen.
 
+### Windows-Programm (.exe)
+
+Zusätzlich gibt es eine Desktop-Version als **portable .exe** für Windows. Sie muss nicht installiert werden: Datei herunterladen, doppelklicken, fertig. Sie läuft komplett offline in einem eigenen Fenster. Links zu externen Seiten (z. B. GitHub) öffnen sich im normalen Browser. Für ein PDF-Protokoll im Druckdialog **„Microsoft Print to PDF“** wählen.
+
+**SmartScreen-Warnung:** Da die .exe nicht digital signiert ist, zeigt Windows beim ersten Start eventuell **„Der Computer wurde durch Windows geschützt“** an. Dann auf **„Weitere Informationen“** → **„Trotzdem ausführen“** klicken. Das ist bei unsignierten Programmen normal. Führe nur eine .exe aus, die du aus einer vertrauenswürdigen Quelle hast oder selbst gebaut hast.
+
+**Selbst bauen** (benötigt [Node.js](https://nodejs.org/)):
+
+```
+cd desktop
+npm install
+npm start        # App zum Testen starten
+npm run dist     # portable .exe bauen
+```
+
+Die fertige Datei liegt danach unter `desktop/dist/Zeitrechner-<Version>-portable.exe`. Die HTML-Dateien und Icons werden beim Starten bzw. Bauen automatisch aus dem Hauptordner übernommen; sie werden also nur dort gepflegt.
+
 ### Hinweise
 
 - Ein **Monat** wird als 1/12 Jahr gerechnet und hängt damit von der gewählten Jahreslänge ab.
@@ -179,6 +196,23 @@ The online version at https://schelter87.github.io/Zeitrechner/ can be installed
 **Updates** are downloaded automatically whenever the device is online. The new version becomes active the next time you open the app.
 
 Note: installation and offline storage only work when the page is served over `https://` (or locally via `http://localhost`). When you open the HTML file directly by double-clicking it (`file://`), the program works normally, but without the app features.
+
+### Windows Program (.exe)
+
+There is also a desktop version as a **portable .exe** for Windows. No installation needed: download the file, double-click it, done. It runs completely offline in its own window. Links to external sites (e.g. GitHub) open in your normal browser. To get a PDF report, choose **“Microsoft Print to PDF”** in the print dialog.
+
+**SmartScreen warning:** Because the .exe is not digitally signed, Windows may show **“Windows protected your PC”** on first launch. Click **“More info”** → **“Run anyway”**. This is normal for unsigned programs. Only run an .exe that you got from a trusted source or built yourself.
+
+**Build it yourself** (requires [Node.js](https://nodejs.org/)):
+
+```
+cd desktop
+npm install
+npm start        # start the app for testing
+npm run dist     # build the portable .exe
+```
+
+The finished file is then located at `desktop/dist/Zeitrechner-<version>-portable.exe`. The HTML files and icons are copied automatically from the main folder when starting or building, so they only need to be maintained there.
 
 ### Notes
 

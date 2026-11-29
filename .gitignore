@@ -1,0 +1,4 @@
+# Electron-App (desktop/)
+node_modules/
+desktop/dist/
+desktop/web/
