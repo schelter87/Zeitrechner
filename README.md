@@ -28,6 +28,7 @@ Das Programm läuft komplett offline im Browser. Es muss nichts installiert werd
   - 365 Tage
   - 365,2425 Tage (gregorianischer Kalender)
 - Einstellbare Anzahl der Nachkommastellen (0 bis 10)
+- Bereich **Arbeitszeit / Gleitzeit**: Umrechnung zwischen Dezimalstunden und Stunden:Minuten, auch für Minusstunden
 - Protokoll mit Zeitstempel für beliebig viele Berechnungen
 - PDF-Export bzw. Druck des Protokolls
 
@@ -45,6 +46,20 @@ Das Programm läuft komplett offline im Browser. Es muss nichts installiert werd
    Gedruckt wird nur das Protokoll mit Erstellungsdatum, ohne Eingabefelder und Schaltflächen.
 
 7. **„Protokoll leeren“** löscht alle Einträge.
+
+### Arbeitszeit / Gleitzeit
+
+Dieser Bereich rechnet Stundenwerte zwischen zwei Schreibweisen um, wie sie bei Zeiterfassung und Gleitzeitkonten üblich sind.
+
+1. Einen **Stundenwert** eingeben. Negative Werte wie `-1,5` stehen für Minusstunden.
+2. Mit dem Umschalter festlegen, wie eine Eingabe mit Komma gemeint ist:
+   - **Dezimalstunden:** `4,25` = 4 Std 15 Min
+   - **Stunden,Minuten:** `4,15` = 4 Std 15 Min. Die Minuten müssen zweistellig sein (`4,05`, `4,50`) und dürfen höchstens 59 betragen.
+3. Eine Eingabe mit **Doppelpunkt** wie `4:15` oder `-1:30` wird immer als Stunden:Minuten gelesen, egal wie der Umschalter steht. So lässt sich z. B. `4:15` direkt in `4,25` umrechnen.
+4. Das Ergebnis erscheint gleichzeitig in beiden Schreibweisen, z. B. **„4:15 Std“** und **„4,25 Dezimalstunden“**. Dazu kommt ein Hinweis, ob es Plusstunden, Minusstunden oder ein ausgeglichener Stand sind.
+5. Mit **„+ Ins Protokoll“** oder der **Enter**-Taste das Ergebnis ins Protokoll übernehmen.
+
+Dezimalwerte, die keine vollen Minuten ergeben (z. B. `4,33`), werden in der Stunden:Minuten-Anzeige auf volle Minuten gerundet. Das wird dann angezeigt.
 
 ### Hinweise
 
@@ -70,6 +85,7 @@ The program runs entirely offline in your browser. No installation required.
   - 365 days
   - 365.2425 days (Gregorian calendar)
 - Configurable number of decimal places (0 to 10)
+- **Working time / flextime** section: converts between decimal hours and hours:minutes, including negative hours (undertime)
 - Timestamped report for any number of calculations
 - PDF export / printing of the report
 
@@ -87,6 +103,20 @@ The program runs entirely offline in your browser. No installation required.
    Only the report is printed, with its creation date and without input fields or buttons.
 
 7. **“Clear report”** removes all entries.
+
+### Working Time / Flextime
+
+This section converts hour values between the two notations commonly used in time tracking and flextime accounts.
+
+1. Enter an **hour value**. Negative values such as `-1.5` mean undertime.
+2. Use the switch to set how input with a decimal separator is read:
+   - **Decimal hours:** `4.25` = 4 h 15 min
+   - **Hours.minutes:** `4.15` = 4 h 15 min. Minutes must have two digits (`4.05`, `4.50`) and be at most 59.
+3. Input with a **colon** such as `4:15` or `-1:30` is always read as hours:minutes, whichever option is selected. This lets you convert `4:15` directly into `4.25`.
+4. The result is shown in both notations at once, e.g. **“4:15 h”** and **“4.25 decimal hours”**, plus whether it is overtime, undertime or balanced.
+5. Click **“+ Add to report”** or press **Enter** to add the result to the report.
+
+Decimal values that do not make whole minutes (e.g. `4.33`) are rounded to whole minutes in the hours:minutes display. A note says so when this happens.
 
 ### Notes
 

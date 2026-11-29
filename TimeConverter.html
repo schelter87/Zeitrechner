@@ -54,6 +54,14 @@
   .log-grid span b { font-family: Consolas, monospace; font-weight: 600; }
   .empty { color: var(--muted); font-style: italic; }
   h2 { font-size: 18px; margin: 0 0 12px; }
+  .radio { display: flex; gap: 8px 20px; flex-wrap: wrap; margin-top: 12px; }
+  .radio label { color: var(--text); font-weight: 400; font-size: 14px; display: flex; gap: 6px; align-items: center; cursor: pointer; }
+  .radio input { width: auto; margin: 0; }
+  .wt-out { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 8px; }
+  .wt-box { background: var(--hl); border-radius: 8px; padding: 14px; }
+  .wt-box .lbl { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .wt-box .big { font-size: 24px; font-weight: 700; font-family: Consolas, "Cascadia Mono", monospace; margin-top: 4px; }
+  .neg { color: #dc2626; }
 
   /* Print / PDF */
   .print-only { display: none; }
@@ -113,6 +121,28 @@
         <tbody id="results"></tbody>
       </table>
       <div class="readable" id="readable"></div>
+    </div>
+
+    <div class="card">
+      <h2>Working Time / Flextime</h2>
+      <p class="sub" style="margin-bottom:14px">Enter an hour value, negative for undertime. Input with a colon such as “4:15” or “-1:30” is always read as hours:minutes.</p>
+      <div class="inputs">
+        <div class="field">
+          <label for="wtVal">Hours</label>
+          <input id="wtVal" type="text" value="4.25">
+        </div>
+        <button id="wtAdd" title="Add the current hour value to the report">+ Add to report</button>
+      </div>
+      <div class="radio">
+        <label><input type="radio" name="wtMode" value="dec" checked> Decimal hours (4.25 = 4 h 15 min)</label>
+        <label><input type="radio" name="wtMode" value="hm"> Hours.minutes (4.15 = 4 h 15 min)</label>
+      </div>
+      <div class="error" id="wtErr"></div>
+      <div class="wt-out">
+        <div class="wt-box"><div class="lbl">Hours:Minutes</div><div class="big" id="wtHM">–</div></div>
+        <div class="wt-box"><div class="lbl">Decimal hours</div><div class="big" id="wtDec">–</div></div>
+      </div>
+      <div class="readable" id="wtText"></div>
     </div>
   </div>
 
@@ -228,7 +258,7 @@
     el.innerHTML = log.map((e, i) => `
       <div class="log-entry">
         <div class="log-head">${i + 1}. ${e.input}</div>
-        <div class="log-time">${e.time} · Year length ${e.year} days</div>
+        <div class="log-time">${e.time} · ${e.meta}</div>
         <div class="log-grid">${e.rows.map(r => `<span>${r.name}: <b>${r.val}</b></span>`).join('')}</div>
         <div style="font-size:13px;margin-top:4px">≙ ${e.readable}</div>
       </div>`).join('');
@@ -241,7 +271,7 @@
     log.push({
       time: new Date().toLocaleString(LOCALE),
       input: `${fmt(r.value, 10)} ${r.unit.name}`,
-      year: r.y.toLocaleString(LOCALE),
+      meta: 'Year length ' + r.y.toLocaleString(LOCALE) + ' days',
       rows: r.rows.filter(x => x.u.id !== r.unit.id).map(x => ({ name: x.u.name, val: fmt(x.val, dec) })),
       readable: readable(r.totalSec, r.y),
     });
@@ -255,6 +285,91 @@
     $('printDate').textContent = 'Created on ' + new Date().toLocaleString(LOCALE);
     window.print();
   });
+
+  // ---- Working time / flextime ----
+  const wtEl = $('wtVal');
+  const wtMode = () => document.querySelector('input[name="wtMode"]:checked').value;
+
+  // Returns { min } (total minutes, signed), { error } or { empty }
+  function wtParse(str) {
+    let s = str.trim().replace(/\s/g, '').replace('−', '-');
+    if (s === '') return { empty: true };
+    let sign = 1;
+    if (s[0] === '-' || s[0] === '+') { if (s[0] === '-') sign = -1; s = s.slice(1); }
+
+    // Reverse direction: "4:15" is always hours:minutes
+    let m = s.match(/^(\d*):(\d{1,2})$/);
+    if (m) {
+      const min = parseInt(m[2], 10);
+      if (min > 59) return { error: 'Minutes must be between 0 and 59.' };
+      return { min: sign * (parseInt(m[1] || '0', 10) * 60 + min) };
+    }
+
+    if (wtMode() === 'hm') {
+      m = s.match(/^(\d*)(?:[,.](\d*))?$/);
+      if (!m || (!m[1] && !m[2])) return { error: 'Please enter a value such as 4.15 or 4:15.' };
+      const mm = m[2] || '';
+      if (mm.length !== 0 && mm.length !== 2) return { error: 'Please enter minutes as two digits, e.g. 4.05 or 4.50.' };
+      const min = mm ? parseInt(mm, 10) : 0;
+      if (min > 59) return { error: 'Minutes must be between 0 and 59.' };
+      return { min: sign * (parseInt(m[1] || '0', 10) * 60 + min) };
+    }
+
+    m = s.match(/^(\d*)(?:[,.](\d*))?$/);
+    if (!m || (!m[1] && !m[2])) return { error: 'Please enter a value such as 4.25 or 4:15.' };
+    return { min: sign * parseFloat((m[1] || '0') + '.' + (m[2] || '0')) * 60 };
+  }
+
+  function wtFormat(totalMin) {
+    const abs = Math.abs(totalMin);
+    const r = Math.round(abs);
+    const h = Math.floor(r / 60), mm = r % 60;
+    const neg = totalMin < 0 && r > 0;
+    const sg = neg ? '−' : '';
+    const rounded = Math.abs(abs - r) > 1e-6;
+    const status = r === 0 ? 'balanced' : (neg ? 'undertime' : 'overtime');
+    return {
+      neg,
+      hm: sg + h + ':' + String(mm).padStart(2, '0') + ' h',
+      dec: sg + (r === 0 ? 0 : abs / 60).toLocaleString(LOCALE, { minimumFractionDigits: 2, maximumFractionDigits: 4 }) + ' decimal hours',
+      min: sg + abs.toLocaleString(LOCALE, { maximumFractionDigits: 2 }) + ' minutes',
+      text: `${sg}${h} ${h === 1 ? 'hour' : 'hours'} ${mm} ${mm === 1 ? 'minute' : 'minutes'} · ${status}`
+        + (rounded ? ' · rounded to whole minutes' : ''),
+    };
+  }
+
+  function wtRender() {
+    const p = wtParse(wtEl.value);
+    $('wtErr').textContent = p.error || '';
+    if (p.min === undefined) {
+      $('wtHM').textContent = $('wtDec').textContent = '–';
+      $('wtText').textContent = '';
+      return null;
+    }
+    const f = wtFormat(p.min);
+    $('wtHM').textContent = f.hm;
+    $('wtDec').textContent = f.dec;
+    ['wtHM', 'wtDec'].forEach(id => $(id).classList.toggle('neg', f.neg));
+    $('wtText').innerHTML = '<b>Readable:</b> ' + f.text;
+    return f;
+  }
+
+  $('wtAdd').addEventListener('click', () => {
+    const f = wtRender();
+    if (!f) { $('wtErr').textContent = 'Please enter a valid hour value first.'; return; }
+    log.push({
+      time: new Date().toLocaleString(LOCALE),
+      input: 'Working time: ' + f.hm,
+      meta: 'Working time / flextime',
+      rows: [{ name: 'Decimal hours', val: f.dec }, { name: 'Minutes', val: f.min }],
+      readable: f.text,
+    });
+    renderLog();
+  });
+  wtEl.addEventListener('keydown', e => { if (e.key === 'Enter') $('wtAdd').click(); });
+  wtEl.addEventListener('input', wtRender);
+  document.querySelectorAll('input[name="wtMode"]').forEach(el => el.addEventListener('change', wtRender));
+  wtRender();
 
   valEl.addEventListener('keydown', e => { if (e.key === 'Enter') $('addLog').click(); });
   [valEl, unitEl, yearEl, decEl].forEach(el => el.addEventListener('input', render));
