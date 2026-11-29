@@ -4,6 +4,24 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Zeitrechner / Time Converter</title>
+<meta name="theme-color" content="#2563eb">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script>
+  // PWA (Manifest + Service Worker) nur über http/https, nicht bei file:// oder in Electron
+  if (location.protocol === 'https:' || location.protocol === 'http:') {
+    var mf = document.createElement('link');
+    mf.rel = 'manifest'; mf.href = 'manifest.json';
+    document.head.appendChild(mf);
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('sw.js').catch(function (e) {
+          console.warn('Service Worker konnte nicht registriert werden:', e);
+        });
+      });
+    }
+  }
+</script>
 <meta name="description" content="Zeiteinheiten und Arbeitszeit umrechnen, mit PDF-Protokoll. Convert time units and working hours, with PDF report.">
 <style>
   :root {

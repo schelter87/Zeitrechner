@@ -11,6 +11,8 @@ This repository contains the program in two languages, each as a standalone file
 |----------------------|--------------------|
 | `Zeitrechner.html`   | Deutsch            |
 | `TimeConverter.html` | English            |
+| `index.html`         | Startseite / Start page |
+| `manifest.json`, `sw.js`, `icons/` | PWA (App-Installation, offline) / PWA (app install, offline) |
 
 ---
 
@@ -67,6 +69,30 @@ Dieser Bereich rechnet Stundenwerte zwischen zwei Schreibweisen um, wie sie bei 
 Dezimalwerte, die keine vollen Minuten ergeben (z. B. `4,33`), werden in der Stunden:Minuten-Anzeige auf volle Minuten gerundet. Das wird dann angezeigt.
 
 Dezimalstunden werden oft auf Lohnzetteln und Zeitkonten verwendet. Darauf weist auch die Statuszeile unter dem Ergebnis hin.
+
+### Als App installieren
+
+Die Online-Version unter https://schelter87.github.io/Zeitrechner/ lässt sich als App installieren. Sie bekommt dann ein eigenes Fenster und ein Symbol im Startmenü bzw. auf dem Startbildschirm und funktioniert nach dem ersten Aufruf auch **ohne Internetverbindung**.
+
+**Microsoft Edge (Windows):**
+1. Die Seite öffnen.
+2. In der Adressleiste auf das App-Symbol **„App verfügbar – Zeitrechner installieren“** klicken. Alternativ: Menü **„…“** → **„Apps“** → **„Zeitrechner installieren“**.
+3. Mit **„Installieren“** bestätigen.
+
+**Google Chrome (Windows, macOS, Linux):**
+1. Die Seite öffnen.
+2. Rechts in der Adressleiste auf das Installationssymbol (Bildschirm mit Pfeil) klicken. Alternativ: Menü **„⋮“** → **„Streamen, speichern und teilen“** → **„Seite als App installieren …“**.
+3. Mit **„Installieren“** bestätigen.
+
+**Handy:**
+- **Android (Chrome):** Menü **„⋮“** → **„Zum Startbildschirm hinzufügen“** bzw. **„App installieren“** → **„Installieren“**.
+- **iPhone/iPad (Safari):** Teilen-Symbol (Quadrat mit Pfeil) → **„Zum Home-Bildschirm“** → **„Hinzufügen“**.
+
+**Deinstallieren:** In Edge/Chrome in der geöffneten App über das Menü **„…“** → **„Deinstallieren“**, auf dem Handy wie jede andere App.
+
+**Updates** werden automatisch geladen, sobald das Gerät online ist. Die neue Version ist ab dem nächsten Öffnen der App aktiv.
+
+Hinweis: Die Installation und der Offline-Speicher funktionieren nur, wenn die Seite über `https://` (oder lokal über `http://localhost`) aufgerufen wird. Beim direkten Öffnen der HTML-Datei per Doppelklick (`file://`) läuft das Programm ganz normal, aber ohne App-Funktionen.
 
 ### Hinweise
 
@@ -129,6 +155,30 @@ This section converts hour values between the two notations commonly used in tim
 Decimal values that do not make whole minutes (e.g. `4.33`) are rounded to whole minutes in the hours:minutes display. A note says so when this happens.
 
 Decimal hours are often used on payslips and in time accounts. The status line below the result points this out as well.
+
+### Install as an App
+
+The online version at https://schelter87.github.io/Zeitrechner/ can be installed as an app. It then gets its own window and an icon in the Start menu or on the home screen, and it works **without an internet connection** after the first visit.
+
+**Microsoft Edge (Windows):**
+1. Open the page.
+2. Click the app icon **“App available – Install Zeitrechner”** in the address bar. Alternatively: menu **“…”** → **“Apps”** → **“Install Zeitrechner”**.
+3. Confirm with **“Install”**.
+
+**Google Chrome (Windows, macOS, Linux):**
+1. Open the page.
+2. Click the install icon (screen with arrow) on the right of the address bar. Alternatively: menu **“⋮”** → **“Cast, save and share”** → **“Install page as app…”**.
+3. Confirm with **“Install”**.
+
+**Phone:**
+- **Android (Chrome):** menu **“⋮”** → **“Add to Home screen”** or **“Install app”** → **“Install”**.
+- **iPhone/iPad (Safari):** Share icon (square with arrow) → **“Add to Home Screen”** → **“Add”**.
+
+**Uninstall:** in Edge/Chrome, open the app and use the menu **“…”** → **“Uninstall”**; on a phone, remove it like any other app.
+
+**Updates** are downloaded automatically whenever the device is online. The new version becomes active the next time you open the app.
+
+Note: installation and offline storage only work when the page is served over `https://` (or locally via `http://localhost`). When you open the HTML file directly by double-clicking it (`file://`), the program works normally, but without the app features.
 
 ### Notes
 
