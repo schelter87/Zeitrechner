@@ -70,6 +70,14 @@ Dezimalwerte, die keine vollen Minuten ergeben (z. B. `4,33`), werden in der Stu
 
 Dezimalstunden werden oft auf Lohnzetteln und Zeitkonten verwendet. Darauf weist auch die Statuszeile unter dem Ergebnis hin.
 
+#### Zusatzwerte
+
+Unter den beiden großen Ergebnisfeldern stehen drei kleinere Zusatzwerte. Auf dem Handy stehen sie untereinander. Minusstunden werden auch hier rot angezeigt. Beim Klick auf **„+ Ins Protokoll“** werden sie mit ins Protokoll und damit ins PDF übernommen.
+
+- **Minuten gesamt:** der Stundenwert in Minuten, z. B. 4:15 Std = `255`.
+- **Arbeitstage:** wie viele Arbeitstage der Wert ergibt, bezogen auf die **Sollzeit pro Tag**. Die Sollzeit steht im kleinen Eingabefeld darunter, Standard ist `8:00`. Sie kann als Stunden:Minuten (`7:48`) oder als Dezimalstunden (`7,8`) eingegeben werden; beides bedeutet 7 Std 48 Min. Die Sollzeit wird im Browser gespeichert und gilt für beide Sprachversionen.
+- **Industrieminuten** (orange umrandet, Kennzeichnung „Sonderfall“): Hier wird eine Stunde in **100 statt 60 Minuten** geteilt, z. B. 4:15 Std = `425` Industrieminuten. Das ist im Grunde ein Dezimalstundenwert mal 100. Industrieminuten werden nur in bestimmten Bereichen verwendet, z. B. in der Fertigung, bei Akkordarbeit und Zeitstudien nach **REFA**. Für normale Arbeitszeitkonten und Lohnzettel sind sie nicht gedacht.
+
 ### Als App installieren
 
 Die Online-Version unter https://schelter87.github.io/Zeitrechner/ lässt sich als App installieren. Sie bekommt dann ein eigenes Fenster und ein Symbol im Startmenü bzw. auf dem Startbildschirm und funktioniert nach dem ersten Aufruf auch **ohne Internetverbindung**.
@@ -172,6 +180,14 @@ This section converts hour values between the two notations commonly used in tim
 Decimal values that do not make whole minutes (e.g. `4.33`) are rounded to whole minutes in the hours:minutes display. A note says so when this happens.
 
 Decimal hours are often used on payslips and in time accounts. The status line below the result points this out as well.
+
+#### Extra Values
+
+Below the two large result boxes there are three smaller extra values. On a phone, they are stacked. Undertime is shown in red here as well. When you click **“+ Add to report”**, they are added to the report and therefore to the PDF.
+
+- **Total minutes:** the hour value in minutes, e.g. 4:15 h = `255`.
+- **Working days:** how many working days the value makes, based on the **target time per day**. The target time is set in the small input field below it; the default is `8:00`. It can be entered as hours:minutes (`7:48`) or as decimal hours (`7.8`); both mean 7 h 48 min. The target time is saved in the browser and applies to both language versions.
+- **Industrial minutes** (orange border, labelled “Special case”): here an hour is divided into **100 instead of 60 minutes**, e.g. 4:15 h = `425` industrial minutes. This is essentially a decimal hour value times 100. Industrial minutes are only used in certain fields, e.g. manufacturing, piecework and time studies following the German **REFA** method. They are not meant for regular time accounts or payslips.
 
 ### Install as an App
 

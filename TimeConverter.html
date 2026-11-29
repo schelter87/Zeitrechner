@@ -84,6 +84,19 @@
   button.link { background: none; border: none; padding: 0; color: var(--accent); font-weight: 600; text-decoration: underline; cursor: pointer; }
   button.link:hover { background: none; color: var(--accent-dark); }
   .hint { font-size: 12px; color: var(--muted); margin: 8px 0 0; }
+  /* Extra values below the large result boxes */
+  .wt-extra { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+  .wt-mini { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+  .wt-mini .lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .wt-mini .val { font-size: 16px; font-weight: 600; font-family: Consolas, "Cascadia Mono", monospace; margin-top: 2px; }
+  .wt-mini .hint { font-size: 11px; margin-top: 6px; }
+  .wt-mini.special { border-color: #ea580c; }
+  .badge { font-size: 10px; font-weight: 600; text-transform: none; letter-spacing: 0; color: #c2410c; background: #fff7ed; border: 1px solid #fdba74; border-radius: 999px; padding: 0 6px; }
+  .wt-soll { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; font-weight: 400; }
+  .wt-soll input { width: 5.5em; padding: 3px 6px; font-size: 13px; }
+  .wt-soll input.invalid { border-color: #dc2626; }
+  .wt-soll-err { font-size: 11px; margin-top: 4px; }
+  @media (max-width: 600px) { .wt-extra { grid-template-columns: 1fr; } }
   [hidden] { display: none !important; }
   .top-nav { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; margin-bottom: 8px; }
   .top-nav a { color: var(--muted); text-decoration: none; }
@@ -177,6 +190,25 @@
       <div class="wt-out">
         <div class="wt-box"><div class="lbl">Hours:Minutes</div><div class="big" id="wtHM">–</div></div>
         <div class="wt-box"><div class="lbl">Decimal hours</div><div class="big" id="wtDec">–</div></div>
+      </div>
+      <div class="wt-extra">
+        <div class="wt-mini">
+          <div class="lbl">Total minutes</div>
+          <div class="val" id="wtMin">–</div>
+        </div>
+        <div class="wt-mini">
+          <div class="lbl">Working days</div>
+          <div class="val" id="wtDays">–</div>
+          <label class="wt-soll">Target time per day
+            <input id="wtSoll" type="text" value="8:00" title="E.g. 8:00, 7.8 or 7:48. Saved in the browser.">
+          </label>
+          <div class="wt-soll-err neg" id="wtSollErr"></div>
+        </div>
+        <div class="wt-mini special" title="Only for certain applications, e.g. manufacturing or piecework (REFA). 1 hour = 100 industrial minutes.">
+          <div class="lbl">Industrial minutes <span class="badge">Special case</span></div>
+          <div class="val" id="wtInd">–</div>
+          <p class="hint">Only for certain applications, e.g. manufacturing or piecework (REFA). 1 h = 100 industrial minutes.</p>
+        </div>
       </div>
       <div class="readable" id="wtText"></div>
     </div>
@@ -295,7 +327,7 @@
       <div class="log-entry">
         <div class="log-head">${i + 1}. ${e.input}</div>
         <div class="log-time">${e.time} · ${e.meta}</div>
-        <div class="log-grid">${e.rows.map(r => `<span>${r.name}: <b>${r.val}</b></span>`).join('')}</div>
+        <div class="log-grid">${e.rows.map(r => `<span>${r.name}: <b${r.neg ? ' class="neg"' : ''}>${r.val}</b></span>`).join('')}</div>
         <div style="font-size:13px;margin-top:4px">≙ ${e.readable}</div>
       </div>`).join('');
   }
@@ -363,11 +395,13 @@
     const neg = totalMin < 0 && r > 0;
     const sg = neg ? '−' : '';
     const rounded = Math.abs(abs - r) > 1e-6;
+    const decNum = sg + (r === 0 ? 0 : abs / 60).toLocaleString(LOCALE, { minimumFractionDigits: 2, maximumFractionDigits: 4 });
     const status = r === 0 ? 'balanced' : (neg ? 'undertime' : 'overtime');
     return {
       neg,
       hm: sg + h + ':' + String(mm).padStart(2, '0') + ' h',
-      dec: sg + (r === 0 ? 0 : abs / 60).toLocaleString(LOCALE, { minimumFractionDigits: 2, maximumFractionDigits: 4 }) + ' decimal hours',
+      decNum,
+      dec: decNum + ' decimal hours',
       min: sg + abs.toLocaleString(LOCALE, { maximumFractionDigits: 2 }) + ' minutes',
       text: `${sg}${h} ${h === 1 ? 'hour' : 'hours'} ${mm} ${mm === 1 ? 'minute' : 'minutes'} · ${status}`
         + (rounded ? ' · rounded to whole minutes' : ''),
@@ -383,11 +417,43 @@
     return (Math.abs(abs - r) > 1e-6 ? 'approx. ' : '') + sg + Math.floor(r / 60) + ' h ' + (r % 60) + ' min';
   }
 
+  // ---- Target time per day (for working days), saved in the browser ----
+  const SOLL_KEY = 'zeitrechner-sollzeit';
+  const sollEl = $('wtSoll');
+  try { const s = localStorage.getItem(SOLL_KEY); if (s) sollEl.value = s; } catch (e) {}
+
+  // Target time in minutes; decimal separator = decimal hours (7.8 = 7:48), colon = hours:minutes
+  function sollParse() {
+    const p = wtParse(sollEl.value, 'dec');
+    return p.min > 0 && p.min <= 24 * 60 ? p.min : null;
+  }
+
+  function hmShort(min) {
+    const r = Math.round(min);
+    return Math.floor(r / 60) + ':' + String(r % 60).padStart(2, '0');
+  }
+
+  // Extra values: total minutes, working days, industrial minutes (1 h = 100)
+  function wtExtras(totalMin, neg, soll) {
+    const sg = neg ? '−' : '';
+    const abs = Math.abs(totalMin);
+    return {
+      min: sg + abs.toLocaleString(LOCALE, { maximumFractionDigits: 2 }),
+      days: soll === null ? null : sg + (abs / soll).toLocaleString(LOCALE, { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+      soll: soll === null ? null : hmShort(soll),
+      ind: sg + (abs / 60 * 100).toLocaleString(LOCALE, { maximumFractionDigits: 2 }),
+    };
+  }
+
   function wtRender() {
     const mode = wtMode();
     const p = wtParse(wtEl.value, mode);
     const kind = wtEl.value.includes(':') ? 'colon' : mode;
     $('wtErr').textContent = p.error || '';
+
+    const soll = sollParse();
+    sollEl.classList.toggle('invalid', soll === null);
+    $('wtSollErr').textContent = soll === null ? 'Please enter e.g. 8:00, 7.8 or 7:48 (above 0, at most 24 h).' : '';
 
     // How was the input understood?
     $('wtReadText').textContent = p.min === undefined ? '' : `Read as: ${wtDescribe(p.min)} (${WT_MODE_NAME[kind]})`;
@@ -406,14 +472,19 @@
     }
 
     if (p.min === undefined) {
-      $('wtHM').textContent = $('wtDec').textContent = '–';
+      ['wtHM', 'wtDec', 'wtMin', 'wtDays', 'wtInd'].forEach(id => { $(id).textContent = '–'; $(id).classList.remove('neg'); });
       $('wtText').textContent = '';
       return null;
     }
     const f = wtFormat(p.min);
+    f.x = wtExtras(p.min, f.neg, soll);
     $('wtHM').textContent = f.hm;
     $('wtDec').textContent = f.dec;
-    ['wtHM', 'wtDec'].forEach(id => $(id).classList.toggle('neg', f.neg));
+    $('wtMin').textContent = f.x.min;
+    $('wtDays').textContent = f.x.days === null ? '–' : f.x.days;
+    $('wtInd').textContent = f.x.ind;
+    ['wtHM', 'wtDec', 'wtMin', 'wtDays', 'wtInd'].forEach(id => $(id).classList.toggle('neg', f.neg));
+    if (f.x.days === null) $('wtDays').classList.remove('neg');
     $('wtText').innerHTML = '<b>Readable:</b> ' + f.text
       + '<p class="hint">Decimal hours are often used on payslips and in time accounts.</p>';
     return f;
@@ -426,10 +497,21 @@
       time: new Date().toLocaleString(LOCALE),
       input: 'Working time: ' + f.hm,
       meta: 'Working time / flextime',
-      rows: [{ name: 'Decimal hours', val: f.dec }, { name: 'Minutes', val: f.min }],
+      rows: [
+        { name: 'Decimal hours', val: f.decNum, neg: f.neg },
+        { name: 'Total minutes', val: f.x.min, neg: f.neg },
+        ...(f.x.days === null ? [] : [{ name: `Working days (target ${f.x.soll} h/day)`, val: f.x.days, neg: f.neg }]),
+        { name: 'Industrial minutes (special case, REFA)', val: f.x.ind, neg: f.neg },
+      ],
       readable: f.text,
     });
     renderLog();
+  });
+  sollEl.addEventListener('input', () => {
+    if (sollParse() !== null) {
+      try { localStorage.setItem(SOLL_KEY, sollEl.value.trim()); } catch (e) {}
+    }
+    wtRender();
   });
   wtEl.addEventListener('keydown', e => { if (e.key === 'Enter') $('wtAdd').click(); });
   wtEl.addEventListener('input', wtRender);
