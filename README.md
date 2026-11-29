@@ -1,8 +1,10 @@
 # Zeitrechner / Time Converter
 
+🌐 **Online ausprobieren / Try it online:** https://schelter87.github.io/Zeitrechner/
+
 🇩🇪 [Deutsch](#deutsch) · 🇬🇧 [English](#english)
 
-Dieses Repository enthält das Programm in zwei Sprachen, jeweils als eigenständige Datei:
+Dieses Repository enthält das Programm in zwei Sprachen, jeweils als eigenständige Datei:<br>
 This repository contains the program in two languages, each as a standalone file:
 
 | Datei / File         | Sprache / Language |
