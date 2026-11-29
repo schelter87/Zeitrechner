@@ -5,6 +5,9 @@ Bei jeder Änderung an einer HTML-Datei (`index.html`, `Zeitrechner.html`, `Time
 
 Neue Dateien, die offline verfügbar sein sollen, zusätzlich in die Liste `FILES` in `sw.js` eintragen.
 
+## Windows-Programm (.exe)
+Nach jedem neuen Build (`npm run dist` in `desktop/`) die erzeugte .exe aus `desktop/dist/` zusätzlich nach `releases/` kopieren. Der Ordner `releases/` ist in der `.gitignore` eingetragen und kommt nicht ins Repository.
+
 ## Commit und Push
 Vor jedem Commit und vor jedem Push auf die ausdrückliche Freigabe des Nutzers warten. Eine Freigabe gilt nur für den jeweiligen Vorgang.
 
