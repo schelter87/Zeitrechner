@@ -33,6 +33,8 @@ Das Programm läuft komplett offline im Browser. Es muss nichts installiert werd
   - 365,2425 Tage (gregorianischer Kalender)
 - Einstellbare Anzahl der Nachkommastellen (0 bis 10)
 - Bereich **Arbeitszeit / Gleitzeit**: Umrechnung zwischen Dezimalstunden und Stunden:Minuten, auch für Minusstunden
+- **Wochenstunden → Monatsstunden** mit dem Faktor 13/3
+- Bereich **Sozialversicherungstage (SV-Tage)** nach § 1 Beitragsverfahrensverordnung, auch mit Fehlzeiten ohne Entgelt
 - Protokoll mit Zeitstempel für beliebig viele Berechnungen
 - PDF-Export bzw. Druck des Protokolls
 
@@ -77,6 +79,21 @@ Unter den beiden großen Ergebnisfeldern stehen drei kleinere Zusatzwerte. Auf d
 - **Minuten gesamt:** der Stundenwert in Minuten, z. B. 4:15 Std = `255`.
 - **Arbeitstage:** wie viele Arbeitstage der Wert ergibt, bezogen auf die **Sollzeit pro Tag**. Die Sollzeit steht im kleinen Eingabefeld darunter, Standard ist `8:00`. Sie kann als Stunden:Minuten (`7:48`) oder als Dezimalstunden (`7,8`) eingegeben werden; beides bedeutet 7 Std 48 Min. Die Sollzeit wird im Browser gespeichert und gilt für beide Sprachversionen.
 - **Industrieminuten** (orange umrandet, Kennzeichnung „Sonderfall“): Hier wird eine Stunde in **100 statt 60 Minuten** geteilt, z. B. 4:15 Std = `425` Industrieminuten. Das ist im Grunde ein Dezimalstundenwert mal 100. Industrieminuten werden nur in bestimmten Bereichen verwendet, z. B. in der Fertigung, bei Akkordarbeit und Zeitstudien nach **REFA**. Für normale Arbeitszeitkonten und Lohnzettel sind sie nicht gedacht.
+
+#### Wochenstunden → Monatsstunden
+
+Unten im Bereich Arbeitszeit lässt sich die vertragliche Wochenarbeitszeit in durchschnittliche Monatsstunden umrechnen. Eingabe z. B. `40`, `38,5` oder `38:30`. Gerechnet wird mit dem Faktor **13/3** (13 Wochen = 3 Monate), z. B. 40 Std/Woche = `173,33` bzw. `173:20` Std/Monat. Je nach Tarif oder Lohnprogramm wird teils mit 4,35 gerechnet.
+
+### Sozialversicherungstage (SV-Tage)
+
+1. **Beschäftigungszeitraum** von–bis eingeben.
+2. Optional **Fehlzeiten ohne Entgelt** (z. B. Krankengeld, unbezahlter Urlaub) über **„+ Fehlzeit hinzufügen“** eintragen. Mit **„Entfernen“** wird eine Fehlzeit wieder gelöscht.
+3. Die Tabelle zeigt pro Monat die Kalendertage, die SV-Tage und ob es ein voller Monat oder ein Teilmonat ist, darunter die Gesamtsumme.
+4. Mit **„+ Ins Protokoll“** das Ergebnis ins Protokoll übernehmen.
+
+Regel (§ 1 Beitragsverfahrensverordnung): Ein Kalendermonat, der komplett versichert ist und keine Fehlzeit enthält, zählt **30 SV-Tage**, auch Februar und Monate mit 31 Tagen. Jeder andere Monat zählt die tatsächlich versicherten Kalendertage. Fehlzeiten außerhalb des Zeitraums werden ignoriert, Überschneidungen nur einmal gezählt. Beispiel: 15.08.–31.12.2026 = 17 + 30 + 30 + 30 + 30 = **137 SV-Tage**.
+
+Vereinfachte Berechnung, ohne Gewähr – keine Rechts- oder Lohnabrechnungsberatung.
 
 ### Als App installieren
 
@@ -125,6 +142,11 @@ Die fertige Datei liegt danach unter `desktop/dist/Zeitrechner-<Version>-portabl
 - Das Protokoll wird **nicht dauerhaft gespeichert**. Beim Schließen oder Neuladen der Seite geht es verloren. Speichere es deshalb vorher als PDF.
 - Unterstützt werden alle aktuellen Browser, z. B. Edge, Chrome und Firefox.
 
+### Lizenz / License
+
+Dieses Projekt steht unter der [MIT-Lizenz](LICENSE).<br>
+This project is licensed under the [MIT License](LICENSE).
+
 ---
 
 ## English
@@ -144,6 +166,8 @@ The program runs entirely offline in your browser. No installation required.
   - 365.2425 days (Gregorian calendar)
 - Configurable number of decimal places (0 to 10)
 - **Working time / flextime** section: converts between decimal hours and hours:minutes, including negative hours (undertime)
+- **Weekly hours → monthly hours** using the factor 13/3
+- **Social security days** section following German rules (§ 1 BVV), including unpaid absences
 - Timestamped report for any number of calculations
 - PDF export / printing of the report
 
@@ -188,6 +212,21 @@ Below the two large result boxes there are three smaller extra values. On a phon
 - **Total minutes:** the hour value in minutes, e.g. 4:15 h = `255`.
 - **Working days:** how many working days the value makes, based on the **target time per day**. The target time is set in the small input field below it; the default is `8:00`. It can be entered as hours:minutes (`7:48`) or as decimal hours (`7.8`); both mean 7 h 48 min. The target time is saved in the browser and applies to both language versions.
 - **Industrial minutes** (orange border, labelled “Special case”): here an hour is divided into **100 instead of 60 minutes**, e.g. 4:15 h = `425` industrial minutes. This is essentially a decimal hour value times 100. Industrial minutes are only used in certain fields, e.g. manufacturing, piecework and time studies following the German **REFA** method. They are not meant for regular time accounts or payslips.
+
+#### Weekly Hours → Monthly Hours
+
+At the bottom of the working time section, contractual weekly hours can be converted into average monthly hours. Enter e.g. `40`, `38.5` or `38:30`. The factor is **13/3** (13 weeks = 3 months), e.g. 40 h/week = `173.33` or `173:20` h/month. Depending on the collective agreement or payroll software, a factor of 4.35 is sometimes used instead.
+
+### Social Security Days
+
+1. Enter the **employment period** (from–to).
+2. Optionally add **unpaid absences** (e.g. sickness benefit, unpaid leave) with **“+ Add absence”**. **“Remove”** deletes an absence again.
+3. For each month, the table shows the calendar days, the social security days and whether it is a full or partial month, plus the total.
+4. Click **“+ Add to report”** to add the result to the report.
+
+Rule (German Contribution Procedure Ordinance, § 1 BVV): a calendar month that is fully insured and contains no absence counts as **30 social security days**, including February and months with 31 days. Any other month counts the actual insured calendar days. Absences outside the period are ignored; overlaps are only counted once. Example: Aug 15 – Dec 31, 2026 = 17 + 30 + 30 + 30 + 30 = **137 days**.
+
+Simplified calculation, no guarantee – not legal or payroll advice.
 
 ### Install as an App
 
@@ -235,3 +274,7 @@ The finished file is then located at `desktop/dist/Zeitrechner-<version>-portabl
 - A **month** is calculated as 1/12 of a year, so it depends on the selected year length.
 - The report is **not saved permanently**. It is lost when the page is closed or reloaded, so save it as a PDF first.
 - Works in all current browsers, e.g. Edge, Chrome and Firefox.
+
+### License
+
+This project is licensed under the [MIT License](LICENSE).

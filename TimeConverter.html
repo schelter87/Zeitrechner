@@ -101,6 +101,28 @@
   .top-nav { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; margin-bottom: 8px; }
   .top-nav a { color: var(--muted); text-decoration: none; }
   .top-nav a:hover { color: var(--accent); text-decoration: underline; }
+  h3 { font-size: 16px; margin: 0 0 10px; }
+  /* Sub-section inside a card (weekly hours → monthly hours) */
+  .sub-sec { border-top: 1px solid var(--border); margin-top: 20px; padding-top: 16px; }
+  /* Social security days */
+  .sv-abs-head { margin: 18px 0 0; font-size: 14px; }
+  .sv-abs-row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: flex-end; margin-top: 10px; }
+  .sv-abs-row .field { flex: 1 1 150px; }
+  .sv-table-wrap { margin-top: 8px; overflow-x: auto; }
+  .sv-table th, .sv-table td { padding: 8px 6px; }
+  .sv-table tfoot td { font-weight: 700; border-top: 2px solid var(--text); border-bottom: none; }
+  .sv-tag { display: inline-block; font-size: 12px; border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
+  .sv-tag.full { background: var(--hl); color: var(--accent-dark); }
+  .sv-tag.part { background: #fff7ed; color: #c2410c; }
+  .sv-note { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
+  @media (max-width: 480px) {
+    .sv-table { font-size: 13px; }
+    .sv-table th { font-size: 10px; letter-spacing: 0; }
+    .sv-table th, .sv-table td { padding: 8px 3px; }
+  }
+  .license { text-align: center; font-size: 12px; color: var(--muted); margin: 16px 0 0; }
+  .license a { color: inherit; text-decoration: none; }
+  .license a:hover { color: var(--accent); text-decoration: underline; }
 
   /* Print / PDF */
   .print-only { display: none; }
@@ -211,6 +233,55 @@
         </div>
       </div>
       <div class="readable" id="wtText"></div>
+
+      <div class="sub-sec">
+        <h3>Weekly hours → monthly hours</h3>
+        <div class="inputs">
+          <div class="field">
+            <label for="mhVal">Contractual weekly working hours</label>
+            <input id="mhVal" type="text" value="40" title="E.g. 40, 38.5 or 38:30">
+          </div>
+          <button id="mhAdd" title="Add the monthly hours to the report">+ Add to report</button>
+        </div>
+        <div class="error" id="mhErr"></div>
+        <div class="wt-out">
+          <div class="wt-box"><div class="lbl">Monthly hours (decimal)</div><div class="big" id="mhDec">–</div></div>
+          <div class="wt-box"><div class="lbl">Monthly hours (h:min)</div><div class="big" id="mhHM">–</div></div>
+        </div>
+        <div class="wt-read" id="mhCalc"></div>
+        <p class="hint">Average value (13 weeks = 3 months). Depending on the collective agreement or payroll software, a factor of 4.35 is sometimes used instead.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Social security days</h2>
+      <p class="sub" style="margin-bottom:14px">Enter the employment period. A full calendar month without absence counts as 30 social security days; any other month counts the actual insured calendar days.</p>
+      <div class="inputs">
+        <div class="field">
+          <label for="svFrom">Employed from</label>
+          <input id="svFrom" type="date" value="2026-08-15">
+        </div>
+        <div class="field">
+          <label for="svTo">to</label>
+          <input id="svTo" type="date" value="2026-12-31">
+        </div>
+        <button id="svAdd" title="Add the social security days to the report">+ Add to report</button>
+      </div>
+      <h3 class="sv-abs-head">Unpaid absences (optional)</h3>
+      <p class="hint" style="margin-top:0">E.g. sickness benefit (Krankengeld), unpaid leave. Absences outside the period are ignored; overlaps are only counted once.</p>
+      <div id="svAbs"></div>
+      <div class="actions" style="margin-top:10px">
+        <button type="button" class="ghost" id="svAbsAdd">+ Add absence</button>
+      </div>
+      <div class="error" id="svErr"></div>
+      <div class="sv-table-wrap">
+        <table class="sv-table">
+          <thead><tr><th>Month</th><th style="text-align:right">Calendar days</th><th style="text-align:right">SS days</th><th>Note</th></tr></thead>
+          <tbody id="svBody"></tbody>
+          <tfoot id="svFoot"></tfoot>
+        </table>
+      </div>
+      <p class="hint">Simplified calculation according to German social security rules (§ 1 BVV), no guarantee – not legal or payroll advice.</p>
     </div>
   </div>
 
@@ -227,6 +298,8 @@
     Note: In the print dialog, choose “Save as PDF” or “Microsoft Print to PDF” as the destination to get a PDF file.
     A month is calculated as 1/12 of a year.
   </p>
+
+  <p class="license no-print"><a href="https://github.com/schelter87/Zeitrechner/blob/main/LICENSE" target="_blank" rel="noopener">MIT License · © 2026 schelter87</a></p>
 </div>
 
 <script>
@@ -522,6 +595,164 @@
     wtEl.focus();
   });
   wtRender();
+
+  // ---- Weekly hours → monthly hours (factor 13/3: 13 weeks = 3 months) ----
+  const mhEl = $('mhVal');
+
+  // Weekly hours in minutes; decimal separator = decimal hours (38.5), colon = hours:minutes (38:30)
+  function mhCompute() {
+    const p = wtParse(mhEl.value, 'dec');
+    if (p.empty) return { empty: true };
+    if (p.min === undefined || p.min <= 0 || p.min > 168 * 60) {
+      return { error: 'Please enter weekly working hours such as 40, 38.5 or 38:30 (above 0, at most 168 h).' };
+    }
+    const month = p.min * 13 / 3;
+    return {
+      week: hmShort(p.min),
+      dec: (month / 60).toLocaleString(LOCALE, { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+      hm: hmShort(month),
+    };
+  }
+
+  function mhRender() {
+    const r = mhCompute();
+    $('mhErr').textContent = r.error || '';
+    if (!r.hm) {
+      $('mhDec').textContent = $('mhHM').textContent = '–';
+      $('mhCalc').textContent = '';
+      return null;
+    }
+    $('mhDec').textContent = r.dec + ' h';
+    $('mhHM').textContent = r.hm + ' h';
+    $('mhCalc').textContent = `Calculation: ${r.week} h/week × 13 ÷ 3 = ${r.hm} h/month`;
+    return r;
+  }
+
+  $('mhAdd').addEventListener('click', () => {
+    const r = mhRender();
+    if (!r) { $('mhErr').textContent = 'Please enter valid weekly working hours first.'; return; }
+    log.push({
+      time: new Date().toLocaleString(LOCALE),
+      input: `Weekly hours → monthly hours: ${r.week} h/week`,
+      meta: 'Working time · factor 13/3 (13 weeks = 3 months)',
+      rows: [
+        { name: 'Monthly hours (decimal)', val: r.dec },
+        { name: 'Monthly hours (h:min)', val: r.hm },
+      ],
+      readable: `On average ${r.dec} h (${r.hm}) per month`,
+    });
+    renderLog();
+  });
+  mhEl.addEventListener('input', mhRender);
+  mhEl.addEventListener('keydown', e => { if (e.key === 'Enter') $('mhAdd').click(); });
+  mhRender();
+
+  // ---- Social security days (§ 1 German Contribution Procedure Ordinance, BVV) ----
+  // Uses day numbers (days since 1970, UTC) so daylight saving time does not matter.
+  const DAY = 86400000;
+  const SV_MAX_MONTHS = 1200; // guard against huge tables (100 years)
+  let svAbsCount = 0;
+
+  function svDay(str) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str);
+    return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) / DAY : null;
+  }
+  const svDate = d => new Date(d * DAY).toLocaleDateString(LOCALE, { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' });
+  const svMonthName = d => new Date(d * DAY).toLocaleDateString(LOCALE, { month: 'long', year: 'numeric', timeZone: 'UTC' });
+
+  function svAddAbsRow(from, to) {
+    const n = ++svAbsCount;
+    const row = document.createElement('div');
+    row.className = 'sv-abs-row';
+    row.innerHTML = `
+      <div class="field"><label for="svAbsFrom${n}">Absence from</label><input id="svAbsFrom${n}" class="sv-af" type="date" value="${from || ''}"></div>
+      <div class="field"><label for="svAbsTo${n}">to</label><input id="svAbsTo${n}" class="sv-at" type="date" value="${to || ''}"></div>
+      <button type="button" class="danger sv-rm" title="Remove this absence">Remove</button>`;
+    row.querySelectorAll('input').forEach(el => el.addEventListener('input', svRender));
+    row.querySelector('.sv-rm').addEventListener('click', () => { row.remove(); svRender(); });
+    $('svAbs').appendChild(row);
+    return row;
+  }
+
+  // Returns { months, total, from, to, abs }, { error } or { empty }
+  function svCompute() {
+    const fromStr = $('svFrom').value, toStr = $('svTo').value;
+    const from = svDay(fromStr), to = svDay(toStr);
+    if (from === null || to === null) {
+      return (fromStr || toStr) ? { error: 'Please enter the start and end of the employment period.' } : { empty: true };
+    }
+    if (to < from) return { error: 'The end date is before the start date. Please check the dates.' };
+
+    // Read absences, clip them to the period and merge overlaps
+    const list = [];
+    for (const row of document.querySelectorAll('#svAbs .sv-abs-row')) {
+      const af = row.querySelector('.sv-af').value, at = row.querySelector('.sv-at').value;
+      if (!af && !at) continue;
+      const a = svDay(af), b = svDay(at);
+      if (a === null || b === null) return { error: 'Please enter start and end for every absence (or remove the row).' };
+      if (b < a) return { error: `Absence ${svDate(a)} – ${svDate(b)}: the end date is before the start date.` };
+      const s = Math.max(a, from), e = Math.min(b, to);
+      if (s <= e) list.push([s, e]);
+    }
+    list.sort((x, y) => x[0] - y[0]);
+    const abs = [];
+    for (const [s, e] of list) {
+      const last = abs[abs.length - 1];
+      if (last && s <= last[1] + 1) last[1] = Math.max(last[1], e);
+      else abs.push([s, e]);
+    }
+
+    const start = new Date(from * DAY), end = new Date(to * DAY);
+    const count = (end.getUTCFullYear() - start.getUTCFullYear()) * 12 + end.getUTCMonth() - start.getUTCMonth() + 1;
+    if (count > SV_MAX_MONTHS) return { error: 'The period is too long (at most 100 years).' };
+
+    const months = [];
+    let total = 0;
+    for (let i = 0; i < count; i++) {
+      const y = start.getUTCFullYear(), m = start.getUTCMonth() + i;
+      const ms = Date.UTC(y, m, 1) / DAY, me = Date.UTC(y, m + 1, 0) / DAY;
+      const s = Math.max(from, ms), e = Math.min(to, me);
+      let absDays = 0;
+      for (const [as, ae] of abs) absDays += Math.max(0, Math.min(e, ae) - Math.max(s, as) + 1);
+      const full = s === ms && e === me && absDays === 0;
+      const sv = full ? 30 : e - s + 1 - absDays;
+      total += sv;
+      months.push({ name: svMonthName(ms), dim: me - ms + 1, sv, full, absDays });
+    }
+    return { months, total, from, to, abs };
+  }
+
+  function svRender() {
+    const r = svCompute();
+    $('svErr').textContent = r.error || '';
+    const body = $('svBody'), foot = $('svFoot');
+    if (!r.months) { body.innerHTML = ''; foot.innerHTML = ''; return null; }
+    body.innerHTML = r.months.map(m => `<tr>
+        <td>${m.name}</td>
+        <td class="num">${m.dim}</td>
+        <td class="num"><b>${m.sv}</b></td>
+        <td><span class="sv-tag ${m.full ? 'full' : 'part'}">${m.full ? 'full month' : 'partial month'}</span>${m.absDays ? `<span class="sv-note">${m.absDays} ${m.absDays === 1 ? 'day' : 'days'} absent</span>` : ''}</td>
+      </tr>`).join('');
+    foot.innerHTML = `<tr><td colspan="2">Total</td><td class="num">${r.total.toLocaleString(LOCALE)}</td><td>SS days</td></tr>`;
+    return r;
+  }
+
+  $('svAdd').addEventListener('click', () => {
+    const r = svRender();
+    if (!r) { if (!$('svErr').textContent) $('svErr').textContent = 'Please enter a valid period first.'; return; }
+    log.push({
+      time: new Date().toLocaleString(LOCALE),
+      input: `Social security days: ${svDate(r.from)} – ${svDate(r.to)}`,
+      meta: 'Social security days (§ 1 BVV) · absences: '
+        + (r.abs.length ? r.abs.map(([a, b]) => `${svDate(a)}–${svDate(b)}`).join(', ') : 'none'),
+      rows: r.months.map(m => ({ name: m.name, val: `${m.sv} (${m.full ? 'full month' : 'partial month'})` })),
+      readable: `Total: ${r.total.toLocaleString(LOCALE)} social security days`,
+    });
+    renderLog();
+  });
+  $('svAbsAdd').addEventListener('click', () => { svAddAbsRow().querySelector('input').focus(); });
+  ['svFrom', 'svTo'].forEach(id => $(id).addEventListener('input', svRender));
+  svRender();
 
   valEl.addEventListener('keydown', e => { if (e.key === 'Enter') $('addLog').click(); });
   [valEl, unitEl, yearEl, decEl].forEach(el => el.addEventListener('input', render));
