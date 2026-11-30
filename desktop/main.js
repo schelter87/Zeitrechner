@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Menu, shell } = require('electron');
+const { app, BrowserWindow, Menu, nativeTheme, shell } = require('electron');
 const path = require('path');
 
 const WEB_DIR = path.join(__dirname, 'web');
@@ -18,7 +18,10 @@ function createWindow() {
     height: 800,
     minWidth: 360,
     minHeight: 400,
-    backgroundColor: '#f4f5f7',
+    // Fenster erst zeigen, wenn die Seite gezeichnet ist; Hintergrund passend zum
+    // Windows-Farbschema, damit beim Start nichts hell aufblitzt
+    show: false,
+    backgroundColor: nativeTheme.shouldUseDarkColors ? '#0f1318' : '#f4f5f7',
     icon: path.join(WEB_DIR, 'icons', 'icon-512.png'),
     webPreferences: {
       contextIsolation: true,
@@ -26,6 +29,8 @@ function createWindow() {
       sandbox: true
     }
   });
+
+  win.once('ready-to-show', () => win.show());
 
   // Links mit target="_blank" bzw. window.open
   win.webContents.setWindowOpenHandler(({ url }) => {
