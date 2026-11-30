@@ -37,6 +37,7 @@ Das Programm läuft komplett offline im Browser. Es muss nichts installiert werd
 - Bereich **Sozialversicherungstage (SV-Tage)** nach § 1 Beitragsverfahrensverordnung, auch mit Fehlzeiten ohne Entgelt
 - Protokoll mit Zeitstempel für beliebig viele Berechnungen
 - PDF-Export bzw. Druck des Protokolls
+- **Dunkelmodus**: Umschalter oben auf jeder Seite mit „Automatisch“ (folgt der Systemeinstellung), „Hell“ und „Dunkel“. Die Auswahl wird im Browser gespeichert und gilt auf allen Seiten. PDF-Protokoll und Druck bleiben immer hell.
 
 ### Benutzung
 
@@ -170,6 +171,7 @@ The program runs entirely offline in your browser. No installation required.
 - **Social security days** section following German rules (§ 1 BVV), including unpaid absences
 - Timestamped report for any number of calculations
 - PDF export / printing of the report
+- **Dark mode**: switch at the top of every page with “Auto” (follows the system setting), “Light” and “Dark”. The choice is saved in the browser and applies to all pages. The PDF report and printouts always stay light.
 
 ### Usage
 

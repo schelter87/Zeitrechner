@@ -8,6 +8,13 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <script>
+  // Farbschema vor dem ersten Zeichnen setzen (kein helles Aufblitzen) / apply colour scheme before first paint
+  try {
+    var zrTheme = localStorage.getItem('zeitrechner-theme');
+    if (zrTheme === 'light' || zrTheme === 'dark') document.documentElement.setAttribute('data-theme', zrTheme);
+  } catch (e) {}
+</script>
+<script>
   // PWA (Manifest + Service Worker) nur über http/https, nicht bei file:// oder in Electron
   if (location.protocol === 'https:' || location.protocol === 'http:') {
     var mf = document.createElement('link');
@@ -25,8 +32,33 @@
 <meta name="description" content="Zeiteinheiten und Arbeitszeit umrechnen, mit PDF-Protokoll. Convert time units and working hours, with PDF report.">
 <style>
   :root {
-    --bg: #f4f5f7; --card: #ffffff; --text: #1d2330; --muted: #6b7280;
+    --bg: #f4f5f7; --card: #ffffff; --text: #1d2330; --muted: #636a76;
     --accent: #2563eb; --accent-dark: #1d4ed8; --border: #e2e5ea; --hl: #eef4ff;
+    --on-accent: #ffffff; --input-bg: #ffffff; --input-border: #858c98; --shadow: rgba(0,0,0,.04);
+    --danger: #dc2626; --danger-bg: #fef2f2;
+    --warn: #c2410c; --warn-bg: #fff7ed; --warn-border: #fdba74; --special: #ea580c;
+    color-scheme: light;
+  }
+  /* Dunkel: wenn das System dunkel ist und nicht „Hell“ gewählt wurde, oder wenn „Dunkel“ gewählt wurde */
+  @media screen and (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f1318; --card: #181d25; --text: #e5e7eb; --muted: #9ca3af;
+      --accent: #7aa7ff; --accent-dark: #a3c2ff; --border: #2c3440; --hl: #1d2a40;
+      --on-accent: #0b1220; --input-bg: #11161d; --input-border: #6b7585; --shadow: rgba(0,0,0,.4);
+      --danger: #f87171; --danger-bg: #3b1c20;
+      --warn: #fdba74; --warn-bg: #3a2314; --warn-border: #9a5523; --special: #f97316;
+      color-scheme: dark;
+    }
+  }
+  @media screen {
+    :root[data-theme="dark"] {
+      --bg: #0f1318; --card: #181d25; --text: #e5e7eb; --muted: #9ca3af;
+      --accent: #7aa7ff; --accent-dark: #a3c2ff; --border: #2c3440; --hl: #1d2a40;
+      --on-accent: #0b1220; --input-bg: #11161d; --input-border: #6b7585; --shadow: rgba(0,0,0,.4);
+      --danger: #f87171; --danger-bg: #3b1c20;
+      --warn: #fdba74; --warn-bg: #3a2314; --warn-border: #9a5523; --special: #f97316;
+      color-scheme: dark;
+    }
   }
   * { box-sizing: border-box; }
   body {
@@ -37,7 +69,7 @@
   .wrap { width: 100%; max-width: 640px; margin: auto; padding: 32px 16px; }
   .card {
     background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-    padding: 32px 24px; box-shadow: 0 1px 3px rgba(0,0,0,.04); text-align: center;
+    padding: 32px 24px; box-shadow: 0 1px 3px var(--shadow); text-align: center;
   }
   .icon { font-size: 44px; line-height: 1; margin-bottom: 12px; }
   h1 { margin: 0 0 16px; font-size: 28px; }
@@ -48,13 +80,13 @@
     display: flex; flex-direction: column; align-items: center; gap: 6px;
     padding: 22px 16px; border-radius: 10px; text-decoration: none;
     font-size: 20px; font-weight: 600;
-    border: 1px solid var(--accent); background: var(--accent); color: #fff;
+    border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent);
     transition: background .15s, transform .15s;
   }
   .btn:hover { background: var(--accent-dark); transform: translateY(-1px); }
   .btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
   .btn small { font-size: 13px; font-weight: 400; opacity: .9; }
-  .btn.alt { background: #fff; color: var(--accent); }
+  .btn.alt { background: var(--card); color: var(--accent); }
   .btn.alt:hover { background: var(--hl); }
   .features { margin: 24px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
   .features li { background: var(--hl); border-radius: 999px; padding: 5px 12px; font-size: 13px; }
@@ -64,6 +96,15 @@
   footer .license { margin: 8px 0 0; font-size: 12px; }
   footer .license a { text-decoration: none; }
   footer .license a:hover { text-decoration: underline; }
+  .top-bar { display: flex; justify-content: flex-end; margin-bottom: 12px; }
+  /* Farbschema-Umschalter (Automatisch / Hell / Dunkel) */
+  .theme-switch { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--input-border); border-radius: 999px; background: var(--card); }
+  .theme-switch label { position: relative; display: block; margin: 0; cursor: pointer; }
+  .theme-switch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; opacity: 0; cursor: pointer; }
+  .theme-switch span { display: block; padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+  .theme-switch label:hover span { color: var(--text); }
+  .theme-switch input:checked + span { background: var(--accent); color: var(--on-accent); }
+  .theme-switch input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
   @media (max-width: 480px) {
     .langs { grid-template-columns: 1fr; }
     h1 { font-size: 24px; }
@@ -73,6 +114,13 @@
 </head>
 <body>
 <div class="wrap">
+  <div class="top-bar">
+    <div class="theme-switch" role="radiogroup" aria-label="Farbschema / Color scheme">
+      <label title="Folgt der Systemeinstellung / Follows the system setting"><input type="radio" name="theme" value="auto" checked><span>Auto</span></label>
+      <label><input type="radio" name="theme" value="light"><span>Hell / Light</span></label>
+      <label><input type="radio" name="theme" value="dark"><span>Dunkel / Dark</span></label>
+    </div>
+  </div>
   <main class="card">
     <div class="icon" aria-hidden="true">⏱️</div>
     <h1>Zeitrechner / Time Converter</h1>
@@ -97,5 +145,30 @@
     <p class="license"><a href="https://github.com/schelter87/Zeitrechner/blob/main/LICENSE" target="_blank" rel="noopener"><span lang="de">MIT-Lizenz</span> / <span lang="en">MIT License</span> · © 2026 schelter87</a></p>
   </footer>
 </div>
+<script>
+  // Farbschema-Umschalter: Auswahl speichern und anwenden / colour scheme switch: save and apply
+  (function () {
+    var KEY = 'zeitrechner-theme';
+    var radios = document.querySelectorAll('input[name="theme"]');
+    function stored() {
+      try { var t = localStorage.getItem(KEY); return t === 'light' || t === 'dark' ? t : 'auto'; } catch (e) { return 'auto'; }
+    }
+    function apply(t) {
+      if (t === 'auto') document.documentElement.removeAttribute('data-theme');
+      else document.documentElement.setAttribute('data-theme', t);
+      radios.forEach(function (r) { r.checked = r.value === t; });
+    }
+    radios.forEach(function (r) {
+      r.addEventListener('change', function () {
+        try { localStorage.setItem(KEY, r.value); } catch (e) {}
+        apply(r.value);
+      });
+    });
+    // Änderung in einem anderen Tab oder Rückkehr per Zurück-Taste übernehmen
+    window.addEventListener('storage', function (e) { if (e.key === KEY) apply(stored()); });
+    window.addEventListener('pageshow', function (e) { if (e.persisted) apply(stored()); });
+    apply(stored());
+  })();
+</script>
 </body>
 </html>

@@ -5,3 +5,6 @@ desktop/web/
 
 # Fertige .exe-Dateien (lokale Ablage)
 releases/
+
+# Windows-Verknüpfungen
+*.lnk
