@@ -810,8 +810,9 @@
   render();
 
   // ---- Beispielwerte: beim Antippen leeren, beim Verlassen ohne Eingabe zurückholen ----
-  // Geleert wird nur nach einer echten Nutzeraktion (Klick/Tipp ins Feld oder auf sein Label,
-  // Tab-Taste), nicht bei Fokus per Skript (z. B. „Meintest du …?“) oder Rückkehr ins Fenster.
+  // Geleert wird, wenn das Feld genau den Beispielwert enthält und eine echte Nutzeraktion
+  // vorausging (Klick/Tipp ins Feld oder auf sein Label, Tab-Taste) – nicht bei Fokus per
+  // Skript (z. B. „Meintest du …?“) oder Rückkehr ins Fenster.
   (function () {
     let intent = null; // 'tab' oder das Element, auf das zuletzt geklickt/getippt wurde
     document.addEventListener('pointerdown', e => { intent = e.target; }, true);
@@ -819,14 +820,14 @@
     window.addEventListener('blur', () => { intent = null; });
 
     const fields = [[valEl, render], [wtEl, wtRender], [mhEl, mhRender]].map(([el, update]) => ({
-      el, update, example: el.defaultValue, isExample: el.value === el.defaultValue,
+      el, update, example: el.defaultValue,
     }));
 
     document.addEventListener('focusin', e => {
       const by = intent;
       intent = null;
       const f = fields.find(x => x.el === e.target);
-      if (!f || !f.isExample || f.el.value !== f.example) return;
+      if (!f || f.el.value !== f.example) return;
       const byUser = by === 'tab' || (by instanceof Node
         && (by === f.el || Array.from(f.el.labels || []).some(l => l.contains(by))));
       if (!byUser) return;
@@ -835,14 +836,34 @@
     });
 
     fields.forEach(f => {
-      f.el.addEventListener('input', () => { f.isExample = false; });
       f.el.addEventListener('blur', () => {
         if (f.el.value.trim() !== '') return;
         f.el.value = f.example;
-        f.isExample = true;
         f.update();
       });
     });
+  })();
+
+  // ---- Tipp/Klick auf freie Fläche verlässt das aktive Eingabefeld ----
+  // Safari auf dem iPhone schließt die Tastatur sonst nicht. Nur ein Tipp ohne Bewegung zählt;
+  // beim Wischen/Scrollen meldet der Browser pointercancel oder der Finger bewegt sich.
+  (function () {
+    const CONTROLS = 'input, select, textarea, button, a, label, option, summary, [role="radiogroup"], [contenteditable], [tabindex]';
+    const MAX_MOVE = 10; // Pixel
+    let down = null;
+    document.addEventListener('pointerdown', e => {
+      down = e.isPrimary && e.button === 0 ? { id: e.pointerId, x: e.clientX, y: e.clientY, target: e.target } : null;
+    }, true);
+    document.addEventListener('pointercancel', () => { down = null; }, true);
+    document.addEventListener('pointerup', e => {
+      const d = down;
+      down = null;
+      if (!d || d.id !== e.pointerId) return;
+      if (Math.abs(e.clientX - d.x) > MAX_MOVE || Math.abs(e.clientY - d.y) > MAX_MOVE) return;
+      if (d.target instanceof Element && d.target.closest(CONTROLS)) return;
+      const active = document.activeElement;
+      if (active && active.matches('input, textarea')) active.blur();
+    }, true);
   })();
 </script>
 <script>

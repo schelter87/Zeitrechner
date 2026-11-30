@@ -808,8 +808,9 @@
   render();
 
   // ---- Example values: clear on tap, restore when leaving the field empty ----
-  // Only cleared after a real user action (click/tap on the field or its label, Tab key),
-  // not on focus by script (e.g. "Did you mean …?") or when returning to the window.
+  // Cleared when the field holds exactly the example value and a real user action came first
+  // (click/tap on the field or its label, Tab key) – not on focus by script
+  // (e.g. "Did you mean …?") or when returning to the window.
   (function () {
     let intent = null; // 'tab' or the element that was last clicked/tapped
     document.addEventListener('pointerdown', e => { intent = e.target; }, true);
@@ -817,14 +818,14 @@
     window.addEventListener('blur', () => { intent = null; });
 
     const fields = [[valEl, render], [wtEl, wtRender], [mhEl, mhRender]].map(([el, update]) => ({
-      el, update, example: el.defaultValue, isExample: el.value === el.defaultValue,
+      el, update, example: el.defaultValue,
     }));
 
     document.addEventListener('focusin', e => {
       const by = intent;
       intent = null;
       const f = fields.find(x => x.el === e.target);
-      if (!f || !f.isExample || f.el.value !== f.example) return;
+      if (!f || f.el.value !== f.example) return;
       const byUser = by === 'tab' || (by instanceof Node
         && (by === f.el || Array.from(f.el.labels || []).some(l => l.contains(by))));
       if (!byUser) return;
@@ -833,14 +834,34 @@
     });
 
     fields.forEach(f => {
-      f.el.addEventListener('input', () => { f.isExample = false; });
       f.el.addEventListener('blur', () => {
         if (f.el.value.trim() !== '') return;
         f.el.value = f.example;
-        f.isExample = true;
         f.update();
       });
     });
+  })();
+
+  // ---- Tap/click on an empty area leaves the active input field ----
+  // Safari on the iPhone does not close the keyboard otherwise. Only a tap without movement
+  // counts; when swiping/scrolling the browser reports pointercancel or the finger moves.
+  (function () {
+    const CONTROLS = 'input, select, textarea, button, a, label, option, summary, [role="radiogroup"], [contenteditable], [tabindex]';
+    const MAX_MOVE = 10; // pixels
+    let down = null;
+    document.addEventListener('pointerdown', e => {
+      down = e.isPrimary && e.button === 0 ? { id: e.pointerId, x: e.clientX, y: e.clientY, target: e.target } : null;
+    }, true);
+    document.addEventListener('pointercancel', () => { down = null; }, true);
+    document.addEventListener('pointerup', e => {
+      const d = down;
+      down = null;
+      if (!d || d.id !== e.pointerId) return;
+      if (Math.abs(e.clientX - d.x) > MAX_MOVE || Math.abs(e.clientY - d.y) > MAX_MOVE) return;
+      if (d.target instanceof Element && d.target.closest(CONTROLS)) return;
+      const active = document.activeElement;
+      if (active && active.matches('input, textarea')) active.blur();
+    }, true);
   })();
 </script>
 <script>
