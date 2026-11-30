@@ -96,6 +96,7 @@
   tr.src td { background: var(--hl); font-weight: 600; }
   .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
   .readable { margin-top: 14px; padding: 12px; background: var(--hl); border-radius: 8px; }
+  .readable:empty { display: none; }
   .log-entry { border-top: 1px solid var(--border); padding: 12px 0; }
   .log-entry:first-child { border-top: none; }
   .log-head { font-weight: 600; margin-bottom: 4px; }
@@ -206,7 +207,7 @@
       <div class="inputs">
         <div class="field">
           <label for="val">Value</label>
-          <input id="val" type="text" inputmode="decimal" value="24" autofocus>
+          <input id="val" type="text" inputmode="decimal" value="24">
         </div>
         <div class="field">
           <label for="unit">Unit</label>
@@ -805,6 +806,42 @@
   valEl.addEventListener('keydown', e => { if (e.key === 'Enter') $('addLog').click(); });
   [valEl, unitEl, yearEl, decEl].forEach(el => el.addEventListener('input', render));
   render();
+
+  // ---- Example values: clear on tap, restore when leaving the field empty ----
+  // Only cleared after a real user action (click/tap on the field or its label, Tab key),
+  // not on focus by script (e.g. "Did you mean …?") or when returning to the window.
+  (function () {
+    let intent = null; // 'tab' or the element that was last clicked/tapped
+    document.addEventListener('pointerdown', e => { intent = e.target; }, true);
+    document.addEventListener('keydown', e => { intent = e.key === 'Tab' ? 'tab' : null; }, true);
+    window.addEventListener('blur', () => { intent = null; });
+
+    const fields = [[valEl, render], [wtEl, wtRender], [mhEl, mhRender]].map(([el, update]) => ({
+      el, update, example: el.defaultValue, isExample: el.value === el.defaultValue,
+    }));
+
+    document.addEventListener('focusin', e => {
+      const by = intent;
+      intent = null;
+      const f = fields.find(x => x.el === e.target);
+      if (!f || !f.isExample || f.el.value !== f.example) return;
+      const byUser = by === 'tab' || (by instanceof Node
+        && (by === f.el || Array.from(f.el.labels || []).some(l => l.contains(by))));
+      if (!byUser) return;
+      f.el.value = '';
+      f.update(); // empty field = neutral, no error message
+    });
+
+    fields.forEach(f => {
+      f.el.addEventListener('input', () => { f.isExample = false; });
+      f.el.addEventListener('blur', () => {
+        if (f.el.value.trim() !== '') return;
+        f.el.value = f.example;
+        f.isExample = true;
+        f.update();
+      });
+    });
+  })();
 </script>
 <script>
   // Colour scheme switch: save and apply the choice (shared by all pages)
