@@ -10,6 +10,9 @@ Neue Dateien, die offline verfügbar sein sollen, zusätzlich in die Liste `FILE
 ## Windows-Programm (.exe)
 Nach jedem neuen Build (`npm run dist` in `desktop/`) die erzeugte .exe aus `desktop/dist/` zusätzlich nach `releases/` kopieren. Der Ordner `releases/` ist in der `.gitignore` eingetragen und kommt nicht ins Repository.
 
+## Google-Bestätigungsdatei
+Die Datei `googlee1adf2e0be1d8ac4.html` im Hauptverzeichnis nie löschen, umbenennen oder ändern. Sie muss für immer im Repository bleiben, sonst geht die Bestätigung in der Google Search Console verloren. Sie gehört nicht in die Liste `FILES` in `sw.js`.
+
 ## Commit und Push
 Vor jedem Commit und vor jedem Push auf die ausdrückliche Freigabe des Nutzers warten. Eine Freigabe gilt nur für den jeweiligen Vorgang.
 
