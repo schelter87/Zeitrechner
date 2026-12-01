@@ -370,6 +370,8 @@
     <div id="log"><p class="empty">No entries yet. Click “+ Add to report”.</p></div>
     <div class="actions no-print">
       <button id="pdf">📄 Create PDF report / Print</button>
+      <button class="ghost" id="xlsx" title="Download the report as an Excel file">📊 Excel (.xlsx)</button>
+      <button class="ghost" id="csv" title="Download the report as a CSV file (comma, decimal point)">📄 CSV</button>
       <button class="danger" id="clear">Clear report</button>
     </div>
   </div>
@@ -379,7 +381,7 @@
     A month is calculated as 1/12 of a year.
   </p>
 
-  <p class="license no-print"><a href="https://github.com/schelter87/Zeitrechner/blob/main/LICENSE" target="_blank" rel="noopener">MIT License · © 2026 schelter87</a><span class="web-ver" hidden> · Web v10</span><script>if (/^https?:$/.test(location.protocol)) document.currentScript.previousElementSibling.hidden = false;</script></p>
+  <p class="license no-print"><a href="https://github.com/schelter87/Zeitrechner/blob/main/LICENSE" target="_blank" rel="noopener">MIT License · © 2026 schelter87</a><span class="web-ver" hidden> · Web v11</span><script>if (/^https?:$/.test(location.protocol)) document.currentScript.previousElementSibling.hidden = false;</script></p>
 </div>
 
 <script>
@@ -490,10 +492,11 @@
     if (!r) { $('err').textContent = 'Please enter a valid number first.'; return; }
     const dec = parseInt(decEl.value, 10);
     log.push({
+      area: 'conv',
       time: new Date().toLocaleString(LOCALE),
-      input: `${fmt(r.value, 10)} ${r.unit.name}`,
+      input: `${fmt(r.value, 10).replace(/^-/, '−')} ${r.unit.name}`,
       meta: 'Year length ' + r.y.toLocaleString(LOCALE) + ' days',
-      rows: r.rows.filter(x => x.u.id !== r.unit.id).map(x => ({ name: x.u.name, val: fmt(x.val, dec) })),
+      rows: r.rows.filter(x => x.u.id !== r.unit.id).map(x => ({ name: x.u.name, val: fmt(x.val, dec), num: true })),
       readable: readable(r.totalSec, r.y),
     });
     renderLog();
@@ -647,14 +650,15 @@
     const f = wtRender();
     if (!f) { $('wtErr').textContent = 'Please enter a valid hour value first.'; return; }
     log.push({
+      area: 'wt',
       time: new Date().toLocaleString(LOCALE),
       input: 'Working time: ' + f.hm,
       meta: 'Working time / flextime',
       rows: [
-        { name: 'Decimal hours', val: f.decNum, neg: f.neg },
-        { name: 'Total minutes', val: f.x.min, neg: f.neg },
-        ...(f.x.days === null ? [] : [{ name: `Working days (target ${f.x.soll} h/day)`, val: f.x.days, neg: f.neg }]),
-        { name: 'Industrial minutes (special case, REFA)', val: f.x.ind, neg: f.neg },
+        { name: 'Decimal hours', val: f.decNum, neg: f.neg, num: true },
+        { name: 'Total minutes', val: f.x.min, neg: f.neg, num: true },
+        ...(f.x.days === null ? [] : [{ name: `Working days (target ${f.x.soll} h/day)`, val: f.x.days, neg: f.neg, num: true }]),
+        { name: 'Industrial minutes (special case, REFA)', val: f.x.ind, neg: f.neg, num: true },
       ],
       readable: f.text,
     });
@@ -712,11 +716,12 @@
     const r = mhRender();
     if (!r) { $('mhErr').textContent = 'Please enter valid weekly working hours first.'; return; }
     log.push({
+      area: 'mh',
       time: new Date().toLocaleString(LOCALE),
       input: `Weekly hours → monthly hours: ${r.week} h/week`,
       meta: 'Working time · factor 13/3 (13 weeks = 3 months)',
       rows: [
-        { name: 'Monthly hours (decimal)', val: r.dec },
+        { name: 'Monthly hours (decimal)', val: r.dec, num: true },
         { name: 'Monthly hours (h:min)', val: r.hm },
       ],
       readable: `On average ${r.dec} h (${r.hm}) per month`,
@@ -821,6 +826,7 @@
     const r = svRender();
     if (!r) { if (!$('svErr').textContent) $('svErr').textContent = 'Please enter a valid period first.'; return; }
     log.push({
+      area: 'sv',
       time: new Date().toLocaleString(LOCALE),
       input: `Social security days: ${svDate(r.from)} – ${svDate(r.to)}`,
       meta: 'Social security days (§ 1 BVV) · absences: '
@@ -833,6 +839,176 @@
   $('svAbsAdd').addEventListener('click', () => { svAddAbsRow().querySelector('input').focus(); });
   ['svFrom', 'svTo'].forEach(id => $(id).addEventListener('input', svRender));
   svRender();
+
+  // ---- Protokoll herunterladen: Excel (.xlsx) und CSV ----
+  // Ohne Bibliothek: Die .xlsx (Office Open XML) wird hier als ZIP ohne Kompression gebaut.
+  // Zahlen-Spalten: Nr. immer; Wert nur, wenn der Protokollwert eine reine Zahl ist (row.num).
+  // Werte wie „173:20“ oder „30 (voller Monat)“ bleiben Text.
+  (function () {
+    const X = {
+      "dec": ".",
+      "sep": ",",
+      "file": "Time-Converter-Report",
+      "sheet": "Report",
+      "head": [
+        "No.",
+        "Time",
+        "Section",
+        "Input",
+        "Details",
+        "Label",
+        "Value",
+        "Readable"
+      ],
+      "area": {
+        "conv": "Conversion",
+        "wt": "Working time",
+        "mh": "Weekly hours",
+        "sv": "Social security days"
+      }
+    };
+
+    // Protokollwert (wie angezeigt) in Zahl umwandeln; null, wenn es keine reine Zahl ist
+    function exNum(s) {
+      let t = String(s).replace(/\u2212/g, '-').replace(/\s/g, '');
+      t = X.dec === ',' ? t.replace(/\./g, '').replace(',', '.') : t.replace(/,/g, '');
+      return /^-?\d+(\.\d+)?(e[-+]?\d+)?$/i.test(t) && isFinite(Number(t)) ? Number(t) : null;
+    }
+    // Text, den Excel als Formel lesen würde, entschärfen (kommt im Protokoll normalerweise nicht vor)
+    const safe = s => (/^[=+\-@\t\r]/.test(s) ? "'" + s : s);
+
+    function table() {
+      const rows = [];
+      log.forEach((e, i) => e.rows.forEach(r => {
+        const n = r.num ? exNum(r.val) : null;
+        rows.push([i + 1, e.time, X.area[e.area] || '', e.input, e.meta, r.name, n !== null ? n : String(r.val), e.readable]
+          .map(v => (typeof v === 'number' ? v : safe(String(v).replace(/\r\n?/g, '\n')))));
+      }));
+      return rows;
+    }
+
+    function fileName(ext) {
+      const d = new Date(), p = n => String(n).padStart(2, '0');
+      return `${X.file}_${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}_${p(d.getHours())}-${p(d.getMinutes())}.${ext}`;
+    }
+
+    function download(blob, name) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = name; a.hidden = true;
+      document.body.appendChild(a);
+      a.click();
+      // spät freigeben: Safari (iPhone) liest die Datei erst nach der Rückfrage „Laden“
+      setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 60000);
+    }
+
+    // ---- CSV ----
+    function toCsv(rows) {
+      const cell = v => {
+        let s = typeof v === 'number' ? String(v).replace('.', X.dec) : v;
+        if (s.includes(X.sep) || /["\r\n]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+        return s;
+      };
+      return '\uFEFF' + [X.head, ...rows].map(r => r.map(cell).join(X.sep)).join('\r\n') + '\r\n';
+    }
+
+    // ---- XLSX ----
+    const xml = s => String(s)
+      .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, '')
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const col = i => String.fromCharCode(65 + i); // höchstens 26 Spalten
+    const HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+    const NS = 'http://schemas.openxmlformats.org/';
+
+    function toXlsx(rows) {
+      const strings = [], index = new Map();
+      const sst = s => { if (!index.has(s)) { index.set(s, strings.length); strings.push(s); } return index.get(s); };
+      const all = [X.head, ...rows];
+      const sheetRows = all.map((r, ri) => `<row r="${ri + 1}">` + r.map((v, ci) => {
+        const ref = col(ci) + (ri + 1), st = ri === 0 ? ' s="1"' : '';
+        return typeof v === 'number' ? `<c r="${ref}"${st}><v>${v}</v></c>` : `<c r="${ref}"${st} t="s"><v>${sst(v)}</v></c>`;
+      }).join('') + '</row>').join('');
+      const widths = X.head.map((_, ci) => Math.min(60, Math.max(6, ...all.map(r => String(r[ci]).length + 2))));
+      const last = col(X.head.length - 1) + all.length;
+      const files = {
+        '[Content_Types].xml': HEAD + `<Types xmlns="${NS}package/2006/content-types">`
+          + `<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>`
+          + `<Default Extension="xml" ContentType="application/xml"/>`
+          + `<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>`
+          + `<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`
+          + `<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>`
+          + `<Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/>`
+          + '</Types>',
+        '_rels/.rels': HEAD + `<Relationships xmlns="${NS}package/2006/relationships">`
+          + `<Relationship Id="rId1" Type="${NS}officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
+        'xl/workbook.xml': HEAD + `<workbook xmlns="${NS}spreadsheetml/2006/main" xmlns:r="${NS}officeDocument/2006/relationships">`
+          + `<sheets><sheet name="${xml(X.sheet)}" sheetId="1" r:id="rId1"/></sheets></workbook>`,
+        'xl/_rels/workbook.xml.rels': HEAD + `<Relationships xmlns="${NS}package/2006/relationships">`
+          + `<Relationship Id="rId1" Type="${NS}officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>`
+          + `<Relationship Id="rId2" Type="${NS}officeDocument/2006/relationships/styles" Target="styles.xml"/>`
+          + `<Relationship Id="rId3" Type="${NS}officeDocument/2006/relationships/sharedStrings" Target="sharedStrings.xml"/>`
+          + '</Relationships>',
+        'xl/styles.xml': HEAD + `<styleSheet xmlns="${NS}spreadsheetml/2006/main">`
+          + '<fonts count="2"><font><sz val="11"/><name val="Calibri"/><family val="2"/></font><font><b/><sz val="11"/><name val="Calibri"/><family val="2"/></font></fonts>'
+          + '<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>'
+          + '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>'
+          + '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
+          + '<cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs>'
+          + '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>'
+          + '</styleSheet>',
+        'xl/worksheets/sheet1.xml': HEAD + `<worksheet xmlns="${NS}spreadsheetml/2006/main" xmlns:r="${NS}officeDocument/2006/relationships">`
+          + `<dimension ref="A1:${last}"/>`
+          + '<sheetViews><sheetView tabSelected="1" workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A2" sqref="A2"/></sheetView></sheetViews>'
+          + '<sheetFormatPr defaultRowHeight="15"/>'
+          + '<cols>' + widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('') + '</cols>'
+          + `<sheetData>${sheetRows}</sheetData></worksheet>`,
+      };
+      files['xl/sharedStrings.xml'] = HEAD + `<sst xmlns="${NS}spreadsheetml/2006/main" count="${strings.length}" uniqueCount="${strings.length}">`
+        + strings.map(s => `<si><t xml:space="preserve">${xml(s)}</t></si>`).join('') + '</sst>';
+      return zip(files);
+    }
+
+    // ZIP ohne Kompression (Methode 0 „stored“) mit CRC-32
+    const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+    function crc32(b) { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+    function zip(files) {
+      const enc = new TextEncoder(), now = new Date();
+      const time = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
+      const date = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+      const parts = [], central = [];
+      let offset = 0;
+      for (const [name, text] of Object.entries(files)) {
+        const nb = enc.encode(name), data = enc.encode(text), crc = crc32(data);
+        const lh = new DataView(new ArrayBuffer(30));
+        [[0, 0x04034b50, 4], [4, 20, 2], [6, 0x0800, 2], [8, 0, 2], [10, time, 2], [12, date, 2], [14, crc, 4],
+         [18, data.length, 4], [22, data.length, 4], [26, nb.length, 2], [28, 0, 2]]
+          .forEach(([o, v, n]) => (n === 4 ? lh.setUint32(o, v, true) : lh.setUint16(o, v, true)));
+        const ch = new DataView(new ArrayBuffer(46));
+        [[0, 0x02014b50, 4], [4, 20, 2], [6, 20, 2], [8, 0x0800, 2], [10, 0, 2], [12, time, 2], [14, date, 2], [16, crc, 4],
+         [20, data.length, 4], [24, data.length, 4], [28, nb.length, 2], [30, 0, 2], [32, 0, 2], [34, 0, 2], [36, 0, 2], [38, 0, 4], [42, offset, 4]]
+          .forEach(([o, v, n]) => (n === 4 ? ch.setUint32(o, v, true) : ch.setUint16(o, v, true)));
+        parts.push(lh.buffer, nb, data);
+        central.push(ch.buffer, nb);
+        offset += 30 + nb.length + data.length;
+      }
+      const cdSize = central.reduce((s, b) => s + b.byteLength, 0);
+      const end = new DataView(new ArrayBuffer(22));
+      const count = Object.keys(files).length;
+      [[0, 0x06054b50, 4], [4, 0, 2], [6, 0, 2], [8, count, 2], [10, count, 2], [12, cdSize, 4], [16, offset, 4], [20, 0, 2]]
+        .forEach(([o, v, n]) => (n === 4 ? end.setUint32(o, v, true) : end.setUint16(o, v, true)));
+      return new Blob([...parts, ...central, end.buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    }
+
+    function exportAs(kind) {
+      if (!log.length) $('addLog').click(); // wie beim PDF: aktuelle Umrechnung übernehmen
+      if (!log.length) return;              // ungültige Eingabe: Fehlermeldung steht schon am Feld
+      const rows = table();
+      if (kind === 'csv') download(new Blob([toCsv(rows)], { type: 'text/csv;charset=utf-8' }), fileName('csv'));
+      else download(toXlsx(rows), fileName('xlsx'));
+    }
+    $('xlsx').addEventListener('click', () => exportAs('xlsx'));
+    $('csv').addEventListener('click', () => exportAs('csv'));
+  })();
 
   valEl.addEventListener('keydown', e => { if (e.key === 'Enter') $('addLog').click(); });
   [valEl, unitEl, yearEl, decEl].forEach(el => el.addEventListener('input', render));
