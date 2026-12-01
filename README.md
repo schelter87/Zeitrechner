@@ -36,6 +36,7 @@ Das Programm läuft komplett offline im Browser. Es muss nichts installiert werd
 - **Wochenstunden → Monatsstunden** mit dem Faktor 13/3
 - Bereich **Sozialversicherungstage (SV-Tage)** nach § 1 Beitragsverfahrensverordnung, auch mit Fehlzeiten ohne Entgelt
 - **Taschenrechner** („🧮 Rechner“ neben den Überschriften), umschaltbar „Einfach / Wissenschaftlich“, mit Zeitwerten wie `7:48` und Übernahme des Ergebnisses ins jeweilige Feld
+- **Kalender** („📅 Kalender“ neben der Uhr): Monatsansicht mit Kalenderwochen, gesetzlichen Feiertagen (Deutschland, Österreich, Schweiz je Bundesland bzw. Kanton), einmaligen Feiertagen, Schulferien und besonderen Tagen
 - Protokoll mit Zeitstempel für beliebig viele Berechnungen
 - PDF-Export bzw. Druck des Protokolls
 - **Dunkelmodus**: Umschalter oben auf jeder Seite mit „Automatisch“ (folgt der Systemeinstellung), „Hell“ und „Dunkel“. Die Auswahl wird im Browser gespeichert und gilt auf allen Seiten. PDF-Protokoll und Druck bleiben immer hell.
@@ -112,6 +113,20 @@ Der Knopf **„🧮 Rechner“** steht neben den Überschriften „Zeitrechner�
 - **Tastatur:** Ziffern, `,` bzw. `.`, `+ - * / ^ ( ) % : !`, Enter oder `=` (rechnen), Rücktaste (⌫), Entf (CE), Esc (schließen). Im Tastenfeld wechselt man mit den Pfeiltasten.
 - Der Modus (Einfach/Wissenschaftlich) und DEG/RAD werden im Browser gespeichert. Der Rechner erscheint nicht im Druck bzw. PDF.
 
+### Kalender
+
+Der Knopf **„📅 Kalender“** steht oben rechts neben der Uhr (am Handy nur das Symbol). Er öffnet eine Monatsansicht: am PC als Fenster in der Mitte, am Handy als Leiste von unten. Schließen mit **×**, **Esc** oder einem Tipp außerhalb.
+
+- **Monatsansicht** mit Kalenderwochen (ISO 8601), Wochenbeginn Montag. Monat und Jahr über ‹ › oder die Auswahllisten (1900–2100), Knopf **„Heute“**. Der heutige Tag ist umrandet. Ein Tipp bzw. Klick auf einen Tag zeigt darunter, was an diesem Tag ist.
+- **Arten** mit eigener Markierung und Legende, einzeln ein- und ausschaltbar (wird im Browser gespeichert):
+  - **Gesetzliche Feiertage** für Deutschland (16 Länder), Österreich (9 Bundesländer) und die Schweiz (26 Kantone), berechnet ab 1990 mit Änderungen wie Buß- und Bettag (bis 1994 bundesweit), Reformationstag (Norddeutschland ab 2018), Frauentag (Berlin ab 2019, Mecklenburg-Vorpommern ab 2023) und Weltkindertag (Thüringen ab 2019). Feiertage, die nur in Teilen eines Landes gelten (z. B. Fronleichnam in Teilen von Sachsen und Thüringen, Mariä Himmelfahrt in Bayern, Augsburger Friedensfest), sind als **„nur teilweise“** markiert. In Österreich erscheinen die Landespatrone (z. B. Leopold in Wien) als **„Landesfeiertag, schulfrei“**.
+  - **Einmalige Feiertage** mit Quelle: Reformationstag 31.10.2017 (bundesweit) sowie in Berlin 08.05.2020, 08.05.2025 und 17.06.2028.
+  - **Schulferien** je Bundesland bzw. Kanton (Deutschland ab 2012, Österreich ab 2017, Schweiz ab 2020, jeweils so weit Daten vorliegen; vorläufige Termine sind gekennzeichnet). In einigen Kantonen sowie in Mecklenburg-Vorpommern und Schleswig-Holstein lässt sich die Schulart bzw. das Gebiet wählen.
+  - **Besondere Tage** (keine freien Tage): Valentinstag, Weiberfastnacht, Rosenmontag, Aschermittwoch, Zeitumstellung, Muttertag, Vatertag, Halloween, 1.–4. Advent, Nikolaus, Heiligabend, Silvester.
+- **Region:** ohne Standortabfrage und ohne Internet. Die Vorauswahl kommt aus der Zeitzone des Geräts (z. B. `Europe/Berlin` → Deutschland); Bundesland bzw. Kanton wählt man einmal unter „Region & Anzeige“. Ohne passende Region erscheinen nur die besonderen Tage.
+- **Tastatur:** Pfeiltasten (Tag/Woche), Bild↑/Bild↓ (Monat, mit Umschalt: Jahr), Pos1/Ende (Wochenanfang/-ende), Esc (schließen).
+- Angaben ohne Gewähr – Feiertage in der Schweiz und teilweise geltende Feiertage können je nach Gemeinde abweichen. Der Kalender erscheint nicht im Druck bzw. PDF.
+
 ### Als App installieren
 
 Die Online-Version unter https://schelter87.github.io/Zeitrechner/ lässt sich als App installieren. Sie bekommt dann ein eigenes Fenster und ein Symbol im Startmenü bzw. auf dem Startbildschirm und funktioniert nach dem ersten Aufruf auch **ohne Internetverbindung**.
@@ -164,6 +179,15 @@ Die fertige Datei liegt danach unter `desktop/dist/Zeitrechner-<Version>-portabl
 Dieses Projekt steht unter der [MIT-Lizenz](LICENSE).<br>
 This project is licensed under the [MIT License](LICENSE).
 
+**Ausnahme – Schulferien-Daten:** Der Datenblock zwischen `CALDATA:BEGIN` und `CALDATA:END` in `Zeitrechner.html` und `TimeConverter.html` steht **nicht** unter der MIT-Lizenz. Er stammt von [OpenHolidays](https://www.openholidaysapi.org/) ([Daten auf GitHub](https://github.com/openpotato/openholidaysapi.data)) und steht unter der [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Er wurde aufbereitet (nur Schulferien, kompakt kodiert); der Datenstand steht im Kommentar des Blocks. Die Feiertagsregeln selbst werden im Code berechnet und mit OpenHolidays abgeglichen.<br>
+**Exception – school holiday data:** the data block between `CALDATA:BEGIN` and `CALDATA:END` in `Zeitrechner.html` and `TimeConverter.html` is **not** covered by the MIT License. It comes from [OpenHolidays](https://www.openholidaysapi.org/) ([data on GitHub](https://github.com/openpotato/openholidaysapi.data)) and is licensed under the [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/). It has been processed (school holidays only, compactly encoded); the data date is noted in the block’s comment. The public holiday rules themselves are calculated in the code and checked against OpenHolidays.
+
+**Schulferien aktualisieren / Updating school holidays:**
+1. `git clone --depth 1 -b develop https://github.com/openpotato/openholidaysapi.data`
+2. `node tools/build-calendar.mjs <pfad>/openholidaysapi.data/src` – ersetzt nur den Bereich zwischen den Markierungen / only replaces the area between the markers
+3. `node tools/build-calendar.mjs <pfad>/openholidaysapi.data/src --check` – vergleicht die Feiertagsregeln mit OpenHolidays 2020–2030 / compares the holiday rules with OpenHolidays 2020–2030
+4. `VERSION` in `sw.js` und „Web v…“ hochzählen / increase `VERSION` in `sw.js` and “Web v…”
+
 ---
 
 ## English
@@ -186,6 +210,7 @@ The program runs entirely offline in your browser. No installation required.
 - **Weekly hours → monthly hours** using the factor 13/3
 - **Social security days** section following German rules (§ 1 BVV), including unpaid absences
 - **Calculator** (“🧮 Calculator” next to the headings), switchable between “Basic” and “Scientific”, with time values such as `7:48` and transfer of the result into the matching field
+- **Calendar** (“📅 Calendar” next to the clock): month view with calendar weeks, public holidays (Germany, Austria, Switzerland per state or canton), one-off holidays, school holidays and special days
 - Timestamped report for any number of calculations
 - PDF export / printing of the report
 - **Dark mode**: switch at the top of every page with “Auto” (follows the system setting), “Light” and “Dark”. The choice is saved in the browser and applies to all pages. The PDF report and printouts always stay light.
@@ -262,6 +287,20 @@ The **“🧮 Calculator”** button sits next to the headings “Time Converter
 - **Keyboard:** digits, `.` or `,`, `+ - * / ^ ( ) % : !`, Enter or `=` (calculate), Backspace (⌫), Delete (CE), Esc (close). Arrow keys move within the keypad.
 - The mode (basic/scientific) and DEG/RAD are saved in the browser. The calculator never appears in printouts or PDFs.
 
+### Calendar
+
+The **“📅 Calendar”** button sits at the top right next to the clock (on phones only the icon). It opens a month view: a centred window on PCs, a bottom sheet on phones. Close it with **×**, **Esc** or a tap outside.
+
+- **Month view** with calendar weeks (ISO 8601), weeks start on Monday. Change month and year with ‹ › or the drop-down lists (1900–2100), **“Today”** button. Today is outlined. Tapping or clicking a day shows below what is on that day.
+- **Kinds** with their own marking and legend, each can be switched on or off (saved in the browser):
+  - **Public holidays** for Germany (16 states), Austria (9 states) and Switzerland (26 cantons), calculated from 1990 including changes such as the Day of Repentance and Prayer (nationwide until 1994), Reformation Day (northern Germany from 2018), International Women’s Day (Berlin from 2019, Mecklenburg-Western Pomerania from 2023) and World Children’s Day (Thuringia from 2019). Holidays that only apply in parts of a state (e.g. Corpus Christi in parts of Saxony and Thuringia, Assumption Day in Bavaria, Augsburg Peace Festival) are marked **“only in parts”**. In Austria the patron saints of the states (e.g. St Leopold in Vienna) appear as **“state holiday, no school”**.
+  - **One-off holidays** with source: Reformation Day 31 Oct 2017 (nationwide) and in Berlin 8 May 2020, 8 May 2025 and 17 June 2028.
+  - **School holidays** per state or canton (Germany from 2012, Austria from 2017, Switzerland from 2020, as far as data is available; provisional dates are marked). In some cantons and in Mecklenburg-Western Pomerania and Schleswig-Holstein the school type or area can be chosen.
+  - **Special days** (not days off): Valentine’s Day, Women’s Carnival Day, Rose Monday, Ash Wednesday, clock changes, Mother’s Day, Father’s Day, Halloween, 1st–4th Sunday of Advent, St Nicholas’ Day, Christmas Eve, New Year’s Eve.
+- **Region:** no location request and no internet. The preselection comes from the device time zone (e.g. `Europe/Berlin` → Germany); choose the state or canton once under “Region & display”. Without a matching region only special days are shown.
+- **Keyboard:** arrow keys (day/week), Page Up/Page Down (month, with Shift: year), Home/End (start/end of week), Esc (close).
+- No guarantee – holidays in Switzerland and holidays that only apply in parts may differ between municipalities. The calendar never appears in printouts or PDFs.
+
 ### Install as an App
 
 The online version at https://schelter87.github.io/Zeitrechner/ can be installed as an app. It then gets its own window and an icon in the Start menu or on the home screen, and it works **without an internet connection** after the first visit.
@@ -311,4 +350,4 @@ The finished file is then located at `desktop/dist/Zeitrechner-<version>-portabl
 
 ### License
 
-This project is licensed under the [MIT License](LICENSE).
+This project is licensed under the [MIT License](LICENSE). The school holiday data in the calendar comes from [OpenHolidays](https://www.openholidaysapi.org/) under the [ODbL](https://opendatacommons.org/licenses/odbl/1-0/) – see “Lizenz / License” above.

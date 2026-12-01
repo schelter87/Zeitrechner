@@ -306,6 +306,96 @@
     .h-long { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
     .h-short { display: none; }
   }
+  /* Calendar: button next to the clock */
+  .clock-wrap { display: flex; align-items: center; gap: 8px 12px; min-width: 0; }
+  button.cal-open {
+    flex: none; display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px;
+    font-size: 13px; line-height: 1; border-radius: 999px; background: var(--card); color: var(--accent);
+  }
+  button.cal-open:hover { background: var(--hl); }
+  button.cal-open:focus-visible, .cal button:focus-visible, .cal select:focus-visible, .cal input:focus-visible, .cal a:focus-visible, .cal td:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  @media (max-width: 600px) {
+    .clock-wrap { flex-basis: 100%; justify-content: space-between; align-items: flex-start; }
+    .clock-wrap .clock { flex: 1 1 auto; flex-basis: auto; }
+    button.cal-open { width: 32px; height: 32px; padding: 0; justify-content: center; font-size: 16px; }
+    .cal-open-txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  }
+
+  /* Calendar: window (centred on PC, bottom sheet on phones) */
+  dialog.cal {
+    padding: 0; border: 1px solid var(--border); border-radius: 14px; background: var(--card); color: var(--text);
+    box-shadow: 0 12px 40px rgba(0,0,0,.35); width: 470px; max-width: calc(100vw - 24px);
+    max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); overflow: hidden; overscroll-behavior: contain;
+  }
+  dialog.cal::backdrop { background: rgba(0,0,0,.45); }
+  .cal-box { display: flex; flex-direction: column; max-height: calc(100vh - 26px); max-height: calc(100dvh - 26px); }
+  .cal-head { display: flex; align-items: center; gap: 8px; padding: 10px 8px 8px 14px; flex: none; }
+  .cal-title { font-size: 16px; margin: 0; flex: 1 1 auto; white-space: nowrap; }
+  button.cal-set-btn { font-size: 13px; padding: 5px 10px; }
+  button.cal-x { flex: none; background: transparent; border: none; color: var(--muted); font-size: 24px; line-height: 1; padding: 2px 10px; }
+  button.cal-x:hover { background: var(--hl); color: var(--text); }
+  .cal-scroll { overflow-y: auto; overscroll-behavior: contain; padding: 0 12px 12px; min-height: 0; }
+  .cal-set { display: grid; gap: 8px; padding: 10px 12px; margin-bottom: 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--hl); }
+  .cal-set label { display: flex; align-items: center; gap: 8px; color: var(--text); font-weight: 600; font-size: 13px; }
+  .cal-set select { flex: 1 1 auto; width: auto; min-width: 0; padding: 6px 8px; }
+  .cal-set fieldset { border: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; }
+  .cal-set legend { font-size: 13px; font-weight: 600; color: var(--muted); padding: 0; margin-bottom: 4px; }
+  .cal-set fieldset label { font-weight: 400; }
+  .cal-set input[type="checkbox"] { width: auto; margin: 0; accent-color: var(--accent); }
+  .cal-nav { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+  .cal-nav select { width: auto; padding: 6px 8px; min-width: 0; }
+  .cal-nav select[data-f="month"] { flex: 1 1 auto; }
+  .cal-nav button { padding: 5px 10px; font-size: 15px; }
+  .cal-nav .cal-today { margin-left: auto; font-size: 13px; }
+  .cal-hint { font-size: 12px; color: var(--warn); }
+  .cal-hint p { margin: 2px 0 6px; }
+  .cal-hint:empty { display: none; }
+  table.cal-grid { width: 100%; border-collapse: separate; border-spacing: 2px; table-layout: fixed; }
+  .cal-grid th { font-size: 11px; color: var(--muted); text-align: center; padding: 2px 0; border: none; text-transform: none; letter-spacing: 0; }
+  .cal-grid th abbr { text-decoration: none; }
+  .cal-grid .cal-kw-h, .cal-grid .cal-kw { width: 2.1em; font-weight: 400; color: var(--muted); font-size: 11px; }
+  .cal-grid td.cal-day {
+    position: relative; height: 40px; padding: 3px 0 0; text-align: center; vertical-align: top; cursor: pointer;
+    border: 1px solid var(--border); border-radius: 6px; font-variant-numeric: tabular-nums;
+  }
+  .cal-grid td.cal-day:hover { border-color: var(--accent); }
+  .cal-num { font-size: 14px; }
+  .cal-mk { position: absolute; top: 1px; right: 3px; font-size: 9px; line-height: 1; color: var(--accent); }
+  .cal-grid td.we .cal-num { color: var(--muted); }
+  .cal-grid td.out { opacity: .45; }
+  .cal-grid td.is-hol { background: var(--danger-bg); }
+  .cal-grid td.is-hol .cal-num { color: var(--danger); font-weight: 700; }
+  .cal-grid td.is-part { background: repeating-linear-gradient(135deg, var(--danger-bg) 0 4px, transparent 4px 8px); }
+  .cal-grid td.is-part .cal-num { color: var(--danger); }
+  .cal-grid td.is-school::after { content: ""; position: absolute; left: -2px; right: -2px; bottom: 3px; height: 4px; background: var(--special); }
+  .cal-grid td.is-today { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .cal-grid td.is-today .cal-num { font-weight: 700; }
+  .cal-grid td[aria-selected="true"] { box-shadow: inset 0 0 0 2px var(--text); }
+  .cal-legend { list-style: none; padding: 0; margin: 8px 0; display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 12px; color: var(--muted); }
+  .cal-legend .sym, .cal-detail .sym { display: inline-block; width: 1.1em; text-align: center; }
+  .lg-hol .sym, .lg-part .sym, .lg-state .sym { color: var(--danger); }
+  .lg-once .sym, .lg-spec .sym { color: var(--accent); }
+  .lg-school .sym { color: var(--special); }
+  .cal-detail { border-top: 1px solid var(--border); padding-top: 8px; }
+  .cal-detail h3 { font-size: 15px; margin: 0 0 6px; }
+  .cal-detail h3 small { color: var(--muted); font-weight: 400; }
+  .cal-detail ul { list-style: none; padding: 0; margin: 0; font-size: 14px; }
+  .cal-detail li { margin: 4px 0; }
+  .cal-detail small { color: var(--muted); }
+  .cal-none { color: var(--muted); font-style: italic; margin: 0; font-size: 14px; }
+  .cal-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 600px) {
+    dialog.cal { width: 100%; max-width: 100%; margin: auto 0 0; border-radius: 16px 16px 0 0; border-bottom: none;
+      max-height: calc(100vh - 12px); max-height: calc(100dvh - 12px); padding-bottom: env(safe-area-inset-bottom); }
+    .cal-box { max-height: calc(100vh - 14px); max-height: calc(100dvh - 14px); }
+    .cal-title .cal-title-txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .cal-scroll { padding: 0 8px 10px; }
+    table.cal-grid { border-spacing: 1px; }
+    dialog.cal[open] { animation: calc-up .18s ease-out; }
+  }
+  @media (max-height: 640px) { .cal-grid td.cal-day { height: 34px; } }
+  @media (prefers-reduced-motion: reduce) { dialog.cal[open] { animation: none; } }
+  @media print { dialog.cal, button.cal-open { display: none !important; } }
 </style>
 </head>
 <body>
@@ -331,9 +421,12 @@
   <div class="no-print">
     <div class="title-row">
       <div class="h-row"><h1>Time Converter</h1><button type="button" class="calc-open no-print" data-calc-target="val" aria-haspopup="dialog" aria-label="Open calculator" title="Open calculator"><span aria-hidden="true">🧮</span><span class="calc-open-txt">Calculator</span></button></div>
-      <div class="clock no-print" id="clock" hidden>
-        <time class="clock-now" id="clockNow"></time>
-        <span class="clock-tz" id="clockTz"></span>
+      <div class="clock-wrap no-print">
+        <div class="clock no-print" id="clock" hidden>
+          <time class="clock-now" id="clockNow"></time>
+          <span class="clock-tz" id="clockTz"></span>
+        </div>
+        <button type="button" class="cal-open no-print" aria-haspopup="dialog" aria-label="Open calendar" title="Open calendar"><span aria-hidden="true">📅</span><span class="cal-open-txt">Calendar</span></button>
       </div>
     </div>
     <p class="sub">Enter a value and choose its unit. All other units are calculated instantly.</p>
@@ -485,7 +578,8 @@
     A month is calculated as 1/12 of a year.
   </p>
 
-  <p class="license no-print"><a href="https://github.com/schelter87/Zeitrechner/blob/main/LICENSE" target="_blank" rel="noopener">MIT License · © 2026 schelter87</a><span class="web-ver" hidden> · Web v12</span><script>if (/^https?:$/.test(location.protocol)) document.currentScript.previousElementSibling.hidden = false;</script></p>
+  <p class="license no-print">School holidays in the calendar: <a href="https://www.openholidaysapi.org/" target="_blank" rel="noopener">OpenHolidays</a>, licensed under the <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL</a> (not covered by the MIT License)</p>
+  <p class="license no-print"><a href="https://github.com/schelter87/Zeitrechner/blob/main/LICENSE" target="_blank" rel="noopener">MIT License · © 2026 schelter87</a><span class="web-ver" hidden> · Web v13</span><script>if (/^https?:$/.test(location.protocol)) document.currentScript.previousElementSibling.hidden = false;</script></p>
 </div>
 
 <script>
@@ -2089,6 +2183,601 @@
       say(STR.fetched(ZRCalc.exprText(toks, STR)));
     }
     render();
+  })();
+</script>
+<!-- CALDATA:BEGIN -->
+<!-- Schulferien für den Kalender. Automatisch erzeugt mit tools/build-calendar.mjs, bitte nicht von Hand bearbeiten.
+     Quelle: OpenHolidays (https://www.openholidaysapi.org/, Daten: https://github.com/openpotato/openholidaysapi.data), Stand 2026-04-13.
+     Dieser Datenblock steht unter der ODC Open Database License (ODbL) 1.0: https://opendatacommons.org/licenses/odbl/1-0/
+     Aufbereitet: nur Schulferien (Typ „School“), kompakt kodiert; 51 Regionen, 66 Ferien-Namen. -->
+<script type="application/json" id="calData">{"v":1,"stand":"2026-04-13","n":["Weihnachtsferien|Christmas Holidays","Winterferien|Winter Holidays","Osterferien|Easter Holidays","Pfingstferien|Pentecost Holidays","Sommerferien|Summer Holidays","Herbstferien|Autumn Holidays","Weihnachtsferien|Christmas holidays","Winterferien|Winter holidays","Osterferien|Easter holidays","Variabler Ferientag|Variable holiday","Sommerferien|Summer holidays","Herbstferien|Autumn holidays","Pfingstferien|Pentecost holiday","Unterrichtsfreier Tag|Day off","Pfingstferien|Pentecost holidays","Reformationsfest|Reformation Day","Gründonnerstag|Maundy Thursday","Frühjahrsferien|Spring Holidays","Buß- und Bettag|Repentance Day","Halbjahresferien|Mid-Year Holidays","Tag nach Himmelfahrt|Day after Ascension","Pfingstferien|Pentecost Holiday","Tag vor dem 3. Oktober|Day before the 3 October","Tag nach dem Reformationstag|Day after Reformation Day","Kirchentag und Tag nach dem 1. Mai|Church Day and the Day after 1 May","Tag vor dem 1. Mai|Day before 1 May","Tage nach dem 3. Oktober|Days after the 3 of October","Halbjahrespause|Mid-Year Break","Brückentag|Bridge Day","Zusätzlicher Ferientag|Additional holiday","Schulfrei|School free","Osterferien|Osterferien","Kirchentag|Church Day","Tag nach dem 1. Mai|Day after 1 May","Tage nach dem 3. Oktober|Days after the 3 October","Himmelfahrt|Ascension","Fastnachtsferien|Carnival Holidays","Ferientag|Holiday Day","Schulfreier Tag|Day off from school","Frühlingsferien|Spring holidays","Sportferien|Sports holidays","Februarwoche|February week","Winterferien|Christmas","Fasnachtsferien|Carnival holidays","Auffahrtsbrücke|Ascension Bridge","Sport|Sport","Frühling|Spring","Sommer|Summer","Herbst|Autumn","Winter|Christmas","Februarferien|February holidays","Osternferien|Easter holidays","Weihnachtsferien und Neujahr|Christmas and New Year holidays","Winterferien|Winter break","Auffahrtsferien|Ascension","Pfingsten|Pentecost","Auffahrtsferien|Ascension Day holidays","Ostern|Easter","Semesterferien|Semester Holidays","St. Josef|Saint Joseph's Day","St. Florian|Saint Florian's Day","St. Rupert|Saint Rupert's Day","Allerseelen|All Souls' Day","St. Martin|Saint Martin's Day","St. Leopold|Saint Leopold's Day","schulfrei|no school"],"r":{"AT-1":{"y":[17159,21555],"v":[],"def":"","d":"d8n.f.0 dbk.b.2 dd4.4.3 dis.e.0 dla.b.2 dmu.4.3 dsx.e.0 dvz.b.2 dxj.4.3 e31.f.0 e4e.6.1m e5w.b.2 e7g.4.3 e8f.1t.4 ebm.5.5 ebs.1.1q ec1.1.1r ed8.e.0 eei.6.1m eft.a.2 ehd.3.3 eij.1t.4 elr.5.5 elx.1.1q em6.1.1r end.e.0 eot.6.1m eqb.a.2 erv.3.3 esn.1t.4 evw.5.5 ew2.1.1q ewb.1.1r exi.e.0 eyx.6.1m f08.a.2 f1s.3.3 f2r.1t.4 f61.5.5 f67.1.1q f6g.1.1r f7m.f.0 f91.6.1m fa5.a.2 fbp.3.3 fcv.1t.4 fg7.5.5 fgd.1.1q fgm.1.1r fht.e.0 fj5.6.1m fku.a.2 fme.3.3 fmz.1t.4 fqc.5.5 fqi.1.1q fqr.1.1r fry.e.0 ft9.6.1m fuk.a.2 fw4.3.3 fxa.1t.4 g0h.5.5 g0n.1.1q g23.e.0 g3d.6.1m..p g4h.a.2 g61.3.3 g7e.1t.4..p gam.5.5 gas.1.1q gb1.1.1r gc8.e.0 gdo.6.1m..p gf6.a.2 ggq.3.3 ghi.1t.4..p gks.5.5 gky.1.1q gl7.1.1r gme.e.0"},"AT-2":{"y":[17159,21555],"v":[],"def":"","d":"d8n.f.0 dbk.b.2 dd4.4.3 dis.e.0 dla.b.2 dmu.4.3 dsx.e.0 dvz.b.2 dxj.4.3 e31.f.0 e4e.6.1m e5g.1.1n e5w.b.2 e7g.4.3 e8m.1t.4 ebm.5.5 ebs.1.1q ed8.e.0 eei.6.1m efl.1.1n eft.a.2 ehd.3.3 eiq.1t.4 elr.5.5 elx.1.1q end.e.0 eot.6.1m epq.1.1n eqb.a.2 erv.3.3 esu.1t.4 evw.5.5 ew2.1.1q exi.e.0 eyx.6.1m ezv.1.1n f08.a.2 f1s.3.3 f2y.1t.4 f61.5.5 f67.1.1q f7m.f.0 f91.6.1m fa1.1.1n fa5.a.2 fbp.3.3 fd2.1t.4 fg7.5.5 fgd.1.1q fht.e.0 fj5.6.1m fk6.1.1n fku.a.2 fme.3.3 fn6.1t.4 fqc.5.5 fqi.1.1q fry.e.0 ft9.6.1m fub.1.1n fuk.a.2 fw4.3.3 fxh.1t.4 g0h.5.5 g0n.1.1q g23.e.0 g3d.6.1m..p g4g.1.1n g4h.a.2 g61.3.3 g7l.1t.4..p gam.5.5 gas.1.1q gc8.e.0 gdo.6.1m..p gf6.a.2 ggq.3.3 ghp.1t.4..p gks.5.5 gky.1.1q gme.e.0"},"AT-3":{"y":[17159,21555],"v":[],"def":"","d":"d8n.f.0 dbk.b.2 dd4.4.3 dis.e.0 dla.b.2 dmu.4.3 dsx.e.0 dvz.b.2 dxj.4.3 e31.f.0 e47.6.1m e5w.b.2 e7g.4.3 e8f.1t.4 ebm.5.5 ebs.1.1q ec5.1.1s ed8.e.0 eeb.6.1m eft.a.2 ehd.3.3 eij.1t.4 elr.5.5 elx.1.1q ema.1.1s end.e.0 eom.6.1m eqb.a.2 erv.3.3 esn.1t.4 evw.5.5 ew2.1.1q ewf.1.1s exi.e.0 eyq.6.1m f08.a.2 f1s.3.3 f2r.1t.4 f61.5.5 f67.1.1q f6k.1.1s f7m.f.0 f8u.6.1m fa5.a.2 fbp.3.3 fcv.1t.4 fg7.5.5 fgd.1.1q fgq.1.1s fht.e.0 fiy.6.1m fku.a.2 fme.3.3 fmz.1t.4 fqc.5.5 fqi.1.1q fqv.1.1s fry.e.0 ft2.6.1m fuk.a.2 fw4.3.3 fxa.1t.4 g0h.5.5 g0n.1.1q g23.e.0 g34.8.1m..p g4h.a.2 g61.3.3 g7e.1t.4..p gam.5.5 gas.1.1q gb5.1.1s gc8.e.0 gdf.8.1m..p gf6.a.2 ggq.3.3 ghi.1t.4..p gks.5.5 gky.1.1q glb.1.1s gme.e.0"},"AT-4":{"y":[17159,21555],"v":[],"def":"","d":"d8n.f.0 dbk.b.2 dd4.4.3 dis.e.0 dla.b.2 dmu.4.3 dsx.e.0 dvz.b.2 dxj.4.3 e31.f.0 e4l.6.1m e5w.b.2 e6q.1.1o e7g.4.3 e8m.1t.4 ebm.5.5 ebs.1.1q ed8.e.0 eei.6.1m eft.a.2 egv.1.1o ehd.3.3 eiq.1t.4 elr.5.5 elx.1.1q end.e.0 ep0.6.1m eqb.a.2 er0.1.1o erv.3.3 esu.1t.4 evw.5.5 ew2.1.1q exi.e.0 ez4.6.1m f08.a.2 f15.1.1o f1s.3.3 f2y.1t.4 f61.5.5 f67.1.1q f7m.f.0 f98.6.1m fa5.a.2 fbb.1.1o fbp.3.3 fd2.1t.4 fg7.5.5 fgd.1.1q fht.e.0 fjc.6.1m fku.a.2 flg.1.1o fme.3.3 fn6.1t.4 fqc.5.5 fqi.1.1q fry.e.0 ftg.6.1m fuk.a.2 fvl.1.1o fw4.3.3 fxh.1t.4 g0h.5.5 g0n.1.1q g23.e.0 g3k.6.1m..p g4h.a.2 g5q.1.1o g61.3.3 g7l.1t.4..p gam.5.5 gas.1.1q gc8.e.0 gdv.6.1m..p gf6.a.2 gfw.1.1o ggq.3.3 ghp.1t.4..p gks.5.5 gky.1.1q gme.e.0"},"AT-5":{"y":[17159,21555],"v":[],"def":"","d":"d8n.f.0 dbk.b.2 dd4.4.3 dis.e.0 dla.b.2 dmu.4.3 dsx.e.0 dvz.b.2 dxj.4.3 e31.f.0 e4e.6.1m e5w.b.2 e7g.4.3 e8m.1t.4 eap.1.1p ebm.5.5 ebs.1.1q ed8.e.0 eei.6.1m eft.a.2 ehd.3.3 eiq.1t.4 eku.1.1p elr.5.5 elx.1.1q end.e.0 eot.6.1m eqb.a.2 erv.3.3 esu.1t.4 euz.1.1p evw.5.5 ew2.1.1q exi.e.0 eyx.6.1m f08.a.2 f1s.3.3 f2y.1t.4 f54.1.1p f61.5.5 f67.1.1q f7m.f.0 f91.6.1m fa5.a.2 fbp.3.3 fd2.1t.4 ffa.1.1p fg7.5.5 fgd.1.1q fht.e.0 fj5.6.1m fku.a.2 fme.3.3 fn6.1t.4 fpf.1.1p fqc.5.5 fqi.1.1q fry.e.0 ft9.6.1m fuk.a.2 fw4.3.3 fxh.1t.4 g0h.5.5 g0n.1.1q g23.e.0 g3d.6.1m..p g4h.a.2 g61.3.3 g7l.1t.4..p g9p.1.1p gam.5.5 gas.1.1q gc8.e.0 gdo.6.1m..p gf6.a.2 ggq.3.3 ghp.1t.4..p gjv.1.1p gks.5.5 gky.1.1q gme.e.0"},"AT-6":{"y":[17159,21555],"v":[],"def":"","d":"d8n.f.0 dbk.b.2 dd4.4.3 dis.e.0 dla.b.2 dmu.4.3 dsx.e.0 dvz.b.2 dxj.4.3 e31.f.0 e4l.6.1m e5g.1.1n e5w.b.2 e7g.4.3 e8m.1t.4 ebm.5.5 ebs.1.1q ed8.e.0 eei.6.1m efl.1.1n eft.a.2 ehd.3.3 eiq.1t.4 elr.5.5 elx.1.1q end.e.0 ep0.6.1m epq.1.1n eqb.a.2 erv.3.3 esu.1t.4 evw.5.5 ew2.1.1q exi.e.0 ez4.6.1m ezv.1.1n f08.a.2 f1s.3.3 f2y.1t.4 f61.5.5 f67.1.1q f7m.f.0 f98.6.1m fa1.1.1n fa5.a.2 fbp.3.3 fd2.1t.4 fg7.5.5 fgd.1.1q fht.e.0 fjc.6.1m fk6.1.1n fku.a.2 fme.3.3 fn6.1t.4 fqc.5.5 fqi.1.1q fry.e.0 ftg.6.1m fub.1.1n fuk.a.2 fw4.3.3 fxh.1t.4 g0h.5.5 g0n.1.1q g23.e.0 g3k.6.1m..p g4g.1.1n g4h.a.2 g61.3.3 g7l.1t.4..p gam.5.5 gas.1.1q gc8.e.0 gdv.6.1m..p gf6.a.2 ggq.3.3 ghp.1t.4..p gks.5.5 gky.1.1q gme.e.0"},"AT-7":{"y":[17159,21555],"v":[],"def":"","d":"d8n.f.0 dbk.b.2 dd4.4.3 dis.e.0 dla.b.2 dmu.4.3 dsx.e.0 dvz.b.2 dxj.4.3 e31.f.0 e4e.6.1m e5g.1.1n e5w.b.2 e7g.4.3 e8m.1t.4 ebm.5.5 ebs.1.1q ed8.e.0 eei.6.1m efl.1.1n eft.a.2 ehd.3.3 eiq.1t.4 elr.5.5 elx.1.1q end.e.0 eot.6.1m epq.1.1n eqb.a.2 erv.3.3 esu.1t.4 evw.5.5 ew2.1.1q exi.e.0 eyx.6.1m ezv.1.1n f08.a.2 f1s.3.3 f2y.1t.4 f61.5.5 f67.1.1q f7m.f.0 f91.6.1m fa1.1.1n fa5.a.2 fbp.3.3 fd2.1t.4 fg7.5.5 fgd.1.1q fht.e.0 fj5.6.1m fk6.1.1n fku.a.2 fm6.1.1t fme.3.3 fmr.1.1t fn6.1t.4 fqc.5.5 fqi.1.1q fry.e.0 ft9.6.1m fub.1.1n fuk.a.2 fw4.3.3 fxh.1t.4 g0h.5.5 g0n.1.1q g23.e.0 g3d.6.1m..p g4g.1.1n g4h.a.2 g61.3.3 g7l.1t.4..p gam.5.5 gas.1.1q gc8.e.0 gdo.6.1m..p gf6.a.2 ggq.3.3 ghp.1t.4..p gks.5.5 gky.1.1q gme.e.0"},"AT-8":{"y":[17159,21555],"v":[],"def":"","d":"d8n.f.0 dbk.b.2 dd4.4.3 dis.e.0 dla.b.2 dmu.4.3 dsx.e.0 dvz.b.2 dxj.4.3 e31.f.0 e4e.6.1m e5g.1.1n e5w.b.2 e7g.4.3 e8m.1t.4 ebm.5.5 ebs.1.1q ed8.e.0 eei.6.1m efl.1.1n eft.a.2 ehd.3.3 eiq.1t.4 elr.5.5 elx.1.1q end.e.0 eot.6.1m epq.1.1n eqb.a.2 erv.3.3 esu.1t.4 evw.5.5 ew2.1.1q exi.e.0 eyx.6.1m ezv.1.1n f08.a.2 f1s.3.3 f2y.1t.4 f61.5.5 f67.1.1q f7m.f.0 f8u.6.1m fa1.1.1n fa5.a.2 fbp.3.3 fd2.1t.4 fg7.5.5 fgd.1.1q fht.e.0 fj5.6.1m fk6.1.1n fku.a.2 fme.3.3 fn6.1t.4 fqc.5.5 fqi.1.1q fry.e.0 ft9.6.1m fub.1.1n fuk.a.2 fw4.3.3 fxh.1t.4 g0h.5.5 g0n.1.1q g23.e.0 g3d.6.1m..p g4g.1.1n g4h.a.2 g61.3.3 g7l.1t.4..p gam.5.5 gas.1.1q gc8.e.0 gdo.6.1m..p gf6.a.2 ggq.3.3 ghp.1t.4..p gks.5.5 gky.1.1q gme.e.0"},"AT-9":{"y":[17159,21555],"v":[],"def":"","d":"d8n.f.0 dbk.b.2 dd4.4.3 dis.e.0 dla.b.2 dmu.4.3 dsx.e.0 dvz.b.2 dxj.4.3 e31.f.0 e47.6.1m e5w.b.2 e7g.4.3 e8f.1t.4 ebm.5.5 ebs.1.1q ec5.1.1s ed8.e.0 eeb.6.1m eft.a.2 ehd.3.3 eij.1t.4 elr.5.5 elx.1.1q ema.1.1s end.e.0 eom.6.1m eqb.a.2 erv.3.3 esn.1t.4 evw.5.5 ew2.1.1q ewf.1.1s exi.e.0 eyq.6.1m f08.a.2 f1s.3.3 f2r.1t.4 f61.5.5 f67.1.1q f6k.1.1s f7m.f.0 f8u.6.1m fa5.a.2 fbp.3.3 fcv.1t.4 fg7.5.5 fgd.1.1q fgq.1.1s fht.e.0 fiy.6.1m fku.a.2 fme.3.3 fmz.1t.4 fqc.5.5 fqi.1.1q fqv.1.1s fry.e.0 ft2.6.1m fuk.a.2 fw4.3.3 fxa.1t.4 g0h.5.5 g0n.1.1q g23.e.0 g34.8.1m..p g4h.a.2 g61.3.3 g7e.1t.4..p gam.5.5 gas.1.1q gb5.1.1s gc8.e.0 gdf.8.1m..p gf6.a.2 ggq.3.3 ghi.1t.4..p gks.5.5 gky.1.1q glb.1.1s gme.e.0"},"CH-AG":{"y":[18253,23962],"v":[],"def":"","d":"e31.c.7 e5y.c.13 e8v.j.a eat.c.b ed5.b.7 eg9.c.13 eiz.j.a el4.c.b end.f.7 eqd.b.13 et3.j.a ev8.c.b exl.b.7 f0i.b.13 f3e.j.a f5c.c.b f7q.a.7 fal.c.13 fdi.j.a ffg.c.b fhs.c.7 fkp.c.13 fnm.j.a fpk.c.b frw.c.7 fuu.b.13 fxq.j.a fzo.c.b g20.b.7 g54.c.13 g7u.j.a g9z.c.b gc8.f.7 gf8.c.13 gi5.j.a gk3.c.b gmh.a.7 gpc.c.13 gs9.j.a gu7.c.b gwj.c.7 gze.d.13 h2d.j.a h4b.c.b h6n.c.7 h9k.c.13 hch.j.a hef.c.b hgr.a.7 hjo.c.13 hml.j.a hoj.c.b hqz.f.7 htz.c.13 hwp.j.a hyu.c.b i17.b.7 i44.b.13 i70.j.a i8y.c.b ibc.a.7 ie7.c.13 ih4.j.a"},"CH-AI":{"y":[18286,21409],"v":[["AI-OB","Oberegg|Oberegg"],["AI-AP","Appenzell|Appenzell"],["AI-GO","Gonten|Gonten"],["AI-SH","Schlatt-Haslen|Schlatt-Haslen"],["AI-SR","Schwende-Rüte|Schwende-Rüte"]],"def":"","d":"e3y.9.14.AI-OB e4p.a.14.AI-AP+AI-GO+AI-SH+AI-SR e5w.g.13 e8f.18.a.AI-AP+AI-GO+AI-SH+AI-SR e8f.11.a.AI-OB ear.n.b.AI-OB eay.g.b.AI-AP+AI-GO+AI-SH+AI-SR ed3.g.6 ee9.9.14.AI-OB eem.a.14.AI-AP+AI-GO+AI-SH+AI-SR eg7.g.13 eij.18.a.AI-AP+AI-GO+AI-SH+AI-SR eiq.11.a.AI-OB el2.n.b.AI-OB el9.g.b.AI-AP+AI-GO+AI-SH+AI-SR en7.g.6 eod.9.14.AI-OB ep4.a.14.AI-AP+AI-GO+AI-SH+AI-SR eqb.g.13 esn.19.a.AI-AP+AI-GO+AI-SH+AI-SR esu.12.a.AI-OB ev6.n.b.AI-OB evd.g.b.AI-AP+AI-GO+AI-SH+AI-SR exi.g.6 eyh.9.14.AI-OB ez1.a.14.AI-AP+AI-GO+AI-SH+AI-SR f0e.h.13 f2r.18.a.AI-AP+AI-GO+AI-SH+AI-SR f2y.11.a.AI-OB f5a.n.b.AI-OB f5h.g.b.AI-AP+AI-GO+AI-SH+AI-SR f7m.g.6 f8l.9.14.AI-OB f8y.a.14.AI-AP+AI-GO+AI-SH+AI-SR faj.g.13 fcv.18.a.AI-AP+AI-GO+AI-SH+AI-SR fd2.11.a.AI-OB ffe.n.b.AI-OB ffl.g.b.AI-AP+AI-GO+AI-SH+AI-SR fhq.g.6 fjh.7.14.AI-AP+AI-GO+AI-SH+AI-SR fkn.g.13 fn6.18.a.AI-AP+AI-GO+AI-SH+AI-SR fpp.g.b.AI-OB fpp.g.b.AI-AP+AI-GO+AI-SH+AI-SR fru.g.6 fst.9.14.AI-OB ftd.a.14.AI-AP+AI-GO+AI-SH+AI-SR fuq.h.13 fxa.18.a.AI-AP+AI-GO+AI-SH+AI-SR fxa.11.a.AI-OB fzm.n.b.AI-OB fzt.g.b.AI-AP+AI-GO+AI-SH+AI-SR g1y.g.6 g34.9.14.AI-OB g3a.a.14.AI-AP+AI-GO+AI-SH+AI-SR g52.g.13 g7e.18.a.AI-AP+AI-GO+AI-SH+AI-SR g7l.11.a.AI-OB g9x.n.b.AI-OB g9x.g.b.AI-AP+AI-GO+AI-SH+AI-SR gc2.g.6 gf6.g.13 ghi.18.a.AI-AP+AI-GO+AI-SH+AI-SR ghp.11.a.AI-OB"},"CH-AR":{"y":[18358,21407],"v":[["VS","Volksschulen|Primary Schools"]],"def":"VS","d":"e5y.c.13.VS e8h.x.a.VS eb0.c.b.VS ed5.c.6.VS eg9.c.13.VS eis.z.a.VS elb.e.b.VS enf.6.6.VS eqd.c.13.VS esw.x.a.VS evp.2.b.VS exk.c.6.VS f0h.c.13.VS f30.x.a.VS f5j.c.b.VS f7o.c.6.VS fal.c.13.VS fd4.x.a.VS ffn.c.b.VS fhs.c.6.VS fkp.c.13.VS fn8.x.a.VS fpr.c.b.VS frw.c.6.VS fuq.f.13.VS fxc.x.a.VS fzv.c.b.VS g20.c.6.VS g54.c.13.VS g7n.x.a.VS ga6.c.b.VS gc4.c.6.VS gf8.c.13.VS ghr.x.a.VS"},"CH-BE":{"y":[18293,21192],"v":[["VS","Volksschulen|Primary Schools"],["EO","Obligatorische Schulen|Compulsory schools"]],"def":"VS","d":"e45.9.15.VS e5w.g.13.VS e62.h.13.EO e8f.11.a.VS e8f.18.a.EO eak.n.b.VS eay.g.b.EO ed8.i.16.VS ed9.h.16.EO eeg.9.15.VS efz.h.13.EO eg7.g.13.VS eij.18.a.VS eij.18.a.EO ekv.n.b.VS elb.c.b.EO end.h.16.VS eng.c.16.EO eok.9.15.VS eqb.g.13.VS eqd.c.13.EO esu.11.a.VS esw.14.a.EO euz.n.b.VS evf.c.b.EO exi.g.16.VS exk.c.16.EO eyo.9.15.VS f0e.h.13.VS f0e.f.13.EO f2y.11.a.VS f30.14.a.EO f53.n.b.VS f5j.c.b.EO f7m.g.16.VS f7o.c.16.EO f8s.9.15.VS fab.f.13.EO faj.g.13.VS fd2.11.a.VS fd4.14.a.EO ff7.n.b.VS ffn.c.b.EO fhq.g.16.VS fhs.c.16.EO fiw.9.15.VS fkn.h.13.VS fkw.c.13.EO fn6.11.a.VS fn8.14.a.EO fpb.n.b.VS fpr.m.b.EO fru.g.16.VS frw.c.16.EO ft0.9.15.VS fuq.h.13.VS fuq.f.13.EO fxa.11.a.VS fxc.14.a.EO fzf.n.b.VS fzv.c.b.EO g24.h.16.VS g24.f.16.EO g3b.9.15.VS g4n.f.13.EO g52.g.13.VS g7e.18.a.VS g7g.14.a.EO g9q.n.b.VS g9z.c.b.EO gc9.g.16.VS gcb.c.16.EO"},"CH-BL":{"y":[18251,22865],"v":[["x","Ausnahmeregelung für das Gym. Laufental-Thierstein|Exception for the Gym. Laufental-Thierstein"]],"def":"","d":"e2z.g.6 e4q.g.17 e5w.g.13 e78.1.18 e88.18.a e8f.11.a.x ear.e.b ear.l.b.x ed3.g.6 een.g.17 eft.g.13 eh5.1.18 eij.18.a eiq.11.a.x el2.g.b el2.n.b.x en7.g.6 ep5.g.17 eqb.g.13 ern.1.18 esn.18.a esu.11.a.x ev7.f.b ev7.m.b.x exi.g.6 ez2.g.17 f08.g.13 f1k.1.18 f2s.17.a f2z.10.a.x f5a.g.b f5a.n.b.x f7m.g.6 f8z.g.17 fa5.g.13 fbh.1.18 fcv.18.a fd2.11.a.x ffe.g.b ffe.n.b.x fhq.g.6 fjo.g.17 fku.g.13 fm6.1.18 fmz.18.a fn6.11.a.x fpi.g.b fpi.n.b.x fru.g.6 fte.g.17 fuk.g.13 fw6.1.18 fx3.18.a fxa.11.a.x fzm.g.b fzm.x.b.x g1y.g.6 g3b.g.17 g4h.g.13 g5t.1.18 g7e.18.a g7l.11.a.x g9x.g.b g9x.g.b.x gc2.g.6 ge0.g.17 gf6.g.13 ghd.1.18 ghi.18.a ghp.11.a.x gk1.g.b gk1.n.b.x gmd.g.6 gnq.g.17 gow.g.13 gq8.1.18 grm.18.a grt.11.a.x gu5.g.b gu5.n.b.x gwh.g.6 gyf.g.17 gzl.g.13 h0x.1.18 h1q.18.a h1x.11.a.x h49.g.b h49.n.b.x h6l.g.6 h8c.g.17 h9i.g.13 hau.1.18 hbu.18.a hc1.11.a.x hed.g.b hed.n.b.x hgp.g.6 hi2.g.17 hj8.g.13 hkk.1.18 hly.18.a hm5.11.a.x"},"CH-BS":{"y":[18251,22865],"v":[],"def":"","d":"e2z.g.6 e4q.g.17 e5w.g.13 e78.1.18 e88.18.a ear.g.b ed3.g.6 een.g.17 eft.g.13 eh5.1.18 eij.18.a el2.g.b en7.g.6 ep5.g.17 eqb.g.13 ern.1.18 esn.18.a ev6.g.b exi.g.6 ez2.g.17 f08.g.13 f1k.1.18 f2r.18.a f5a.g.b f7m.g.6 f8z.g.17 fa5.g.13 fbh.1.18 fcv.18.a ffe.g.b fhq.g.6 fjo.g.17 fku.g.13 fm6.1.18 fmz.18.a fpi.g.b fru.g.6 fte.g.17 fuk.g.13 fw6.1.18 fx3.18.a fzm.g.b g1y.g.6 g3b.g.17 g4h.g.13 g5t.1.18 g7e.18.a g9x.g.b gc2.g.6 gdq.q.17 gf6.g.13 ghd.1.18 ghi.18.a gk1.g.b gmd.g.6 gnq.g.17 gow.g.13 gq8.1.18 grm.18.a gu5.g.b gwh.g.6 gyf.g.17 gzl.g.13 h0x.1.18 h1q.18.a h49.g.b h6l.g.6 h8c.g.17 h9i.g.13 hau.1.18 hbu.18.a hed.g.b hgp.g.6 hi2.g.17 hj8.g.13 hkk.1.18 hly.18.a"},"CH-FR":{"y":[18314,20821],"v":[],"def":"","d":"e4q.9.19 e4q.9.19 e5w.g.1a e5w.g.1a e88.1p.1b e8f.1i.1b ebc.g.1c ebc.g.1c ed3.g.1d ed3.g.1d een.9.19 een.9.19 efz.h.1a efz.h.1a eij.1i.1b eiq.1b.1b elg.h.1c elg.h.1c end.h.1d end.h.1d ep5.9.19 ep5.9.19 eqh.h.1a eqh.h.1a esn.1i.1b esu.1b.1b evk.g.1c evk.g.1c exi.g.1d exi.g.1d ez2.9.19 ez2.9.19 f0e.h.1a f0e.h.1a f2r.1i.1b f2y.1b.1b f5o.g.1c f5o.g.1c f7m.g.1d f7m.g.1d f8z.9.19 f8z.9.19 fab.h.1a fab.h.1a fcv.1i.1b fd2.1b.1b ffs.g.1c ffs.g.1c fhq.g.1d fhq.g.1d fjo.9.19 fl0.h.1a fn5.1j.1b fpw.g.1c fru.e.1d fte.9.19 fuq.h.1a fxa.1i.1b fxh.1b.1b g00.g.1c g1y.g.1d"},"CH-GE":{"y":[18300,22147],"v":[],"def":"","d":"e4c.9.1e e61.b.1f e88.1m.a ebc.9.b ed8.i.1g een.9.1e efy.b.1f eij.1m.a eln.9.b end.h.1g eor.9.1e eqg.b.1f esn.1f.a evr.9.b exi.g.1g ez2.9.1e f0e.h.1f f1j.2.18 f2r.1f.a f5v.9.b f7m.g.1g f96.9.1e fab.h.1f fbg.2.18 fcv.1f.a ffz.9.b fhq.g.1g fjj.5.1e fl0.f.1f fm5.2.18 fn1.1b.a fq5.5.b frw.c.1g ftn.5.1e fuq.f.1f fvv.2.18 fx5.1d.a g09.5.b g23.g.1g g3k.5.1e g4n.f.1f g5s.2.18 g7g.1g.a gak.5.b gc8.f.1g gdv.5.1e gfb.9.1f ggh.2.18 ghk.1g.a gko.5.b gmf.c.1g gnz.5.1e gp1.9.1f gq7.2.18 gro.1g.a gus.5.b gwj.c.1g gya.5.1e gzq.9.1f h0w.2.18 h1s.1g.a"},"CH-GL":{"y":[18286,20828],"v":[],"def":"","d":"e3y.9.19 e5u.i.1a e88.18.1b eay.g.1c ed8.i.1d ee9.9.19 efz.h.1a eij.18.1b el9.g.1c end.h.1d eod.9.19 eq9.i.1a esn.18.1b evd.g.1c exi.g.1d eyh.9.19 f0e.h.1a f2r.18.1b f5h.g.1c f7m.g.1d f8l.9.19 fab.h.1a fcv.18.1b ffl.g.1c fhq.g.1d fip.9.19 fkl.i.1a fmz.18.1b fpp.g.1c fru.g.1d fst.9.19 fuq.h.1a fx3.18.1b fzt.g.1c g23.i.1d"},"CH-GR":{"y":[18251,21920],"v":[["VS","Volksschulen|Primary Schools"],["GR-AB","Albula|Albula"],["GR-BN","undefined|undefined"],["GR-EB","Unterengadin/Münstertal|Unterengadin/Münstertal"],["GR-IB","Imboden|Imboden"],["GR-LQ","Landquart|Landquart"],["GR-ML","Maloja|Maloja"],["GR-PD","Prättigau / Davos|Prättigau / Davos"],["GR-PS","Plessur|Plessur"],["GR-SS","Surselva|Surselva"],["GR-VM","Viamala|Viamala"],["GR-MS","Moesa|Moesa"]],"def":"VS","d":"e2z.g.6.VS+GR-AB+GR-BN+GR-EB+GR-IB+GR-LQ+GR-ML+GR-PD+GR-PS+GR-SS+GR-VM eb5.g.b.VS+GR-AB+GR-BN+GR-EB+GR-IB+GR-LQ+GR-ML+GR-PD+GR-PS+GR-SS+GR-VM ed7.e.6.VS+GR-AB+GR-BN+GR-EB+GR-IB+GR-LQ+GR-ML+GR-PD+GR-PS+GR-SS+GR-VM el9.g.b.VS+GR-AB+GR-BN+GR-EB+GR-IB+GR-LQ+GR-ML+GR-PD+GR-PS+GR-SS+GR-VM enc.e.6.VS+GR-AB+GR-BN+GR-EB+GR-IB+GR-LQ+GR-ML+GR-PD+GR-PS+GR-SS+GR-VM evd.g.b.VS+GR-AB+GR-BN+GR-EB+GR-IB+GR-LQ+GR-ML+GR-PD+GR-PS+GR-SS+GR-VM exi.g.6.VS+GR-AB+GR-BN+GR-EB+GR-IB+GR-LQ+GR-ML+GR-PD+GR-PS+GR-SS+GR-VM f5h.g.b.VS+GR-AB+GR-BN+GR-EB+GR-IB+GR-LQ+GR-ML+GR-PD+GR-PS+GR-SS+GR-VM f62.9.b.VS+GR-MS f7m.g.6.VS+GR-MS f7m.g.6.VS+GR-AB+GR-BN+GR-EB+GR-IB+GR-LQ+GR-ML+GR-PD+GR-PS+GR-SS+GR-VM ffl.g.b.VS+GR-AB+GR-BN+GR-EB+GR-IB+GR-LQ+GR-ML+GR-PD+GR-PS+GR-SS+GR-VM fg6.9.b.VS+GR-MS fhq.g.6.VS+GR-AB+GR-BN+GR-EB+GR-IB+GR-LQ+GR-ML+GR-PD+GR-PS+GR-SS+GR-VM fhq.h.6.VS+GR-MS fpr.c.b.VS+GR-AB+GR-BN+GR-EB+GR-IB+GR-LQ+GR-ML+GR-PD+GR-PS+GR-SS+GR-VM fqh.9.b.VS+GR-MS frw.c.6.VS+GR-AB+GR-BN+GR-EB+GR-IB+GR-LQ+GR-ML+GR-PD+GR-PS+GR-SS+GR-VM fry.e.6.VS+GR-MS g00.g.b.VS+GR-AB+GR-BN+GR-EB+GR-IB+GR-LQ+GR-ML+GR-PD+GR-PS+GR-SS+GR-VM g0l.9.b.VS+GR-MS g22.e.6.VS+GR-AB+GR-BN+GR-EB+GR-IB+GR-LQ+GR-ML+GR-PD+GR-PS+GR-SS+GR-VM g23.e.6.VS+GR-MS ga4.g.b.VS+GR-AB+GR-BN+GR-EB+GR-IB+GR-LQ+GR-ML+GR-PD+GR-PS+GR-SS+GR-VM gc7.e.6.VS+GR-AB+GR-BN+GR-EB+GR-IB+GR-LQ+GR-ML+GR-PD+GR-PS+GR-SS+GR-VM gk8.g.b.VS+GR-AB+GR-BN+GR-EB+GR-IB+GR-LQ+GR-ML+GR-PD+GR-PS+GR-SS+GR-VM gmd.g.6.VS+GR-AB+GR-BN+GR-EB+GR-IB+GR-LQ+GR-ML+GR-PD+GR-PS+GR-SS+GR-VM guc.g.b.VS+GR-AB+GR-BN+GR-EB+GR-IB+GR-LQ+GR-ML+GR-PD+GR-PS+GR-SS+GR-VM gwh.g.6.VS+GR-AB+GR-BN+GR-EB+GR-IB+GR-LQ+GR-ML+GR-PD+GR-PS+GR-SS+GR-VM"},"CH-JU":{"y":[18253,21414],"v":[],"def":"","d":"e31.c.6 e4l.5.1h e62.f.8 e6d.2.1i e8h.14.a eb7.c.b ed8.g.6 eew.5.1h efz.f.8 eh4.2.1i eil.14.a elb.c.b end.f.6 ep0.5.1h eqd.c.8 erm.2.1i esp.14.a evf.c.b exk.c.6 ez4.5.1h f0e.f.8 f1j.2.1i f2t.1b.a f5q.c.b f7o.c.6 f98.5.1h fab.f.8 fbg.2.1i fd4.14.a ffu.c.b fhs.c.6 fjj.5.1h fk5.1a.8 fm5.2.1i fn8.14.a fpr.c.b frw.c.6 ftg.5.1h fuq.f.8 fvv.2.1i fxc.14.a fzv.c.b g23.g.6 g3k.5.1h g4n.f.8 g5s.2.1i g7g.14.a ga6.c.b gc8.f.6 gdv.5.1h gfc.f.8 ggh.2.1i ghk.1b.a"},"CH-LU":{"y":[18307,21416],"v":[],"def":"","d":"e4j.g.17 e62.h.13 e8f.18.a ear.g.b ed3.g.6 eeg.g.17 efz.h.13 eiq.18.a el2.g.b en7.g.6 eoy.g.17 eqh.h.13 esu.18.a ev6.g.b exi.g.6 eyv.g.17 f0e.h.13 f2y.18.a f5a.g.b f7m.g.6 f8s.g.17 fab.h.13 fd2.18.a ffe.g.b fhq.g.6 fjh.g.17 fl0.h.13 fn6.18.a fpi.g.b fru.g.6 ft7.g.17 fuq.h.13 fxa.18.a fzm.g.b g1y.g.6 g34.g.17 g4n.h.13 g7e.18.a g9q.g.b gc2.g.6 gdt.g.17 gfc.h.13 ghp.18.a"},"CH-NE":{"y":[18314,20821],"v":[],"def":"","d":"e4q.9.19 e62.h.1a e8f.18.1b eay.g.1c ed8.i.1d ef1.9.19 efz.h.1a eij.18.1b el2.g.1c end.h.1d ep5.9.19 eqb.g.1a esn.18.1b ev6.g.1c exi.g.1d ez9.9.19 f0e.h.1a f2r.18.1b f5a.g.1c f7k.i.1d f9d.9.19 fab.h.1a fd2.18.1b ffl.g.1c fhq.g.1d fjh.9.19 fku.g.1a fn6.18.1b fpp.g.1c fru.g.1d ftl.9.19 fuq.h.1a fxa.18.1b fzt.g.1c g1y.g.1d"},"CH-NW":{"y":[18307,20821],"v":[],"def":"","d":"e4j.g.19 e62.h.1a e8f.18.1b e8f.1f.1b ear.g.1c ed3.g.1d eeg.g.19 efz.h.1a eij.18.1b eij.1f.1b ekv.g.1c en7.g.1d eoy.g.19 eqh.h.1a esu.18.1b esu.1f.1b ev6.g.1c exi.g.1d eyv.g.19 f0e.h.1a f2y.18.1b f2y.1f.1b f5a.g.1c f7m.g.1d f8s.g.19 fab.h.1a fd2.18.1b fd2.1f.1b ffe.g.1c fhq.g.1d fjh.g.19 fl0.h.1a fn6.18.1b fpi.g.1c fru.g.1d ft7.g.19 fuq.h.1a fxa.18.1b fzm.g.1c g1y.g.1d"},"CH-OW":{"y":[18307,20824],"v":[],"def":"","d":"e4j.g.19 e62.h.1a e8f.18.1b ear.g.1c ed8.e.1d eeg.g.19 efz.h.1a eiq.18.1b el2.n.1c end.e.1d eoy.g.19 eqh.h.1a esn.19.1b ev6.g.1c exi.g.1d eyv.g.19 f0e.h.1a f2y.18.1b f5a.g.1c f7m.g.1d f8s.g.19 fab.h.1a fd2.18.1b ffe.g.1c fhq.g.1d fjh.g.19 fjm.b.19 fl0.h.1a fl0.h.1a fmz.18.1b fn6.18.1b fpi.g.1c fpp.n.1c fry.e.1d fry.e.1d ft7.g.19 ftc.b.19 fuq.h.1a fuq.h.1a fx3.18.1b fxa.18.1b fzl.h.1c fzt.n.1c g23.e.1d g23.e.1d"},"CH-SG":{"y":[18252,21773],"v":[],"def":"","d":"e30.f.6 e5x.f.13 e8g.10.a eas.m.b ed4.f.6 eg8.f.13 eir.10.a el3.m.b en8.f.6 eqc.f.13 esv.10.a ev7.m.b exj.f.6 f0g.f.13 f2z.10.a f5b.m.b f7n.f.6 fak.f.13 fd3.10.a fff.m.b fhr.f.6 fko.f.13 fn7.10.a fpj.m.b frv.f.6 fus.f.13 fxb.10.a fzn.m.b g1z.f.6 g53.f.13 g7m.10.a g9y.m.b gc3.f.6 gf7.f.13 ghq.10.a gk2.m.b gme.f.6 gpb.f.13 gru.10.a"},"CH-SH":{"y":[18286,20821],"v":[],"def":"","d":"e3y.g.19 e63.g.1a e8f.11.1b ear.n.1c ed8.b.1d ee9.g.19 ege.g.1a eiq.11.1b el2.n.1c end.a.1d eod.g.19 eqh.h.1a esu.11.1b ev6.n.1c exi.a.1d eyh.g.19 f0m.h.1a f2y.11.1b f5a.n.1c f7m.b.1d f8l.g.19 faq.g.1a fd2.11.1b ffe.n.1c fht.d.1d fip.g.19 fku.g.1a fn6.11.1b fpi.n.1c fry.c.1d fst.g.19 fuy.g.1a fxa.11.1b fzm.n.1c g23.b.1d"},"CH-SO":{"y":[18253,22499],"v":[["BS","Berufsfachschulen|Vocational Schools"],["MS","Mittelschulen|Secondary Schools"]],"def":"BS","d":"e31.c.6.BS+MS e47.c.1h.BS+MS e5y.c.13.BS+MS e8h.x.a.BS+MS eat.j.b.BS+MS ed5.c.6.BS+MS eei.c.1h.BS+MS eg9.c.13.BS+MS eiq.11.a.BS+MS el4.j.b.BS+MS eng.c.6.BS+MS eom.c.1h.BS+MS eqd.c.13.BS+MS esw.x.a.BS+MS ev8.j.b.BS+MS exk.c.6.BS+MS eyq.c.1h.BS+MS f0h.c.13.BS+MS f30.11.a.BS+MS f5c.j.b.BS+MS f7o.c.6.BS+MS f8u.c.1h.BS+MS fal.c.13.BS+MS fd4.x.a.BS+MS ffg.j.b.BS+MS fhs.c.6.BS+MS fiy.c.1h.BS+MS fkp.f.13.BS+MS fn8.x.a.BS+MS fpk.j.b.BS+MS frw.c.6.BS+MS ft2.c.1h.BS+MS fut.c.13.BS+MS fxc.x.a.BS+MS fzo.j.b.BS+MS g20.c.6.BS+MS g3d.c.1h.BS+MS g4u.m.13.BS+MS g7n.x.a.BS+MS g9z.j.b.BS+MS gcb.c.6.BS+MS gdh.c.1h.BS+MS gf8.c.13.BS+MS ghr.x.a.BS+MS gk3.j.b.BS+MS gmf.c.6.BS+MS gnl.c.1h.BS+MS gpc.c.13.BS+MS grv.x.a.BS+MS gu7.j.b.BS+MS gwj.c.6.BS+MS gxp.c.1h.BS+MS gzg.f.13.BS+MS h1z.x.a.BS+MS h4b.j.b.BS+MS h6n.c.6.BS+MS h7t.c.1h.BS+MS h9k.c.13.BS+MS hc3.x.a.BS+MS"},"CH-SZ":{"y":[18314,20824],"v":[],"def":"","d":"e4q.9.19 e6h.g.1a e8f.11.1b ear.g.1c ed8.e.1d ef1.9.19 egs.g.1a eiq.11.1b el2.g.1c end.e.1d ep5.9.19 eqw.g.1a esu.11.1b ev6.g.1c exi.g.1d ez9.9.19 f10.g.1a f2y.11.1b f5a.g.1c f7m.g.1d f9d.9.19 fb4.g.1a fd2.11.1b ffe.g.1c fhu.d.1d fjh.9.19 fl8.g.1a fn6.18.1b fpi.g.1c fru.g.1d ftl.9.19 fvc.g.1a fxa.11.1b fzm.g.1c g24.d.1d"},"CH-TG":{"y":[18286,20821],"v":[],"def":"","d":"e3y.9.19 e5p.h.1a e8f.11.1b eay.g.1c ed3.g.1d ee9.9.19 efz.h.1a eiq.11.1b el9.g.1c en7.g.1d eod.9.19 eq4.h.1a esu.11.1b evd.g.1c exi.g.1d eyh.9.19 f01.h.1a f2y.11.1b f5h.g.1c f7m.g.1d f8l.9.19 fab.h.1a fd2.11.1b ffl.g.1c fhq.g.1d fip.9.19 fku.g.1a fn6.11.1b fpp.g.1c fru.g.1d fst.9.19 fuq.h.1a fvv.c.1j fxa.11.1b fzt.g.1c g1y.g.1d"},"CH-TI":{"y":[18314,20824],"v":[],"def":"","d":"e4q.9.19 e62.a.1a e81.20.1b ebq.9.1c ed8.e.1d een.9.19 efz.a.1a ei5.20.1b elu.9.1c end.h.1d ep5.9.19 eqh.a.1a es7.22.1b evy.9.1c exi.g.1d ez2.9.19 f0e.a.1a f2d.20.1b f62.9.1c f7m.g.1d f8z.9.19 fab.a.1a fch.27.1b fg6.9.1c fhq.h.1d fjo.9.19 fl0.a.1a fmq.22.1b fqh.9.1c fry.e.1d fte.9.19 fuq.a.1a fwu.22.1b g0l.9.1c g23.e.1d"},"CH-UR":{"y":[18307,20828],"v":[],"def":"","d":"e4j.g.19 e6h.g.1a e8f.18.1b eay.g.1c ed8.i.1d ef1.9.19 egs.g.1a eij.18.1b el2.g.1c end.h.1d eoy.g.19 eqw.g.1a esn.19.1b ev6.g.1c exi.g.1d ezg.9.19 f0t.g.1a f2r.1f.1b f5h.g.1c f7m.g.1d f9k.9.19 fb4.g.1a fd2.18.1b ffl.g.1c fhq.h.1d fjh.g.19 fl8.g.1a fn6.18.1b fpp.g.1c fru.i.1d fts.9.19 fvj.g.1a fxa.18.1b fzt.g.1c g23.i.1d"},"CH-VD":{"y":[18307,20828],"v":[],"def":"","d":"e4j.9.19 e62.h.1a e8f.1f.1b eb5.g.1c ed3.g.1d eeu.9.19 efz.h.1a eij.1f.1b elg.g.1c end.h.1d eoy.9.19 eqh.h.1a esn.1f.1b evk.g.1c exi.g.1d eyv.9.19 f0e.h.1a f2r.1f.1b f5o.g.1c f7m.g.1d f8z.9.19 fab.h.1a fcv.1f.1b ffs.g.1c fhq.g.1d fja.9.19 fku.g.1a fmz.1f.1b fpw.g.1c fru.g.1d fte.9.19 fuq.h.1a fx3.1f.1b g00.g.1c g23.i.1d"},"CH-VS":{"y":[18314,20828],"v":[],"def":"","d":"e4q.9.19 e4q.g.19 e4x.9.19 e62.a.1a e6v.g.1a e72.9.1a e81.1m.1b e88.1f.1b eb5.g.1c ebh.b.1c ed3.g.1d ed8.e.1d een.9.19 eeu.g.19 ef1.9.19 efz.a.1a egs.g.1a egz.9.1a ei5.1p.1b eic.1f.1b el9.g.1c eld.c.1c end.h.1d end.h.1d ep5.9.19 ep5.g.19 epc.9.19 eqh.a.1a eqw.g.1a er3.9.1a esg.1i.1b esk.1c.1b esl.1b.1b evd.g.1c evi.b.1c exi.g.1d exi.g.1d ez2.9.19 ez9.g.19 ezg.9.19 f0e.a.1a f1e.9.1a f1e.h.1a f2k.1i.1b f2r.1a.1b f5o.g.1c f5t.b.1c f7m.g.1d f7m.g.1d f8z.9.19 f9d.g.19 f9k.9.19 fab.a.1a fb4.g.1a fbb.9.1a fco.1m.1b fcv.1f.1b ffs.g.1c ffx.b.1c fhq.g.1d fhq.g.1d fjh.g.19 fjo.9.19 fjo.9.19 fkl.g.1a fks.9.1a fl0.a.1a fmq.1r.1b fmz.1f.1b fpw.g.1c fq1.b.1c fru.g.1d fru.g.1d fte.9.19 ftl.g.19 fts.9.19 fuq.a.1a fvj.g.1a fvq.9.1a fx3.1i.1b fx7.1b.1b fx7.1b.1b g00.g.1c g00.g.1c g05.b.1c g1y.g.1d g1y.g.1d g23.i.1d"},"CH-ZG":{"y":[18293,22144],"v":[],"def":"","d":"e45.g.14 e63.g.13 e77.4.1k e8f.18.a eay.g.b ed3.g.7 eeg.g.14 ege.g.13 eh4.4.1k eij.18.a el2.g.b enc.e.7 eok.g.14 eqh.h.13 erm.4.1k esu.18.a evd.g.b exg.e.7 eyo.g.14 f0m.g.13 f1j.4.1k f2y.18.a f5h.g.b f7m.g.7 f8s.g.14 faq.g.13 fbg.4.1k fd2.18.a ffl.g.b fhq.g.7 fiw.g.14 fku.g.13 fm5.4.1k fms.1m.a fpp.g.b fru.g.7 ft0.g.14 fuy.g.13 fvv.4.1k fxa.18.a fzt.g.b g1y.g.7 g3b.g.14 g59.g.13 g5s.4.1k g7e.18.a g9y.g.b gc3.g.7 gdf.g.14 gfd.g.13 ggh.4.1k ghp.18.a gk8.g.b gmd.g.7 gnj.g.14 gp7.q.13 gq7.4.1k grt.18.a guc.g.b gwh.g.7 gxn.g.14 gzl.g.13 h0w.4.1k h1x.18.a"},"CH-ZH":{"y":[18362,23242],"v":[["VS","Volksschulen|Primary Schools"],["BS","Berufsfachschulen|Vocational Schools"],["MS","Mittelschulen|Secondary Schools"]],"def":"","d":"e62.4.1l.VS e62.4.1l.BS+MS e65.d.13.VS e65.d.13.BS+MS e77.3.18.BS+MS e8o.y.a.VS eb0.d.b.VS eb0.d.b.BS+MS ed5.d.6 efz.4.1l.VS efz.4.1l.BS+MS egn.d.13.VS egn.d.13.BS+MS eh4.3.18.BS+MS eiz.y.a.VS elb.d.b.VS elb.d.b.BS+MS en9.d.6 eqh.4.1l.VS eqh.4.1l.BS+MS eqk.d.13.VS eqk.d.13.BS+MS erm.3.18.BS+MS et3.y.a.VS evf.d.b.VS evf.d.b.BS+MS exk.d.6 f0e.4.1l.VS f0e.4.1l.BS+MS f0v.d.13.VS f0v.d.13.BS+MS f37.y.a.VS f5j.d.b.VS f5j.d.b.BS+MS f7o.d.6 fab.4.1l.VS fab.4.1l.BS+MS faz.d.13.VS faz.d.13.BS+MS fbg.3.18.BS+MS fdb.y.a.VS ffn.d.b.VS ffn.d.b.BS+MS fhs.d.6 fl0.4.1l.VS fl0.4.1l.BS+MS fl3.d.13.VS fl3.d.13.BS+MS fm5.3.18.BS+MS fnf.y.a.VS fpr.d.b.VS fpr.d.b.BS+MS frw.d.6 fuq.4.1l.VS fuq.4.1l.BS+MS fv7.d.13.VS fv7.d.13.BS+MS fvv.3.18.BS+MS fxj.y.a.VS fzv.d.b.VS fzv.d.b.BS+MS g20.d.6 g4n.4.1l.VS g4n.4.1l.BS+MS g5i.d.13.VS g5i.d.13.BS+MS g5s.3.18.BS+MS g7u.y.a.VS ga6.d.b.VS ga6.d.b.BS+MS gc4.d.6 gfc.4.1l.VS gfc.4.1l.BS+MS gff.d.13.VS gff.d.13.BS+MS ggh.3.18.BS+MS ghy.y.a.VS gka.d.b.VS gka.d.b.BS+MS gmf.d.6 gp2.4.1l.VS gp2.4.1l.BS+MS gpq.d.13.VS gpq.d.13.BS+MS gq7.3.18.BS+MS gs2.y.a.VS gue.d.b.VS gue.d.b.BS+MS gwj.d.6 gzr.4.1l.VS gzr.4.1l.BS+MS gzu.d.13.VS gzu.d.13.BS+MS h0w.3.18.BS+MS h26.y.a.VS h4i.d.b.VS h4i.d.b.BS+MS h6n.e.6 h9o.4.1l.VS h9o.4.1l.BS+MS h9r.d.13.VS h9r.d.13.BS+MS hat.3.18.BS+MS hca.y.a.VS hem.d.b.VS hem.d.b.BS+MS hgr.d.6 hje.4.1l.VS hje.4.1l.BS+MS hk2.d.13.VS hk2.d.13.BS+MS hkj.3.18.BS+MS hme.y.a.VS hoq.d.b.VS hoq.d.b.BS+MS hqv.d.6 hu3.4.1l.VS hu3.4.1l.BS+MS hu6.d.13.VS hu6.d.13.BS+MS hv8.3.18.BS+MS hwp.y.a.VS"},"DE-BB":{"y":[15331,22143],"v":[],"def":"","d":"btv.c.0 bux.6.1 bwq.b.2 bxg.1.2 bxy.1.3 byw.18.4 c1q.d.5 c42.c.0 c58.6.1 c6n.b.2 c7v.1.3 c90.18.4 cbu.d.5 ccq.1.5 ce6.c.0 cfc.6.1 chc.b.2 chs.1.2 cik.1.3 cjp.18.4 cmj.d.5 coa.c.0 cpg.6.1 cr2.b.2 csa.1.3 cu0.18.4 cwn.c.5 cyg.b.0 czk.6.1 d0z.b.2 d27.1.3 d2i.1.3 d4b.19.4 d6r.c.5 d8m.c.0 d9o.6.1 dbm.d.2 dcw.1.3 def.18.4 dgh.1.5 dh2.d.5 dip.d.0 djz.6.1 dlc.c.2 dmb.1.3 dmm.1.3 do5.19.4 dr6.c.5 dsu.g.0 du3.6.1 dw1.c.2 dxb.1.3 dxv.19.4 e0t.f.5 e1l.1.5 e31.c.6 e47.6.7 e5y.c.8 e78.1.9 e86.19.a eb7.d.b ed5.d.6 eeb.6.7 efv.c.8 eh5.1.9 eia.19.a elb.d.b enc.9.6 eof.6.7 eqd.e.8 ern.1.9 ess.19.a evt.d.b exg.d.6 eyj.5.7 f0a.c.8 f1k.1.9 f33.19.a f5c.1.9 f5x.d.b f7m.e.6 f8u.5.7 fa7.c.8 fbh.1.9 fde.19.a ffk.1.9 fg1.d.b fhs.9.6 fiy.6.7 fkw.c.8 fle.1.9 fm6.1.9 fmh.1.c fnp.19.a fq5.d.b frw.c.6 ft2.6.7 fum.c.8 fvw.1.9 fw7.1.c fxf.19.a g09.c.b g22.b.6 g36.6.7 g4j.d.8 g5t.1.9 g64.1.c g7c.19.a ga6.d.b gc7.9.6 gda.6.7 gf8.d.8 ggi.1.9 ghg.19.a gk3.d.b gkv.1.9 gmc.c.6 gne.6.7 goy.c.8 gpx.1.9 gq8.1.9 gqj.1.c grk.19.a gu7.c.b gwg.f.6 gxp.6.7 gzn.c.8 h0x.1.9 h1v.19.a"},"DE-BE":{"y":[15331,22143],"v":[],"def":"","d":"btv.c.0 bux.6.1 bwo.d.2 bxg.1.2 bxy.1.3 byv.19.4 c1q.d.5 c42.c.0 c58.6.1 c6l.d.2 c7v.1.3 c86.1.3 c8z.19.4 cbu.d.5 ce6.c.0 cfc.6.1 cha.d.2 chs.1.2 cik.1.3 cjo.19.4 cmj.d.5 coa.c.0 cpg.6.1 cr0.d.2 csa.1.3 csl.1.3 cu0.18.4 cwn.d.5 cyg.b.0 czk.6.1 d0x.d.2 d27.1.3 d2i.2.3 d4b.18.4 d6r.c.5 d8m.c.0 d9o.5.1 dbm.9.2 dcu.1.3 dcw.1.3 dd7.4.3 def.18.4 dgh.1.5 dh2.d.5 dip.d.0 djz.6.1 dlc.c.2 dmb.1.3 dmm.1.3 dmx.1.3 do5.18.4 dr6.c.5 dsv.f.0 du3.6.1 dw1.c.2 dxb.1.3 dxm.1.3 dxv.18.4 e0t.1.5 e0w.d.5 e31.d.6 e47.6.7 e5y.c.8 e78.1.d e86.18.a eb7.d.b ed5.d.6 eeb.6.7 efv.d.8 eh5.1.d eia.18.a elb.d.b enc.9.6 eoe.6.7 eqd.d.8 ern.1.d ery.1.e ess.17.a evt.d.b exg.c.6 eyj.6.7 f0a.c.8 f1k.1.d f1v.1.e f33.18.a f5c.1.d f5x.d.b f7m.e.6 f8u.6.7 fa7.c.8 fbh.1.d fde.18.a ffk.1.d fg1.d.b fhs.9.6 fiy.6.7 fkw.c.8 fle.1.d fm6.1.d fmh.1.c fnp.19.a fq5.d.b frw.c.6 ft2.6.7 fum.c.8 fvw.1.d fw7.1.c fxf.19.a g09.d.b g22.b.6 g36.6.7 g4j.c.8 g5t.1.d g64.2.e g7c.19.a ga6.d.b gc6.a.6 gda.6.7 gf8.d.8 ggi.1.d ggo.2.e ghi.17.a gk3.d.b gmc.c.6 gne.6.7 goh.1.d goy.c.8 gpx.1.d gq8.1.d gqj.4.e grn.16.a gu7.c.b gwg.f.6 gxp.6.7 gzn.c.8 h0x.1.d h14.1.c h1v.19.a"},"DE-BW":{"y":[15331,22164],"v":[],"def":"","d":"btv.e.0 bwo.c.2 by9.c.3 bzv.19.4 c2i.5.5 c42.d.0 c6l.c.2 c86.c.3 c9z.19.4 ccm.3.5 ce6.d.0 cha.c.2 civ.c.3 cka.19.4 cmq.4.5 coa.f.0 cr0.c.2 csl.c.3 cue.19.4 cwz.1.5 cx1.5.5 cyg.i.0 d10.1.2 d15.5.2 d2i.c.3 d4i.19.4 d75.1.5 d77.3.5 d8m.g.0 dbm.c.2 dd7.b.3 dem.19.4 dh9.5.5 diq.f.0 dlc.c.2 dmx.c.3 doq.19.4 drd.5.5 dsx.d.0 dw1.d.2 dxm.b.3 dyy.18.4 e1h.3.5 e31.d.0 e5y.d.2 e7j.c.3 e95.19.4 ebl.5.5 ed7.i.0 eg3.5.2 ehg.c.3 ej9.19.4 elx.5.5 enc.h.0 eql.5.2 ery.c.3 etd.19.4 ew0.1.f ew2.3.5 exf.i.0 f0d.1.g f0i.5.2 f1v.b.3 f3h.19.4 f64.5.5 f7m.e.0 fa5.e.2 fbs.b.3 fdl.19.4 fg8.3.5 fgb.1.f fhs.d.0 fkw.d.2 fmh.b.3 fnw.19.4 fqc.4.5 fqg.1.f frw.f.0 fum.d.2 fw7.b.3 fy0.19.4 g0g.5.5 g0l.1.f g22.i.0 g4m.1.g g4r.5.2 g64.c.3 g84.19.4 gas.5.5 gc7.h.0 gfb.1.g gfg.5.2 ggt.c.3 gi8.19.4 gkv.5.5 gmd.e.0 goy.d.2 gqj.b.3 gsc.19.4 guz.5.5 gwh.f.0 gzn.c.2 h18.b.3 h2g.19.4"},"DE-BY":{"y":[15335,22238],"v":[],"def":"","d":"btz.a.0 bvi.5.1 bwo.d.2 by9.c.3 c01.17.4 c2i.6.5 c42.d.0 c5f.5.1 c6l.d.2 c86.b.3 ca5.17.4 ccm.4.5 ce6.d.0 cg4.5.1 cha.d.2 civ.c.3 ck9.1c.4 cmq.5.5 cnd.1.5 coc.d.0 cpu.5.1 cr0.d.2 csl.b.3 cug.19.4 cx1.6.5 cxh.1.5 cyh.d.0 czr.5.1 d0x.c.2 d2i.c.3 d4k.19.4 d75.5.5 d7l.1.5 d8n.d.0 dag.5.1 dbm.d.2 dd7.b.3 deo.19.4 dh9.5.5 dhw.1.5 dir.e.0 dk6.5.1 dlc.d.2 dmx.c.3 dou.17.4 drd.5.5 ds0.1.5 dsv.f.0 duv.5.1 dw1.d.2 dxm.b.3 dyy.17.4 e1h.4.5 e24.1.5 e31.d.0 e4s.5.h e5y.d.2 e7j.c.3 e92.17.4 ebq.7.5 ec8.1.i ed7.i.0 efv.d.2 ehg.b.3 eja.1a.4 elx.4.5 emc.1.i end.g.0 ep7.5.h eqd.d.2 ery.c.3 eth.17.4 ew0.5.5 ewg.1.i exi.f.0 ez4.5.h f0a.d.2 f1v.b.3 f3l.17.4 f64.6.5 f6r.1.i f7m.e.0 f91.5.h fa7.d.2 fbs.c.3 fdp.17.4 fg8.4.5 fgv.1.i fhs.c.0 fjq.5.h fkw.c.2 fmh.b.3 fnx.1a.4 fqj.5.5 fqz.1.i frw.f.0 ftg.5.h fum.c.2 fw7.b.3 fy4.17.4 g0n.5.5 g13.1.i g23.g.0 g3d.5.h g4j.c.2 g64.b.3 g88.17.4 gas.4.5 gb7.1.i gc8.f.0 ge2.5.h gf8.c.2 ggt.b.3 gic.17.4 gkv.5.5 gli.1.i gmd.e.0 gns.5.h goy.c.2 gqj.b.3 gsg.17.4 guz.5.5 gvm.1.i gwj.c.0 gyh.5.h gzn.c.2 h18.b.3 h2k.17.4 h5q.1.i"},"DE-HB":{"y":[15331,22147],"v":[],"def":"","d":"btv.d.0 bux.2.1 bwh.h.2 bxg.1.2 bxy.1.3 by9.1.3 bzs.14.4 c2b.d.5 c42.d.0 c54.2.1 c6c.i.2 c7v.1.3 c86.1.3 c97.16.4 cby.f.5 ce6.c.0 cf8.2.1 cgz.k.2 chs.1.2 cik.1.3 civ.1.3 cka.16.4 cmq.d.5 coa.f.0 cpg.2.1 cqv.h.2 csa.1.3 csl.1.3 cu7.16.4 cwn.d.5 cyg.f.0 czg.2.1 d0u.g.2 d27.1.3 d2i.1.3 d3j.16.4 d6e.c.5 d8k.h.0 d9o.2.1 dbm.d.2 dcw.1.3 dd7.1.3 ddn.16.4 dgh.d.5 dh9.1.5 diq.g.0 djv.2.1 dl5.g.2 dmb.1.3 dmm.1.3 dmx.1.3 dny.16.4 dql.d.5 dsx.c.0 dtz.2.1 dvs.i.2 dxb.1.3 dxm.1.3 dy9.16.4 e0t.f.5 e2z.h.0 e8r.16.4 eb7.d.5 ed7.h.0 eeb.2.j eft.f.2 eh5.1.k ehg.1.l ej2.16.4 eli.d.5 enc.h.0 eof.2.j eq6.g.2 ern.1.k ery.1.l esz.16.4 evm.d.5 exh.f.0 eyj.2.j f03.g.2 f1k.1.k f1v.1.l f2w.16.4 f5c.1.m f5q.f.5 f7m.e.0 f8q.2.j fa0.b.2 fbh.1.k fbs.1.l fcq.14.4 ffk.g.5 fgc.1.n fhs.d.0 fiy.2.j fkp.d.2 flc.3.o fm6.1.k fmh.1.l fn4.16.4 fpy.d.5 frw.f.0 ft2.2.j fuf.g.2 fvw.1.k fw7.1.l fx8.16.4 g02.d.5 g22.i.0 g36.2.j g4j.d.2 g5t.1.k g64.1.l g7j.16.4 gad.d.5 gc7.h.0 gda.2.j gf8.d.2 ggi.1.k ggt.1.l gi1.16.4 gk3.1.m gko.d.5 gmh.b.0 gnh.2.j gor.g.2 gpx.1.p gq8.1.k gqj.1.l gs5.16.4 gua.2.q gus.c.5 gwg.g.0 gxl.2.j gzg.g.2 h0x.1.k h18.1.l h22.16.4"},"DE-HE":{"y":[15329,22156],"v":[],"def":"","d":"btt.h.0 bwo.d.2 bz7.14.4 c24.d.5 c42.k.0 c6l.d.2 c9i.14.4 cc8.d.5 ce6.k.0 cha.d.2 ck7.14.4 cmj.d.5 coa.k.0 cr0.d.2 cub.14.4 cwn.d.5 cyg.i.0 d15.c.2 d48.14.4 d6r.d.5 d8l.h.0 dbf.d.2 ddy.14.4 dgo.d.5 dis.l.0 dlc.d.2 dnv.14.4 dql.d.5 dsx.k.0 dw0.e.2 dy6.14.4 e0p.d.5 e31.k.0 e5y.d.2 e8h.14.4 eb0.d.5 ed5.k.0 eg3.b.2 eiz.14.4 elb.d.5 enc.h.0 eqd.d.2 eta.14.4 evt.6.5 exg.h.0 f0a.k.2 f3e.14.4 f5x.6.5 f7q.i.0 fa7.k.2 fdb.14.4 ffu.c.5 fhs.j.0 fkp.f.2 fn8.14.4 fpr.d.5 frw.k.0 fum.c.2 fx5.14.4 fzv.d.5 g22.l.0 g4j.c.2 g79.14.4 g9z.d.5 gc7.k.0 gf1.c.2 ghk.14.4 gka.c.5 gmh.h.0 gp1.g.2 gs2.14.4 gul.c.5 gwj.j.0 gzg.f.2 h2d.14.4"},"DE-HH":{"y":[15335,22140],"v":[],"def":"","d":"btz.b.0 bux.1.1 bvw.c.2 bxg.5.3 bxy.1.3 byw.16.4 c1q.c.5 c3z.f.0 c55.1.1 c60.c.2 c7n.9.3 c90.16.4 cbu.c.5 ce2.g.0 cf9.1.1 cg4.c.2 cho.5.3 cik.1.3 cjp.16.4 cmc.c.5 coa.g.0 cpd.1.1 cq8.c.2 cs6.5.3 cu0.16.4 cwn.c.5 cye.c.0 czh.1.1 d0j.c.2 d27.1.3 d2i.4.3 d4b.16.4 d6r.c.5 d8q.b.0 d9o.1.1 dan.c.2 dcs.5.3 def.16.4 dgh.1.5 dgv.c.5 diq.f.0 djw.1.1 dkr.c.2 dmb.1.2 dmi.5.3 do5.16.4 dql.c.5 dst.g.0 du0.1.1 duv.c.2 dwt.5.3 dxb.1.3 dy2.16.4 e0t.f.5 e2y.f.0 e44.1.r e4z.c.h e74.5.3 e86.16.4 eb0.c.5 ed5.f.0 ee8.1.r ef3.c.h eh1.5.3 eia.16.4 el4.c.5 enc.d.0 eoc.1.r epe.c.h erj.5.3 ess.16.4 evf.c.5 exh.f.0 eyg.1.r ezi.c.h f1g.5.3 f33.16.4 f5c.1.s f5q.c.5 f7l.f.0 f8r.1.r fa0.b.h fbh.1.s fbs.4.3 fde.16.4 ffk.1.s fg1.c.5 fhp.f.0 fiv.1.r fjx.c.h fle.1.s fm2.5.3 fnp.16.4 fq5.c.5 frr.h.0 fsz.1.r ftu.c.h fvs.5.3 fxf.16.4 g09.c.5 g20.c.0 g33.1.r g3y.c.h g5t.8.3 g7c.16.4 ga6.c.5 gc4.c.0 gd7.1.r ge9.c.h gge.5.3 ghk.14.4 gk3.c.5 gkv.1.s gm8.c.0 gni.1.r god.c.h gq8.8.3 gro.14.4 gu7.c.5 gwg.f.0 gxm.1.r gyh.c.h h0m.5.3 h0x.1.s h1v.16.4"},"DE-MV":{"y":[15331,22157],"v":[["ABS","Allgemeinbildende Schulen|General Schools"],["BBS","Berufliche Schulen|Vocational Schools"]],"def":"ABS","d":"btv.c.0.ABS bv4.c.1.ABS bwo.a.2.ABS by5.5.3.ABS byy.17.4.ABS c1q.5.5.ABS c3z.f.0.ABS c58.c.1.ABS c6l.a.2.ABS c82.5.3.ABS c92.17.4.ABS cc8.6.5.ABS ce6.c.0.ABS cfc.d.1.ABS cha.a.2.ABS cir.5.3.ABS cjt.15.4.ABS cmj.6.5.ABS coa.c.0.ABS cpg.d.1.ABS cr0.a.2.ABS csh.5.3.ABS cu4.15.4.ABS cws.7.5.ABS cye.d.0.ABS czk.d.1.ABS d0x.a.2.ABS d2f.4.3.ABS d4f.15.4.ABS d6y.5.5.ABS d8l.c.0.ABS d9v.d.1.ABS dbm.a.2.ABS dd3.5.3.ABS dej.15.4.ABS dgh.1.5.ABS dh2.8.5.ABS dip.e.0.ABS djz.c.1.ABS dlc.a.2.ABS dmm.1.3.ABS dmt.5.3.ABS do9.15.4.ABS dqs.6.5.ABS drg.2.5.ABS dsx.d.0.ABS du3.c.1.ABS dw1.a.2.ABS dx2.1.3.ABS dxi.5.3.ABS dy6.15.4.ABS e0t.1.5.ABS e0w.6.5.ABS e1l.1.5.ABS e31.d.0.ABS+BBS e4e.6.1.BBS e4e.c.1.ABS e5y.a.2.ABS e5y.c.2.BBS e78.1.t.ABS+BBS e7f.5.3.ABS e83.15.4.ABS e8o.1c.4.BBS eb0.6.5.ABS+BBS ebs.1.t.ABS ebt.1.t.ABS ed5.d.0.ABS+BBS eef.9.1.BBS eeg.d.1.ABS eet.1.u.ABS efv.a.2.ABS efv.c.2.BBS eh5.1.t.ABS+BBS ehc.5.3.ABS ei7.15.4.ABS eis.1c.4.BBS el2.8.5.ABS+BBS elw.1.t.ABS elx.1.t.ABS enb.d.0.BBS enb.a.0.ABS eok.d.1.ABS eok.8.1.BBS eox.1.u.ABS eqd.c.2.BBS eqd.a.2.ABS ern.1.t.ABS+BBS eru.5.3.ABS esp.15.4.ABS esw.1c.4.BBS evf.5.5.ABS evf.6.5.BBS evx.1.t.BBS ew1.1.t.ABS ew2.1.t.ABS exg.c.0.ABS+BBS eyq.d.1.ABS eyq.6.1.BBS f0a.a.2.ABS f0a.d.2.BBS f1k.1.t.ABS+BBS f1r.5.3.ABS f1r.1.t.BBS f37.1b.4.BBS f37.15.4.ABS f5c.1.t.BBS f5j.6.5.ABS+BBS f64.1.t.ABS+BBS f66.1.t.ABS f7k.e.0.ABS+BBS f8u.c.1.ABS f8u.6.1.BBS fa7.c.2.BBS fa7.a.2.ABS fbh.1.t.ABS+BBS fbo.5.3.ABS fdb.1c.4.BBS fdi.15.4.ABS ffk.1.t.ABS+BBS fg1.6.5.ABS+BBS fgc.1.t.ABS+BBS fhs.d.0.BBS fhs.f.0.ABS fiy.c.1.ABS fiy.6.1.BBS fkw.a.2.ABS fkw.c.2.BBS fle.1.t.BBS fm6.1.t.ABS+BBS fmd.5.3.ABS fnf.1c.4.BBS fnt.15.4.ABS fpm.1.t.BBS fpn.1.t.ABS fq5.6.5.BBS fq5.5.5.ABS fqj.1.t.ABS+BBS fru.f.0.ABS frw.d.0.BBS ft9.c.1.ABS ft9.6.1.BBS fum.a.2.ABS fum.c.2.BBS fvw.1.t.ABS+BBS fw3.5.3.ABS fxj.1c.4.BBS fxj.15.4.ABS g05.a.5.ABS g09.6.5.BBS g1b.1.t.ABS+BBS g1c.1.t.ABS+BBS g1y.f.0.BBS g20.d.0.ABS g3d.6.1.BBS g3d.c.1.ABS g4j.c.2.BBS g4l.a.2.ABS g5t.1.t.BBS g5t.1.t.ABS g60.5.3.ABS g7g.15.4.ABS g7n.1c.4.BBS ga9.a.5.ABS gab.8.5.BBS gbf.1.t.ABS+BBS gbg.1.t.ABS+BBS gc6.a.0.BBS gc6.e.0.ABS gdf.d.1.ABS gdf.8.1.BBS gds.1.u.ABS gec.1.t.BBS ged.1.t.BBS gfa.a.2.ABS+BBS ggi.1.t.ABS+BBS ggp.5.3.ABS ghd.15.4.ABS ghy.1c.4.BBS gk3.1.t.BBS gk3.1.t.ABS gko.6.5.ABS+BBS gkv.1.t.ABS+BBS gmb.d.0.BBS gmc.c.0.ABS gnl.c.1.ABS gnl.6.1.BBS goh.1.t.ABS+BBS gp0.a.2.ABS+BBS gpx.1.t.ABS+BBS gq8.1.t.ABS+BBS gqf.5.3.ABS gqj.1.t.BBS gra.15.4.ABS gs2.1c.4.BBS gub.1.t.BBS gus.6.5.ABS+BBS guz.1.t.ABS+BBS gv0.1.t.ABS+BBS gwg.f.0.ABS+BBS gxp.c.1.ABS gxp.6.1.BBS gzp.a.2.ABS+BBS h0x.1.t.ABS+BBS h14.5.3.ABS h1s.15.4.ABS h26.1c.4.BBS"},"DE-NI":{"y":[15331,22147],"v":[],"def":"","d":"btv.d.0 bux.2.1 bwh.h.2 bxg.1.2 bxy.1.3 by9.1.3 bzs.14.4 c2b.d.5 c42.d.0 c54.2.1 c6c.i.2 c7v.1.3 c86.1.3 c97.16.4 cby.f.5 ce6.c.0 cf8.2.1 cgz.k.2 chs.1.2 cik.1.3 civ.1.3 cka.16.4 cmq.d.5 coa.f.0 cpg.2.1 cqv.h.2 csa.1.3 csl.1.3 cu7.16.4 cwn.d.5 cyg.f.0 czg.2.1 d0u.g.2 d27.1.3 d2i.1.3 d3j.16.4 d6e.c.5 d8k.h.0 d9o.2.1 dbm.d.2 dcw.1.3 dd7.1.3 ddn.16.4 dgh.c.5 dh9.1.5 diq.f.0 djv.2.1 dl5.g.2 dmb.1.3 dmm.1.3 dmx.1.3 dny.16.4 dql.c.5 dsx.c.0 dtz.2.1 dvu.g.2 dxb.1.3 dxm.1.3 dy9.16.4 e0t.f.5 e31.f.0 e47.2.j e5r.g.2 e78.1.k e7j.1.l e8r.16.4 eb7.c.5 ed7.h.0 eeb.2.j efv.c.v eh5.1.k ehg.1.l ej2.16.4 eli.c.5 enc.g.0 eof.2.j eq6.g.2 ern.1.k ery.1.l esz.16.4 evm.c.5 exh.f.0 eyj.2.j f03.g.2 f1k.1.k f1v.1.l f2w.16.4 f5c.1.m f5q.f.5 f7q.a.0 f8q.2.j fa0.b.2 fbh.1.k fbs.1.l fcq.15.4 ffk.g.5 fgc.1.n fhs.d.0 fiy.2.j fkp.d.2 flc.1.w fle.1.x fm6.1.k fmh.1.l fn4.16.4 fpy.d.5 frw.f.0 ft2.2.j fuf.g.2 fvw.1.k fw7.1.l fx8.16.4 g02.d.5 g22.i.0 g36.2.j g4j.d.2 g5t.1.k g64.1.l g7j.16.4 gab.f.5 gc7.h.0 gda.2.j gf8.d.2 ggi.1.k ggt.1.l gi1.16.4 gk3.1.m gko.d.5 gmh.b.0 gnh.2.j gor.g.2 gpx.1.p gq8.1.k gqj.1.l gs5.16.4 gua.2.y gus.c.5 gwg.g.0 gxl.2.j gzg.g.2 h0x.1.k h18.1.l h22.16.4"},"DE-NW":{"y":[15331,22132],"v":[],"def":"","d":"btv.f.0 bwo.d.2 by9.1.3 bze.18.4 c1x.d.5 c3z.f.0 c6l.d.2 c86.1.3 c9w.18.4 ccf.d.5 ce6.g.0 cha.d.2 civ.1.3 cjm.18.4 cm5.d.5 coa.g.0 cr0.d.2 csl.1.3 ctj.18.4 cw9.d.5 cyg.f.0 d0x.d.2 d2i.1.3 d41.18.4 d6k.c.5 d8m.f.0 dbm.d.2 dd7.1.3 dec.18.4 dh2.d.5 div.b.0 dlc.d.2 dmx.4.3 dog.18.4 dqz.d.5 dsu.f.0 dw1.d.2 dxm.1.3 dyk.18.4 e13.d.5 e31.f.0 e5y.d.2 e7j.1.3 e8a.18.4 eb7.d.5 ed5.h.0 efv.d.2 ehg.1.3 eil.18.4 elb.d.5 end.g.0 eqd.d.2 esi.18.4 ev9.c.5 exh.f.0 f0a.d.2 f1v.1.3 f2i.18.4 f5c.d.5 f7k.g.0 fa7.d.2 fbs.1.3 fd4.18.4 ffu.d.5 fhs.f.0 fkw.d.2 fmh.1.3 fnf.18.4 fpy.d.5 frw.g.0 fum.d.2 fw7.1.3 fxq.18.4 g07.f.5 g22.f.0 g4j.d.2 g64.1.3 g7u.18.4 gai.f.5 gc8.g.0 gf8.d.2 ghr.18.4 gko.d.5 gmb.g.0 goy.d.2 gqj.1.3 gro.18.4 gul.d.5 gwf.g.0 gzn.d.2 h1l.18.4"},"DE-RP":{"y":[15330,22156],"v":[],"def":"","d":"btu.g.0 bwk.g.2 bz7.14.4 c1q.c.5 c3y.g.0 c6g.h.2 c9i.14.4 cby.f.5 ce6.g.0 ch7.f.2 ck7.14.4 cmj.c.5 coa.h.0 cqw.g.2 cub.14.4 cwn.c.5 cyg.h.0 d0u.f.2 d48.14.4 d6k.c.5 d8l.g.0 dbm.c.2 ddy.14.4 dgh.c.5 diq.j.0 dlc.c.2 dnv.14.4 dql.c.5 dst.g.0 duo.5.1 dw9.8.2 dy6.14.4 e0p.c.5 e31.f.0 e4l.5.1 e61.9.2 e8h.14.4 eb7.c.5 ed5.b.0 efv.9.2 ehg.9.3 eiz.14.4 elb.c.5 enc.9.0 ep0.5.1 eqf.a.2 eta.14.4 evm.f.5 exh.b.0 f0a.4.2 f1v.9.3 f3e.14.4 f5q.c.5 f7q.a.0 fa7.9.2 fbs.9.3 fdb.14.4 ffu.c.5 fhs.h.0 fkw.c.2 fn8.14.4 fpy.c.5 frw.h.0 fum.c.2 fx5.14.4 fzv.c.5 g22.h.0 g4j.c.2 g79.14.4 g9z.c.5 gc7.g.0 gf8.c.2 ghk.14.4 gka.c.5 gmb.j.0 goy.c.2 gs2.14.4 gus.c.5 gwj.h.0 gzn.g.2 h2d.14.4"},"DE-SH":{"y":[14802,22422],"v":[["x","Inseln Sylt, Föhr, Amrum, Helgoland und die Halligen|Islands Sylt, Föhr, Amrum, Helgoland and the Halligen"]],"def":"","d":"bf6.15.4 bf6.y.4.x bhi.k.5.x bhp.d.5 bjq.g.0 bmv.g.2 bo8.2.z bp3.15.4 bp3.y.4.x brm.k.5.x brt.d.5 btv.f.0 bwl.f.2 bxy.1.z bz0.15.4 bz0.y.4.x c1m.n.5.x c1t.g.5 c42.d.0 c6l.g.2 c7v.1.z c94.15.4 c94.y.4.x cbr.m.5.x cby.f.5 ce6.f.0 chc.h.2 cik.1.z cjt.15.4 cjt.y.4.x cm5.k.5.x cmc.d.5 coa.g.0 cr2.h.2 csa.1.z cu4.15.4 cu4.y.4.x cwg.k.5.x cwn.d.5 cye.h.0 d10.h.2 d27.1.z d4f.15.4 d4f.y.4.x d6k.k.5.x d6r.d.5 d8m.f.0 dbj.f.2 dcw.1.z dej.15.4 dej.y.4.x dgo.j.5.x dgv.c.5 dip.h.0 dlf.g.2 dmm.1.z do9.15.4 do9.y.4.x dqe.q.5.x dql.j.5 dsu.f.0 dvq.f.2 dxb.1.z dy6.15.4 dy6.y.4.x e0m.m.5.x e0t.f.5 e31.f.0 e5r.j.2 e78.1.z e8a.15.4 e8a.y.4.x eat.k.5.x eb0.d.5 ed5.h.0 efy.g.2 eh5.2.z ei7.15.4 ei7.y.4.x ekx.k.5.x el4.d.5 enc.h.0 eq6.d.2 ern.2.z esp.15.4 esp.y.4.x ev8.j.5.x evf.c.5 exh.g.0 f0d.h.2 f1k.2.z f37.15.4 f37.y.4.x f5j.j.5.x f5q.c.5 f7q.b.0 faf.i.2 fbh.2.z fdi.15.4 fdi.y.4.x ffu.j.5.x fg1.c.5 fho.k.0 fkt.f.2 fm6.1.z fnt.15.4 fnt.y.4.x fpy.i.5.x fq5.b.5 frt.j.0 fui.g.2 fvw.1.z fxa.17.4 fxa.10.4.x fzv.k.5.x g02.d.5 g20.h.0 g4r.c.2 g5t.1.z g7e.17.4 g7e.10.4.x g9z.k.5.x ga6.d.5 gc7.h.0 gf1.d.2 ggi.1.z ghb.16.4 ghb.z.4.x gka.m.5.x gkh.f.5 gmb.g.0 gov.f.2 gq8.1.z grf.16.4 grf.z.4.x gu4.m.5.x gue.c.5 gwg.j.0 gzg.d.2 h0x.1.z h1z.15.4 h1z.y.4.x h4i.j.5.x h4p.c.5 h6k.i.0 h9a.e.2 hau.1.z"},"DE-SL":{"y":[15331,22156],"v":[],"def":"","d":"btv.d.0 bvi.6.1 bwo.d.2 bz7.18.4 c2b.d.5 c42.d.0 c5f.6.1 c6l.d.2 c9i.15.4 ccf.d.5 ce3.g.0 cg4.6.1 cha.d.2 ck7.15.4 cmj.c.5 coa.h.0 cpu.6.1 cr0.d.2 cub.15.4 cwn.d.5 cye.d.0 czr.6.1 d15.c.2 d48.15.4 d6k.d.5 d8i.d.0 dag.6.1 dbm.d.2 ddy.17.4 dgh.d.5 dip.g.0 dk6.6.1 dlc.c.2 dnv.14.4 dql.c.5 dst.g.0 duo.9.1 dw3.a.2 dy6.14.4 e0w.c.5 e31.c.0 e4l.9.10 e66.b.2 e8h.14.4 eb7.c.5 ed5.b.0 eep.5.10 efv.a.2 ehg.4.3 eiz.14.4 eli.c.5 enc.c.0 ep0.9.10 eqg.9.2 ery.4.3 eta.14.4 evt.c.5 exg.e.0 ez4.5.10 f0a.a.2 f1v.4.3 f3e.14.4 f5x.c.5 f7k.d.0 f91.5.10 fa7.c.2 fbs.4.3 fdb.14.4 ffu.c.5 fhs.c.0 fjj.9.10 fkw.c.2 fn8.13.4 fpy.c.5 frw.c.0 ftg.5.10 fuu.b.2 fx5.14.4 fzv.c.5 g20.b.0 g3d.5.10 g4r.b.2 g79.14.4 g9z.c.5 gc4.c.0 gdv.9.10 gfa.a.2 ghk.14.4 gka.c.5 gma.e.0 gns.5.10 goy.c.2 gqj.4.3 gs2.14.4 gus.c.5 gwg.f.0 gya.9.10 gzn.c.2 h2d.14.4"},"DE-SN":{"y":[15331,22149],"v":[],"def":"","d":"btv.b.0 bvb.d.1 bws.9.2 bxy.1.3 bzs.14.4 c2b.c.5 c40.c.0 c58.c.1 c6p.9.2 c7v.1.3 c83.5.3 c9p.14.4 ccf.c.5 ce4.e.0 cfq.d.1 che.9.2 cik.1.3 ck0.14.4 cmj.c.5 coa.d.0 cpn.d.1 cr3.a.2 csa.1.3 ctx.14.4 cwg.d.5 cye.d.0 czr.d.1 d11.9.2 d27.1.3 d3n.14.4 d6d.d.5 d8m.b.0 da2.c.1 dbp.a.2 dcw.1.3 ddr.14.4 dgh.d.5 dh9.1.5 dir.b.0 dk6.c.1 dlf.9.2 dmm.1.3 dmu.4.3 do2.14.4 dqs.d.5 dsv.e.0 duh.d.1 dw5.8.2 dxb.1.3 dyd.14.4 e13.c.5 e2z.e.0 e4e.d.1 e62.9.2 e8v.14.4 ebe.d.5 ed3.f.0 eea.7.1 eft.f.2 ej6.14.4 eli.d.5 enc.a.0 eor.f.1 eqh.9.2 ern.1.d et3.14.4 evm.d.5 exg.c.0 eyx.c.1 f0e.9.2 f1k.1.d f30.14.4 f5c.d.5 f64.1.d f7m.b.0 f91.c.1 faa.9.2 fbh.1.d fbp.4.3 fcm.18.4 ffn.d.5 fhs.c.0 fjc.d.1 fl0.8.2 fm6.1.d fmz.16.4 fpr.d.5 frw.c.0 ft9.d.1 fuq.8.2 fvw.1.d fxa.16.4 g02.d.5 g22.b.0 g3d.c.1 g4n.8.2 g5t.1.d g61.4.3 g7l.16.4 ga6.d.5 gc7.a.0 gdo.d.1 gfc.9.2 ggi.1.d gi3.16.4 gko.c.5 gmd.c.0 gnl.c.1 gp1.9.2 gq8.1.d gqg.4.3 gs7.16.4 gus.c.5 gwh.e.0 gy3.c.1 gzr.8.2 h0x.1.d h15.4.3 h24.16.4"},"DE-ST":{"y":[15330,22149],"v":[],"def":"","d":"btu.h.0 bv2.8.1 bwo.6.2 bxy.8.3 bzs.19.4 c2i.5.5 c3x.h.0 c55.8.1 c6l.6.2 c7v.9.3 c9p.19.4 ccf.5.5 ce4.e.0 cfa.c.1 cha.4.2 cik.9.3 ck0.19.4 cmq.4.5 coa.f.0 cpg.d.1 cr3.1.2 csa.9.3 ctx.19.4 cwl.8.5 cye.g.0 czk.a.1 d10.1.2 d27.9.3 d3n.19.4 d6e.c.5 d8i.f.0 d9t.8.1 dbm.4.2 dcw.1.3 ddr.19.4 dgh.c.5 dh9.1.5 dip.e.0 djz.5.1 dlc.6.2 dmb.1.2 dmm.9.3 dny.16.4 dql.c.5 dss.h.0 dua.5.1 dw4.d.2 dxb.2.3 dy9.16.4 e0t.8.5 e1l.1.5 e31.d.0 e4e.5.1 e5y.6.2 e74.d.3 e8r.16.4 ebe.6.5 ed5.l.0 eei.6.1 efv.6.2 eh1.d.3 ej2.16.4 elp.6.5 enb.i.0 eor.8.1 eqd.6.2 erj.6.3 esz.16.4 evt.c.5 exf.g.0 eyq.6.1 f0a.6.2 f1g.5.3 f2w.16.4 f5c.1.11 f5q.f.5 f7k.e.0 f8u.6.1 fa7.6.2 fbs.4.3 fcq.15.4 ffg.d.5 fgc.1.11 fhs.d.0 fir.5.1 fkp.d.2 fm6.1.11 fmz.16.4 fpy.d.5 frw.f.0 ft0.7.1 fum.6.2 fw7.4.3 fxa.16.4 g09.c.5 g20.d.0 g36.6.1 g4j.6.2 g61.8.3 g7l.16.4 gad.6.5 gc4.c.0 gdh.6.1 gf8.d.2 ggq.8.3 gi3.16.4 gk3.1.11 gkv.5.5 gmb.d.0 gnl.6.1 goy.6.2 gpx.1.11 gq8.f.3 gs7.16.4 guz.5.5 gwg.g.0 gxp.5.1 gzg.d.2 h0x.1.11 h10.6.3 h24.16.4"},"DE-TH":{"y":[15331,22149],"v":[],"def":"","d":"btv.a.0 bv4.6.1 bwo.c.2 by5.5.3 bzs.14.4 c2b.d.5 c42.d.0 c5m.6.1 c6l.d.2 c7v.1.3 c9p.14.4 ccf.d.5 ce6.d.0 cfq.6.1 chf.e.2 cik.1.3 ck0.14.4 cm5.d.5 coa.d.0 cpg.6.1 cr0.d.2 csa.1.3 ctx.14.4 cw9.d.5 cyg.b.0 czk.6.1 d10.a.2 d27.1.3 d3n.19.4 d6k.d.5 d8m.9.0 d9v.6.1 dbm.c.2 dcw.1.3 ddr.19.4 dgh.d.5 diq.f.0 djz.5.1 dlc.d.2 dmm.1.3 do2.15.4 dql.d.5 dsu.f.0 dua.5.1 dw1.d.2 dxb.1.3 dyd.15.4 e0w.d.5 e2z.e.0 e4e.5.1 e5y.d.2 e78.1.12 e8v.15.4 ebc.e.5 ed7.b.0 ee4.6.1 efv.d.2 eh5.1.12 ej6.15.4 elp.d.5 enc.9.0 eor.8.1 eqd.d.2 ern.1.12 et3.15.4 evm.d.5 exg.d.0 eyx.5.1 f0a.d.2 f1k.1.12 f30.15.4 f5c.d.5 f7l.f.0 f91.5.1 fa7.d.2 fbh.1.12 fcm.16.4 ffg.d.5 fhs.c.0 fiy.6.1 fkp.d.2 fm6.1.12 fmz.16.4 fpr.d.5 frw.d.0 ftg.6.1 fuu.b.2 fvw.1.12 fxa.16.4 g02.d.5 g22.b.0 g36.6.1 g4j.d.2 g5t.1.12 g7l.16.4 ga4.f.5 gc7.9.0 gdh.6.1 gf1.d.2 ggi.1.12 gi3.16.4 gko.c.5 gmd.e.0 gns.6.1 goy.d.2 gq8.1.12 gs7.16.4 gus.d.5 gwh.e.0 gxw.6.1 gzg.d.2 h0x.1.12 h24.16.4"}}}</script>
+<!-- CALDATA:END -->
+<script>
+  // Calendar (month view with public holidays, school holidays and special days), texts in STR
+  (function () {
+    'use strict';
+    var STR = {
+      li: 1, locale: 'en-US',
+      title: 'Calendar', settings: 'Region & display', close: 'Close calendar', closeTitle: 'Close (Esc)',
+      country: 'Country', noRegion: 'No region', choose: '– please choose –', variant: 'School type / area:', variantGeneral: 'General',
+      subLabel: { DE: 'State:', AT: 'State:', CH: 'Canton:' },
+      show: 'Show', kind: { hol: 'Public holidays', once: 'One-off holidays', school: 'School holidays', spec: 'Special days' },
+      prev: 'Previous month', next: 'Next month', month: 'Month', year: 'Year', today: 'Today', todayWord: 'today',
+      week: 'Wk', weekLong: 'Calendar week (ISO 8601)', legend: 'Legend',
+      legendHol: 'Public holiday', legendPart: 'only in parts', legendState: 'State holiday, no school', legendOnce: 'one-off', legendSchool: 'School holidays', legendSpec: 'Special day',
+      typeHol: 'public holiday', typePart: 'applies only in parts.', typeState: 'state holiday, no school (not a public holiday)',
+      typeOnce: 'one-off public holiday', typeSpec: 'not a public holiday', partShort: 'only in parts', stateShort: 'state holiday, no school',
+      provisional: 'provisional', source: 'Source', nothing: 'No entries on this day.',
+      hintNone: 'No region selected: only special days are shown. Choose a country and state or canton under “Region & display”.',
+      hintSub: { DE: 'Choose a state for regional holidays and school holidays.', AT: 'Choose a state for state holidays and school holidays.', CH: 'Choose a canton for cantonal holidays and school holidays.' },
+      hintOld: 'Public holidays before 1990 are not shown (different rules, e.g. in West and East Germany).',
+      hintCH: 'Holidays and school holidays may differ between municipalities.',
+      hintProv: 'Some school holidays in this month are provisional.',
+      hintNoSchoolData: 'There are no school holidays for this region.',
+      hintNoSchool: function (a, b, s) { return 'No school holidays are available for this period yet (data from ' + a + ' to ' + b + ', as of ' + s + ').'; },
+      countries: { DE: 'Germany', AT: 'Austria', CH: 'Switzerland' },
+      subs: {
+        DE: { BW: 'Baden-Württemberg', BY: 'Bavaria', BE: 'Berlin', BB: 'Brandenburg', HB: 'Bremen', HH: 'Hamburg', HE: 'Hesse', MV: 'Mecklenburg-Western Pomerania',
+          NI: 'Lower Saxony', NW: 'North Rhine-Westphalia', RP: 'Rhineland-Palatinate', SL: 'Saarland', SN: 'Saxony', ST: 'Saxony-Anhalt', SH: 'Schleswig-Holstein', TH: 'Thuringia' },
+        AT: { 1: 'Burgenland', 2: 'Carinthia', 3: 'Lower Austria', 4: 'Upper Austria', 5: 'Salzburg', 6: 'Styria', 7: 'Tyrol', 8: 'Vorarlberg', 9: 'Vienna' },
+        CH: { AG: 'Aargau', AI: 'Appenzell Innerrhoden', AR: 'Appenzell Ausserrhoden', BE: 'Bern', BL: 'Basel-Landschaft', BS: 'Basel-Stadt', FR: 'Fribourg',
+          GE: 'Geneva', GL: 'Glarus', GR: 'Grisons', JU: 'Jura', LU: 'Lucerne', NE: 'Neuchâtel', NW: 'Nidwalden', OW: 'Obwalden', SG: 'St. Gallen',
+          SH: 'Schaffhausen', SO: 'Solothurn', SZ: 'Schwyz', TG: 'Thurgau', TI: 'Ticino', UR: 'Uri', VD: 'Vaud', VS: 'Valais', ZG: 'Zug', ZH: 'Zurich' }
+      }
+    };
+    // CALENGINE:BEGIN – calendar core (public holidays, special days, school holidays); checked by tools/build-calendar.mjs --check
+    var ZRCal = (function () {
+      'use strict';
+      // day numbers (days since 1970-01-01, UTC): plain calendar days, independent of time zone and clock changes
+      function dn(y, m, d) { return Math.round(Date.UTC(y, m - 1, d) / 864e5); }
+      function ymd(n) { var t = new Date(n * 864e5); return [t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate()]; }
+      function wd(n) { return (((n + 3) % 7) + 7) % 7; } // 0 = Monday … 6 = Sunday
+      function easter(y) { // Gauss Easter algorithm (Gregorian)
+        var a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
+        var g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4;
+        var l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+        var month = Math.floor((h + l - 7 * m + 114) / 31), day = ((h + l - 7 * m + 114) % 31) + 1;
+        return dn(y, month, day);
+      }
+      function isoWeek(n) { // ISO 8601: the week containing the Thursday
+        var thu = n - wd(n) + 3, y = ymd(thu)[0];
+        return { y: y, w: 1 + Math.floor((thu - dn(y, 1, 1)) / 7) };
+      }
+      function nthWd(y, m, w, k) { // k-th weekday w (0 = Mon) of the month; k = -1: last
+        if (k > 0) { var first = dn(y, m, 1); return first + ((w - wd(first) + 7) % 7) + 7 * (k - 1); }
+        var lastDay = dn(y, m + 1, 1) - 1;
+        return lastDay - ((wd(lastDay) - w + 7) % 7);
+      }
+      function sunOnOrBefore(n) { return n - ((wd(n) + 1) % 7); }
+
+      // movable days with their own rule
+      var SPECIAL = {
+        bbt: function (y) { var n = dn(y, 11, 22); return n - ((wd(n) - 2 + 7) % 7); }, // Day of Repentance and Prayer: last Wednesday before 23 Nov
+        bettag: function (y) { return nthWd(y, 9, 6, 3); },                       // Federal Fast: 3rd Sunday in September
+        bettagMo: function (y) { return nthWd(y, 9, 6, 3) + 1; },                  // Monday after the Federal Fast (VD)
+        jeune: function (y) { return nthWd(y, 9, 6, 1) + 4; },                     // Jeûne genevois: Thursday after the 1st Sunday in September
+        naefels: function (y) { // Näfels procession: 1st Thursday in April, one week later if in Holy Week
+          var t = nthWd(y, 4, 3, 1), e = easter(y);
+          return t === e - 3 ? t + 7 : t;
+        },
+        sechse: function (y) { // Sechseläuten: 3rd Monday in April; if in Holy Week or on Easter Monday, the Monday after Easter Monday
+          var t = nthWd(y, 4, 0, 3), e = easter(y);
+          return t >= e - 6 && t <= e + 1 ? e + 8 : t;
+        },
+        knaben: function (y) { return nthWd(y, 9, 6, 2) + 1; },                   // Knabenschiessen: Monday after the 2nd Sunday in September
+        advent4: function (y) { return sunOnOrBefore(dn(y, 12, 24)); }
+      };
+      function ruleDate(r, y) {
+        if (r[0] === 'E') return easter(y) + parseInt(r.slice(1), 10);
+        if (SPECIAL[r]) return SPECIAL[r](y);
+        var p = r.split('-');
+        return dn(y, +p[0], +p[1]);
+      }
+
+      // holiday rules: [date, name DE, name EN, scope, note DE|EN]
+      // date: 'M-D' fixed, 'E+n' Easter Sunday + n days, otherwise the name of a rule in SPECIAL.
+      // scope: ALL = whole country, code = state/canton, ~ = only in parts, -X = excluded,
+      //        @2019 = from 2019, @-1994 = until 1994, @2017-2017 = only 2017. Holidays are shown from 1990.
+      var RULES = {
+        DE: [
+          ['1-1', 'Neujahr', 'New Year’s Day', 'ALL'],
+          ['1-6', 'Heilige Drei Könige', 'Epiphany', 'BW BY ST'],
+          ['3-8', 'Internationaler Frauentag', 'International Women’s Day', 'BE@2019 MV@2023'],
+          ['E-2', 'Karfreitag', 'Good Friday', 'ALL'],
+          ['E+0', 'Ostersonntag', 'Easter Sunday', 'BB'],
+          ['E+1', 'Ostermontag', 'Easter Monday', 'ALL'],
+          ['5-1', 'Tag der Arbeit', 'Labour Day', 'ALL'],
+          ['E+39', 'Christi Himmelfahrt', 'Ascension Day', 'ALL'],
+          ['E+49', 'Pfingstsonntag', 'Whit Sunday', 'BB'],
+          ['E+50', 'Pfingstmontag', 'Whit Monday', 'ALL'],
+          ['E+60', 'Fronleichnam', 'Corpus Christi', 'BW BY HE NW RP SL ~SN ~TH',
+            'In Sachsen und Thüringen nur in einzelnen, überwiegend katholischen Gemeinden.|In Saxony and Thuringia only in some predominantly Catholic municipalities.'],
+          ['8-8', 'Augsburger Friedensfest', 'Augsburg Peace Festival', '~BY', 'Nur im Stadtgebiet Augsburg.|Only in the city of Augsburg.'],
+          ['8-15', 'Mariä Himmelfahrt', 'Assumption Day', 'SL ~BY',
+            'In Bayern nur in Gemeinden mit überwiegend katholischer Bevölkerung (die meisten Gemeinden).|In Bavaria only in municipalities with a predominantly Catholic population (most municipalities).'],
+          ['9-20', 'Weltkindertag', 'World Children’s Day', 'TH@2019'],
+          ['10-3', 'Tag der Deutschen Einheit', 'German Unity Day', 'ALL'],
+          ['10-31', 'Reformationstag', 'Reformation Day', 'BB MV SN ST TH HB@2018 HH@2018 NI@2018 SH@2018'],
+          ['11-1', 'Allerheiligen', 'All Saints’ Day', 'BW BY NW RP SL'],
+          ['bbt', 'Buß- und Bettag', 'Day of Repentance and Prayer', 'ALL@-1994 SN'],
+          ['12-25', '1. Weihnachtstag', 'Christmas Day', 'ALL'],
+          ['12-26', '2. Weihnachtstag', 'Boxing Day', 'ALL']
+        ],
+        AT: [
+          ['1-1', 'Neujahr', 'New Year’s Day', 'ALL'],
+          ['1-6', 'Heilige Drei Könige', 'Epiphany', 'ALL'],
+          ['E-2', 'Karfreitag', 'Good Friday', '~ALL@-2018',
+            'Bis 2018 nur für Angehörige der evangelischen Kirchen A.B. und H.B., der Altkatholischen und der Methodistenkirche.|Until 2018 only for members of the Protestant, Old Catholic and Methodist churches.'],
+          ['E+1', 'Ostermontag', 'Easter Monday', 'ALL'],
+          ['5-1', 'Staatsfeiertag', 'National Holiday (Labour Day)', 'ALL'],
+          ['E+39', 'Christi Himmelfahrt', 'Ascension Day', 'ALL'],
+          ['E+50', 'Pfingstmontag', 'Whit Monday', 'ALL'],
+          ['E+60', 'Fronleichnam', 'Corpus Christi', 'ALL'],
+          ['8-15', 'Mariä Himmelfahrt', 'Assumption Day', 'ALL'],
+          ['10-26', 'Nationalfeiertag', 'National Day', 'ALL'],
+          ['11-1', 'Allerheiligen', 'All Saints’ Day', 'ALL'],
+          ['12-8', 'Mariä Empfängnis', 'Immaculate Conception', 'ALL'],
+          ['12-25', 'Christtag', 'Christmas Day', 'ALL'],
+          ['12-26', 'Stefanitag', 'St Stephen’s Day', 'ALL']
+        ],
+        CH: [
+          ['1-1', 'Neujahrstag', 'New Year’s Day', 'ALL'],
+          ['1-2', 'Berchtoldstag', 'St Berchtold’s Day', 'BE GL JU LU NW OW SG SH SO TG VD VS ZG ~AG ~FR ~ZH'],
+          ['1-6', 'Dreikönigstag', 'Epiphany', 'SZ TI UR'],
+          ['1-17', 'Antoniustag', 'St Anthony’s Day', '~SO ~SZ'],
+          ['1-21', 'Meinradstag', 'St Meinrad’s Day', '~SZ'],
+          ['2-2', 'Mariä Lichtmess', 'Candlemas', '~SZ'],
+          ['2-5', 'Agathatag', 'St Agatha’s Day', '~SZ'],
+          ['3-1', 'Jahrestag der Ausrufung der Republik', 'Republic Day', 'NE'],
+          ['3-19', 'Josefstag', 'St Joseph’s Day', 'NW SZ TI UR VS'],
+          ['3-21', 'Heiliger Benedikt', 'St Benedict’s Day', '~OW'],
+          ['naefels', 'Näfelser Fahrt', 'Näfels Procession', 'GL'],
+          ['E-2', 'Karfreitag', 'Good Friday', 'ALL -TI -VS'],
+          ['E+1', 'Ostermontag', 'Easter Monday', 'ALL -AG ~AG'],
+          ['sechse', 'Sechseläuten', 'Sechseläuten', '~ZH', 'Halbtag, nur in der Stadt Zürich.|Half day, only in the city of Zurich.'],
+          ['5-1', 'Tag der Arbeit', 'Labour Day', 'AG BL BS JU NE SH TG TI ZH ~SO'],
+          ['5-1', 'Heiliger Sigismund', 'St Sigismund’s Day', '~SZ'],
+          ['E+39', 'Auffahrt', 'Ascension Day', 'ALL'],
+          ['E+50', 'Pfingstmontag', 'Whit Monday', 'ALL -AG ~AG'],
+          ['E+60', 'Fronleichnam', 'Corpus Christi', 'AI FR JU LU NE NW OW SZ TI UR VS ZG ~AG ~SO'],
+          ['6-23', 'Fest der Unabhängigkeit', 'Independence Day', 'JU'],
+          ['6-29', 'Peter und Paul', 'Saints Peter and Paul', 'TI'],
+          ['8-1', 'Bundesfeiertag', 'Swiss National Day', 'ALL'],
+          ['8-15', 'Mariä Himmelfahrt', 'Assumption Day', 'AI FR JU LU NW OW SZ TI UR VS ZG ~AG ~SO'],
+          ['jeune', 'Genfer Bettag', 'Geneva Fast', 'GE'],
+          ['knaben', 'Knabenschiessen', 'Knabenschiessen', '~ZH', 'Halbtag, nur in der Stadt Zürich.|Half day, only in the city of Zurich.'],
+          ['9-14', 'Engelweihe', 'Angel Consecration', '~SZ'],
+          ['bettag', 'Eidgenössischer Dank-, Buss- und Bettag', 'Federal Day of Thanksgiving, Repentance and Prayer', 'BE BL BS GL GR LU NE NW OW SG SH SZ TG UR VS ZG ZH'],
+          ['bettagMo', 'Bettagsmontag', 'Monday after the Federal Fast', 'VD'],
+          ['9-22', 'Mauritiustag', 'St Maurice’s Day', '~AI'],
+          ['9-25', 'Bruder-Klausen-Fest', 'St Nicholas of Flüe', 'OW'],
+          ['10-16', 'Gallustag', 'St Gall’s Day', '~SZ'],
+          ['11-1', 'Allerheiligen', 'All Saints’ Day', 'AI FR GL GR JU LU NW OW SG SZ TI UR VS ZG ~AG ~SO'],
+          ['11-11', 'Martinstag', 'St Martin’s Day', '~SZ'],
+          ['12-8', 'Mariä Empfängnis', 'Immaculate Conception', 'AI FR LU NW OW SZ TI UR VS ZG ~AG'],
+          ['12-25', 'Weihnachten', 'Christmas Day', 'ALL'],
+          ['12-26', 'Stephanstag', 'St Stephen’s Day', 'ALL -GE -JU -NE -VD -AG ~AG'],
+          ['12-31', 'Wiederherstellung der Republik', 'Restoration of the Republic', 'GE']
+        ]
+      };
+      // Austria: patron saints of the states – not public holidays, but no school (regions per ISO 3166-2: AT-1 … AT-9)
+      var AT_STATE = [
+        ['3-19', 'Josef', 'St Joseph', '2 6 7 8'],
+        ['5-4', 'Florian', 'St Florian', '4'],
+        ['9-24', 'Rupert', 'St Rupert', '5'],
+        ['10-10', 'Tag der Volksabstimmung', 'Plebiscite Day', '2'],
+        ['11-11', 'Martin', 'St Martin', '1'],
+        ['11-15', 'Leopold', 'St Leopold', '3 9']
+      ];
+      // one-off holidays with source
+      var ONCE = [
+        ['2017-10-31', 'Reformationstag (500 Jahre Reformation)', 'Reformation Day (500th anniversary)', 'DE', 'https://www.bpb.de/politik/hintergrund-aktuell/258574/reformationsjubilaeum'],
+        ['2020-05-08', '75. Jahrestag der Befreiung vom Nationalsozialismus', '75th anniversary of the liberation from National Socialism', 'DE-BE', 'https://umwelt-online.de/recht/arbeitss/arbeitsrecht/laender/bln/z19_0022.htm'],
+        ['2025-05-08', '80. Jahrestag der Befreiung vom Nationalsozialismus', '80th anniversary of the liberation from National Socialism', 'DE-BE', 'https://www.berlin.de/aktuelles/9188766-958090-einmaliger-feiertag-am-8-mai-2025.html'],
+        ['2028-06-17', '75. Jahrestag des Volksaufstands in der DDR', '75th anniversary of the 1953 uprising in the GDR', 'DE-BE', 'https://pardok.parlament-berlin.de/starweb/adis/citat/VT/19/gvbl/g24280460.pdf']
+      ];
+      var FIRST_YEAR = 1990, LAST_YEAR = 2100;
+
+      // check scope: 'full', 'part' or null. Without a state/canton (sub) only what applies to the whole country counts.
+      function scope(spec, sub, y) {
+        var all = null, mine = null, excl = false, anyExcl = false;
+        spec.split(' ').forEach(function (tok) {
+          var at = tok.split('@'), t = at[0], from = -1e9, to = 1e9;
+          if (at[1]) {
+            var r = at[1].split('-');
+            if (at[1][0] === '-') to = +r[1];
+            else { from = +r[0]; if (r.length > 1) to = +r[1]; }
+          }
+          if (y < from || y > to) return;
+          var kind = t[0] === '~' ? 'part' : t[0] === '-' ? 'excl' : 'full', code = t.replace(/^[~-]/, '');
+          if (code === 'ALL') { if (kind !== 'excl') all = all === 'full' ? 'full' : kind; return; }
+          if (kind === 'excl') anyExcl = true;
+          if (code !== sub) return;
+          if (kind === 'excl') excl = true;
+          else mine = mine === 'full' ? 'full' : kind;
+        });
+        if (!sub) return anyExcl ? null : all; // with exceptions it does not apply to the whole country
+        if (mine) return mine;
+        return excl ? null : all;
+      }
+      // holidays of a year for a region: 'DE-BY', 'AT-9', 'CH-ZH' or just the country ('DE', 'AT', 'CH')
+      function holidays(y, region) {
+        var out = [];
+        if (!region || y < FIRST_YEAR || y > LAST_YEAR) return out;
+        var p = region.split('-'), cc = p[0], sub = p[1] || null;
+        if (!RULES[cc]) return out;
+        RULES[cc].forEach(function (r) {
+          var s = scope(r[3], sub, y);
+          if (!s) return;
+          var n = ruleDate(r[0], y), note = r[4] ? r[4].split('|') : null;
+          out.push({ k: s === 'full' ? 'hol' : 'part', s: n, e: n, n: [r[1], r[2]], note: note });
+        });
+        if (cc === 'AT' && sub) AT_STATE.forEach(function (r) {
+          if (r[3].split(' ').indexOf(sub) < 0) return;
+          var n = ruleDate(r[0], y);
+          out.push({ k: 'state', s: n, e: n, n: [r[1], r[2]], note: null });
+        });
+        ONCE.forEach(function (o) {
+          var q = o[0].split('-');
+          if (+q[0] !== y || (o[3] !== cc && o[3] !== region)) return;
+          var n = dn(+q[0], +q[1], +q[2]);
+          if (out.some(function (e) { return e.s === n && e.k === 'hol'; })) return; // already a public holiday there
+          out.push({ k: 'once', s: n, e: n, n: [o[1], o[2]], note: null, src: o[4] });
+        });
+        return out;
+      }
+
+      // clock changes (EU rule for DE/AT/CH, from 1980); without a region from the device time zone
+      function dstEU(y) {
+        if (y < 1980) return [];
+        if (y === 1980) return [dn(1980, 4, 6), dn(1980, 9, 28)];
+        return [nthWd(y, 3, 6, -1), y < 1996 ? nthWd(y, 9, 6, -1) : nthWd(y, 10, 6, -1)];
+      }
+      function dstFromZone(y, zone) { // days on which the UTC offset of the zone changes
+        var out = [];
+        try {
+          var f = new Intl.DateTimeFormat('en-US', { timeZone: zone, timeZoneName: 'longOffset' });
+          var off = function (n) { var t = f.formatToParts(new Date(n * 864e5 + 12 * 36e5)).find(function (x) { return x.type === 'timeZoneName'; }); return t ? t.value : ''; };
+          var a = dn(y, 1, 1), b = dn(y + 1, 1, 1), prev = off(a - 1);
+          for (var n = a; n < b; n++) { var o = off(n); if (o !== prev) { out.push(n); prev = o; } }
+        } catch (e) { /* no information */ }
+        return out;
+      }
+      // special days (not days off)
+      function specials(y, cc, zone) {
+        var out = [], e = easter(y);
+        function add(n, de, en, note) { out.push({ k: 'spec', s: n, e: n, n: [de, en], note: note || null }); }
+        add(dn(y, 2, 14), 'Valentinstag', 'Valentine’s Day');
+        var carn = cc === 'AT' ? ['Unsinniger Donnerstag', 'Unsinniger Donnerstag (carnival)'] : cc === 'CH' ? ['Schmutziger Donnerstag', 'Schmutziger Donnerstag (carnival)'] : ['Weiberfastnacht', 'Women’s Carnival Day'];
+        add(e - 52, carn[0], carn[1]);
+        add(e - 48, 'Rosenmontag', 'Rose Monday');
+        add(e - 46, 'Aschermittwoch', 'Ash Wednesday');
+        var dst = cc === 'DE' || cc === 'AT' || cc === 'CH' ? dstEU(y) : dstFromZone(y, zone);
+        dst.forEach(function (n) {
+          var spring = ymd(n)[1] < 7;
+          add(n, 'Zeitumstellung', 'Clock change', spring
+            ? ['Uhr wird vorgestellt (Sommerzeit beginnt).', 'Clocks go forward (summer time begins).']
+            : ['Uhr wird zurückgestellt (Sommerzeit endet).', 'Clocks go back (summer time ends).']);
+        });
+        add(nthWd(y, 5, 6, 2), 'Muttertag', 'Mother’s Day');
+        if (cc === 'DE') add(e + 39, 'Vatertag', 'Father’s Day');
+        if (cc === 'AT') add(nthWd(y, 6, 6, 2), 'Vatertag', 'Father’s Day');
+        if (cc === 'CH') add(nthWd(y, 6, 6, 1), 'Vatertag', 'Father’s Day');
+        add(dn(y, 10, 31), 'Halloween', 'Halloween');
+        var a4 = SPECIAL.advent4(y);
+        [3, 2, 1, 0].forEach(function (k, i) { add(a4 - 7 * k, (i + 1) + '. Advent', (i + 1) + (i === 0 ? 'st' : i === 1 ? 'nd' : i === 2 ? 'rd' : 'th') + ' Sunday of Advent'); });
+        add(dn(y, 12, 6), 'Nikolaus', 'St Nicholas’ Day');
+        add(dn(y, 12, 24), 'Heiligabend', 'Christmas Eve');
+        add(dn(y, 12, 31), 'Silvester', 'New Year’s Eve');
+        return out;
+      }
+
+      // school holidays from the data block (OpenHolidays, ODbL). Rows: start.length.name.groups.flag (base 36)
+      function schoolInfo(data, region) {
+        var r = data && data.r[region];
+        if (!r) return null;
+        return { from: r.y[0], to: r.y[1], variants: r.v || [] };
+      }
+      function school(data, region, variant, from, to) {
+        var r = data && data.r[region];
+        if (!r) return [];
+        var rows = r.d.split(' ').map(function (s) {
+          var f = s.split('.'), st = parseInt(f[0], 36);
+          return { s: st, e: st + parseInt(f[1], 36) - 1, name: parseInt(f[2], 36), g: f[3] ? f[3].split('+') : [], p: f[4] === 'p' };
+        });
+        var mine = rows.filter(function (x) { return x.g.length && x.g.indexOf(variant) >= 0; });
+        var out = [];
+        rows.forEach(function (x) {
+          if (x.e < from || x.s > to) return;
+          if (x.g.length && x.g.indexOf(variant) < 0) return;
+          // a general row is dropped if the chosen group has its own dates for the same holidays
+          if (!x.g.length && mine.some(function (m) { return m.name === x.name && Math.abs(m.s - x.s) < 200; })) return;
+          var nm = data.n[x.name].split('|');
+          out.push({ k: 'school', s: x.s, e: x.e, n: nm, note: null, p: x.p });
+        });
+        return out;
+      }
+      return { dn: dn, ymd: ymd, wd: wd, easter: easter, isoWeek: isoWeek, holidays: holidays, specials: specials, school: school, schoolInfo: schoolInfo,
+        RULES: RULES, ONCE: ONCE, FIRST_YEAR: FIRST_YEAR, LAST_YEAR: LAST_YEAR, scope: scope };
+    })();
+    // CALENGINE:END
+
+    // ---- User interface: month view in a window (like the calculator: centred on PC, bottom sheet on phones) ----
+    var L = STR.li; // 0 = German, 1 = English (index into the bilingual names)
+    var KEY_REGION = 'zeitrechner-cal-region', KEY_VARIANT = 'zeitrechner-cal-variant', KEY_KINDS = 'zeitrechner-cal-kinds';
+    var KINDS = ['hol', 'once', 'school', 'spec'];
+    var SYM = { hol: '■', part: '◧', state: '▲', once: '★', school: '▬', spec: '◆' };
+    function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+    function put(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+    function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+    var zone = 'UTC';
+    try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch (e) { /* UTC */ }
+    // preselection without GPS or internet: only from the device time zone
+    var TZ_COUNTRY = { 'Europe/Berlin': 'DE', 'Europe/Busingen': 'DE', 'Europe/Vienna': 'AT', 'Europe/Zurich': 'CH' };
+    var region = get(KEY_REGION) || TZ_COUNTRY[zone] || 'none';
+    if (region !== 'none' && !STR.countries[region.split('-')[0]]) region = 'none';
+    var variant = get(KEY_VARIANT);
+    var kinds = (function () { try { var a = JSON.parse(get(KEY_KINDS)); if (Array.isArray(a)) return a.filter(function (k) { return KINDS.indexOf(k) >= 0; }); } catch (e) {} return KINDS.slice(); })();
+    var DATA = null;
+    function data() {
+      if (DATA) return DATA;
+      var el = document.getElementById('calData');
+      try { DATA = el ? JSON.parse(el.textContent) : null; } catch (e) { DATA = null; }
+      return DATA;
+    }
+    var today = function () { var t = new Date(); return ZRCal.dn(t.getFullYear(), t.getMonth() + 1, t.getDate()); };
+    var sel = today(), view = ZRCal.ymd(sel).slice(0, 2), opener = null;
+    var fFull = new Intl.DateTimeFormat(STR.locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+    var fShort = new Intl.DateTimeFormat(STR.locale, { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' });
+    var fMonth = new Intl.DateTimeFormat(STR.locale, { month: 'long', timeZone: 'UTC' });
+    var fWd = new Intl.DateTimeFormat(STR.locale, { weekday: 'short', timeZone: 'UTC' }), fWdLong = new Intl.DateTimeFormat(STR.locale, { weekday: 'long', timeZone: 'UTC' });
+    var date = function (n) { return new Date(n * 864e5); };
+    var MIN_Y = 1900, MAX_Y = 2100;
+
+    var dlg = document.createElement('dialog');
+    dlg.className = 'cal no-print';
+    dlg.setAttribute('aria-labelledby', 'calTitle');
+    var months = '', years = '';
+    for (var m = 1; m <= 12; m++) months += '<option value="' + m + '">' + esc(fMonth.format(date(ZRCal.dn(2000, m, 1)))) + '</option>';
+    for (var y = MIN_Y; y <= MAX_Y; y++) years += '<option value="' + y + '">' + y + '</option>';
+    var head = '<th scope="col" class="cal-kw-h"><abbr title="' + esc(STR.weekLong) + '">' + esc(STR.week) + '</abbr></th>';
+    for (var w = 0; w < 7; w++) { var dd = date(ZRCal.dn(2024, 1, 1 + w)); head += '<th scope="col"><abbr title="' + esc(fWdLong.format(dd)) + '">' + esc(fWd.format(dd).replace('.', '')) + '</abbr></th>'; }
+    var kindBoxes = KINDS.map(function (k) { return '<label><input type="checkbox" data-kind="' + k + '"> ' + esc(STR.kind[k]) + '</label>'; }).join('');
+    dlg.innerHTML =
+      '<div class="cal-box">'
+      + '<div class="cal-head">'
+      + '<h2 class="cal-title" id="calTitle"><span aria-hidden="true">📅 </span><span class="cal-title-txt">' + esc(STR.title) + '</span></h2>'
+      + '<button type="button" class="ghost cal-set-btn" data-act="settings" aria-expanded="false" aria-controls="calSet"><span aria-hidden="true">⚙ </span>' + esc(STR.settings) + '</button>'
+      + '<button type="button" class="cal-x" data-act="close" aria-label="' + esc(STR.close) + '" title="' + esc(STR.closeTitle) + '">×</button>'
+      + '</div>'
+      + '<div class="cal-scroll">'
+      + '<div class="cal-set" id="calSet" hidden>'
+      + '<label>' + esc(STR.country) + ' <select data-f="country"><option value="DE">' + esc(STR.countries.DE) + '</option><option value="AT">' + esc(STR.countries.AT) + '</option><option value="CH">' + esc(STR.countries.CH) + '</option><option value="none">' + esc(STR.noRegion) + '</option></select></label>'
+      + '<label data-w="sub"><span data-f="subLabel"></span> <select data-f="sub"></select></label>'
+      + '<label data-w="variant"><span>' + esc(STR.variant) + '</span> <select data-f="variant"></select></label>'
+      + '<fieldset><legend>' + esc(STR.show) + '</legend>' + kindBoxes + '</fieldset>'
+      + '</div>'
+      + '<div class="cal-nav">'
+      + '<button type="button" class="ghost" data-act="prev" aria-label="' + esc(STR.prev) + '" title="' + esc(STR.prev) + '">‹</button>'
+      + '<select data-f="month" aria-label="' + esc(STR.month) + '">' + months + '</select>'
+      + '<select data-f="year" aria-label="' + esc(STR.year) + '">' + years + '</select>'
+      + '<button type="button" class="ghost" data-act="next" aria-label="' + esc(STR.next) + '" title="' + esc(STR.next) + '">›</button>'
+      + '<button type="button" class="ghost cal-today" data-act="today">' + esc(STR.today) + '</button>'
+      + '</div>'
+      + '<div class="cal-hint"></div>'
+      + '<table class="cal-grid" role="grid" aria-labelledby="calCaption"><caption id="calCaption" class="cal-sr"></caption>'
+      + '<thead><tr>' + head + '</tr></thead><tbody></tbody></table>'
+      + '<ul class="cal-legend" aria-label="' + esc(STR.legend) + '"></ul>'
+      + '<div class="cal-detail"></div>'
+      + '</div></div>';
+    document.body.appendChild(dlg);
+    function q(s) { return dlg.querySelector(s); }
+    var tbody = q('tbody'), setPanel = q('#calSet'), setBtn = q('[data-act="settings"]');
+    var fCountry = q('[data-f="country"]'), fSub = q('[data-f="sub"]'), fVariant = q('[data-f="variant"]'), fMonthSel = q('[data-f="month"]'), fYearSel = q('[data-f="year"]');
+
+    function cc() { return region === 'none' ? null : region.split('-')[0]; }
+    function sub() { return region.split('-')[1] || ''; }
+    function variants() { var i = ZRCal.schoolInfo(data(), region); return i ? i.variants : []; }
+    function currentVariant() {
+      var d = data(), r = d && d.r[region];
+      if (!r) return '';
+      var keys = r.v.map(function (v) { return v[0]; });
+      return variant !== null && (variant === '' ? r.d.split(' ').some(function (x) { return !x.split('.')[3]; }) : keys.indexOf(variant) >= 0) ? variant : r.def;
+    }
+    // entries in the visible period, per day
+    function collect(from, to) {
+      var map = {}, c = cc();
+      function add(e) { for (var n = Math.max(e.s, from); n <= Math.min(e.e, to); n++) (map[n] = map[n] || []).push(e); }
+      var y1 = ZRCal.ymd(from)[0], y2 = ZRCal.ymd(to)[0];
+      for (var yy = y1; yy <= y2; yy++) {
+        if (c && (kinds.indexOf('hol') >= 0 || kinds.indexOf('once') >= 0)) ZRCal.holidays(yy, region).forEach(function (e) {
+          if (kinds.indexOf(e.k === 'once' ? 'once' : 'hol') >= 0) add(e);
+        });
+        if (kinds.indexOf('spec') >= 0) ZRCal.specials(yy, c, zone).forEach(add);
+      }
+      if (kinds.indexOf('school') >= 0 && sub()) ZRCal.school(data(), region, currentVariant(), from, to).forEach(add);
+      return map;
+    }
+    var ORDER = { once: 0, hol: 1, part: 2, state: 3, school: 4, spec: 5 };
+    function sortEv(list) { return (list || []).slice().sort(function (a, b) { return ORDER[a.k] - ORDER[b.k]; }); }
+    function regionName() { var c = cc(); return c ? (sub() ? STR.subs[c][sub()] : STR.countries[c]) : ''; }
+
+    function renderSettings() {
+      var c = cc();
+      fCountry.value = c || 'none';
+      var subW = q('[data-w="sub"]'), varW = q('[data-w="variant"]');
+      subW.hidden = !c;
+      if (c) {
+        q('[data-f="subLabel"]').textContent = STR.subLabel[c];
+        var names = STR.subs[c], keys = Object.keys(names).sort(function (a, b) { return names[a].localeCompare(names[b], STR.locale); });
+        fSub.innerHTML = '<option value="">' + esc(STR.choose) + '</option>' + keys.map(function (k) { return '<option value="' + k + '">' + esc(names[k]) + '</option>'; }).join('');
+        fSub.value = sub();
+      }
+      var vs = variants(), d = data(), r = d && d.r[region];
+      varW.hidden = !vs.length;
+      if (vs.length) {
+        var hasGeneral = r.d.split(' ').some(function (x) { return !x.split('.')[3]; });
+        fVariant.innerHTML = (hasGeneral ? '<option value="">' + esc(STR.variantGeneral) + '</option>' : '')
+          + vs.map(function (v) { return '<option value="' + esc(v[0]) + '">' + esc(v[1].split('|')[L]) + '</option>'; }).join('');
+        fVariant.value = currentVariant();
+      }
+      dlg.querySelectorAll('[data-kind]').forEach(function (b) { b.checked = kinds.indexOf(b.dataset.kind) >= 0; });
+    }
+    function hints(y, from, to) {
+      var out = [], c = cc(), info = ZRCal.schoolInfo(data(), region);
+      if (!c) out.push(STR.hintNone);
+      else if (!sub()) out.push(STR.hintSub[c]);
+      if (c && y < ZRCal.FIRST_YEAR) out.push(STR.hintOld);
+      if (c === 'CH') out.push(STR.hintCH);
+      if (sub() && kinds.indexOf('school') >= 0) {
+        if (!info) out.push(STR.hintNoSchoolData);
+        else if (from > info.to || to < info.from) out.push(STR.hintNoSchool(fShort.format(date(info.from)), fShort.format(date(info.to)), fShort.format(date(ZRCal.dn.apply(null, data().stand.split('-').map(Number))))));
+      }
+      return out;
+    }
+    function cellLabel(n, list) {
+      var s = fFull.format(date(n));
+      if (n === today()) s += ', ' + STR.todayWord;
+      (list || []).forEach(function (e) { s += ', ' + e.n[L] + (e.k === 'part' ? ' (' + STR.partShort + ')' : e.k === 'state' ? ' (' + STR.stateShort + ')' : ''); });
+      return s;
+    }
+    function render(focus) {
+      var y = view[0], m = view[1], first = ZRCal.dn(y, m, 1), start = first - ZRCal.wd(first), end = start + 41;
+      var map = collect(start, end), t = today(), html = '', provisional = false;
+      for (var r = 0; r < 6; r++) {
+        var rowStart = start + 7 * r;
+        html += '<tr><th scope="row" class="cal-kw">' + ZRCal.isoWeek(rowStart).w + '</th>';
+        for (var c = 0; c < 7; c++) {
+          var n = rowStart + c, d = ZRCal.ymd(n), list = sortEv(map[n]), cls = ['cal-day'];
+          var ks = {}; list.forEach(function (e) { ks[e.k] = 1; if (e.p && d[1] === m) provisional = true; });
+          if (d[1] !== m) cls.push('out');
+          if (c >= 5) cls.push('we');
+          if (ks.hol || ks.once) cls.push('is-hol'); else if (ks.part || ks.state) cls.push('is-part');
+          if (ks.school) cls.push('is-school');
+          if (n === t) cls.push('is-today');
+          var marks = (ks.once ? SYM.once : '') + (ks.part && !ks.hol ? SYM.part : '') + (ks.state ? SYM.state : '') + (ks.spec ? SYM.spec : '');
+          html += '<td role="gridcell" class="' + cls.join(' ') + '" data-n="' + n + '" tabindex="' + (n === sel ? 0 : -1) + '" aria-selected="' + (n === sel) + '"'
+            + (n === t ? ' aria-current="date"' : '') + ' aria-label="' + esc(cellLabel(n, list)) + '">'
+            + '<span class="cal-num" aria-hidden="true">' + d[2] + '</span>' + (marks ? '<span class="cal-mk" aria-hidden="true">' + marks + '</span>' : '') + '</td>';
+        }
+        html += '</tr>';
+      }
+      tbody.innerHTML = html;
+      fMonthSel.value = String(m);
+      fYearSel.value = String(y);
+      q('#calCaption').textContent = fMonth.format(date(first)) + ' ' + y + (regionName() ? ' – ' + regionName() : '');
+      var h = hints(y, first, ZRCal.dn(y, m + 1, 1) - 1);
+      if (provisional) h.push(STR.hintProv);
+      q('.cal-hint').innerHTML = h.map(function (x) { return '<p>' + esc(x) + '</p>'; }).join('');
+      // legend: only enabled kinds
+      var leg = [];
+      if (cc() && kinds.indexOf('hol') >= 0) { leg.push(['hol', STR.legendHol], ['part', STR.legendPart]); if (cc() === 'AT') leg.push(['state', STR.legendState]); }
+      if (cc() && kinds.indexOf('once') >= 0) leg.push(['once', STR.legendOnce]);
+      if (sub() && kinds.indexOf('school') >= 0) leg.push(['school', STR.legendSchool]);
+      if (kinds.indexOf('spec') >= 0) leg.push(['spec', STR.legendSpec]);
+      q('.cal-legend').innerHTML = leg.map(function (l) { return '<li class="lg-' + l[0] + '"><span class="sym" aria-hidden="true">' + SYM[l[0]] + '</span> ' + esc(l[1]) + '</li>'; }).join('');
+      renderDetail(map);
+      if (focus) { var cell = tbody.querySelector('[data-n="' + sel + '"]'); if (cell) cell.focus(); }
+    }
+    function renderDetail(map) {
+      var list = sortEv(map[sel]), wk = ZRCal.isoWeek(sel);
+      var html = '<h3>' + esc(fFull.format(date(sel))) + ' <small>· ' + esc(STR.week) + ' ' + wk.w + '</small></h3>';
+      if (!list.length) html += '<p class="cal-none">' + esc(STR.nothing) + '</p>';
+      else html += '<ul>' + list.map(function (e) {
+        var extra = '';
+        if (e.k === 'hol') extra = STR.typeHol;
+        if (e.k === 'part') extra = STR.typePart + (e.note ? ' ' + e.note[L] : '');
+        if (e.k === 'state') extra = STR.typeState;
+        if (e.k === 'once') extra = STR.typeOnce;
+        if (e.k === 'spec') extra = e.note ? e.note[L] : STR.typeSpec;
+        if (e.k === 'school') extra = regionName() + ': ' + fShort.format(date(e.s)) + ' – ' + fShort.format(date(e.e)) + (e.p ? ' (' + STR.provisional + ')' : '');
+        if (e.k === 'hol' && e.note) extra += ' ' + e.note[L];
+        return '<li class="lg-' + e.k + '"><span class="sym" aria-hidden="true">' + SYM[e.k] + '</span> <b>' + esc(e.n[L]) + '</b>'
+          + (extra ? ' <small>– ' + esc(extra) + '</small>' : '')
+          + (e.src ? ' <a href="' + esc(e.src) + '" target="_blank" rel="noopener noreferrer">' + esc(STR.source) + '</a>' : '') + '</li>';
+      }).join('') + '</ul>';
+      q('.cal-detail').innerHTML = html;
+    }
+    function go(n, focus) { // select a day; the month follows
+      n = Math.max(ZRCal.dn(MIN_Y, 1, 1), Math.min(ZRCal.dn(MAX_Y, 12, 31), n));
+      sel = n;
+      view = ZRCal.ymd(n).slice(0, 2);
+      render(focus);
+    }
+    function addMonths(n, k) {
+      var d = ZRCal.ymd(n), y = d[0], m = d[1] + k;
+      y += Math.floor((m - 1) / 12); m = ((m - 1) % 12 + 12) % 12 + 1;
+      var last = ZRCal.ymd(ZRCal.dn(y, m + 1, 1) - 1)[2];
+      return ZRCal.dn(y, m, Math.min(d[2], last));
+    }
+
+    // interaction
+    tbody.addEventListener('click', function (e) { var td = e.target.closest('td[data-n]'); if (td) go(+td.dataset.n, true); });
+    tbody.addEventListener('keydown', function (e) {
+      var k = e.key, n = sel;
+      if (k === 'ArrowLeft') n -= 1; else if (k === 'ArrowRight') n += 1;
+      else if (k === 'ArrowUp') n -= 7; else if (k === 'ArrowDown') n += 7;
+      else if (k === 'PageUp') n = addMonths(n, e.shiftKey ? -12 : -1); else if (k === 'PageDown') n = addMonths(n, e.shiftKey ? 12 : 1);
+      else if (k === 'Home') n -= ZRCal.wd(n); else if (k === 'End') n += 6 - ZRCal.wd(n);
+      else if (k === 'Enter' || k === ' ') { e.preventDefault(); go(n, true); return; }
+      else return;
+      e.preventDefault();
+      go(n, true);
+    });
+    dlg.addEventListener('click', function (e) {
+      var a = e.target.closest('[data-act]');
+      if (!a) return;
+      var act = a.dataset.act;
+      if (act === 'close') dlg.close();
+      if (act === 'prev') { sel = addMonths(sel, -1); view = ZRCal.ymd(sel).slice(0, 2); render(false); }
+      if (act === 'next') { sel = addMonths(sel, 1); view = ZRCal.ymd(sel).slice(0, 2); render(false); }
+      if (act === 'today') go(today(), true);
+      if (act === 'settings') { setPanel.hidden = !setPanel.hidden; setBtn.setAttribute('aria-expanded', String(!setPanel.hidden)); }
+    });
+    function jumpTo(y, m) { var d = ZRCal.ymd(sel)[2], last = ZRCal.ymd(ZRCal.dn(y, m + 1, 1) - 1)[2]; sel = ZRCal.dn(y, m, Math.min(d, last)); view = [y, m]; render(false); }
+    fMonthSel.addEventListener('change', function () { jumpTo(view[0], +fMonthSel.value); });
+    fYearSel.addEventListener('change', function () { jumpTo(+fYearSel.value, view[1]); });
+    fCountry.addEventListener('change', function () { region = fCountry.value; variant = null; put(KEY_REGION, region); renderSettings(); render(false); });
+    fSub.addEventListener('change', function () { region = cc() + (fSub.value ? '-' + fSub.value : ''); variant = null; put(KEY_REGION, region); renderSettings(); render(false); });
+    fVariant.addEventListener('change', function () { variant = fVariant.value; put(KEY_VARIANT, variant); render(false); });
+    dlg.addEventListener('change', function (e) {
+      var b = e.target.closest('[data-kind]');
+      if (!b) return;
+      kinds = KINDS.filter(function (k) { return k === b.dataset.kind ? b.checked : kinds.indexOf(k) >= 0; });
+      put(KEY_KINDS, JSON.stringify(kinds));
+      render(false);
+    });
+    // keep focus inside the window
+    dlg.addEventListener('keydown', function (e) {
+      if (e.key !== 'Tab') return;
+      var list = Array.prototype.filter.call(dlg.querySelectorAll('button, select, input, a[href], td[tabindex="0"]'), function (el) {
+        return !el.disabled && el.getClientRects().length && el.tabIndex >= 0;
+      });
+      var i = list.indexOf(document.activeElement);
+      if (e.shiftKey && i <= 0) { e.preventDefault(); list[list.length - 1].focus(); }
+      else if (!e.shiftKey && i === list.length - 1) { e.preventDefault(); list[0].focus(); }
+    });
+    // open / close
+    dlg.addEventListener('close', function () {
+      document.documentElement.classList.remove('calc-lock');
+      if (opener && document.contains(opener)) opener.focus();
+    });
+    var downOutside = false;
+    dlg.addEventListener('pointerdown', function (e) { downOutside = e.target === dlg; });
+    dlg.addEventListener('click', function (e) { if (e.target === dlg && downOutside) dlg.close(); downOutside = false; });
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('.cal-open');
+      if (!b) return;
+      opener = b;
+      sel = today();
+      view = ZRCal.ymd(sel).slice(0, 2);
+      renderSettings();
+      setPanel.hidden = !(get(KEY_REGION) === null || (cc() && !sub())); // show settings while the region is incomplete
+      setBtn.setAttribute('aria-expanded', String(!setPanel.hidden));
+      document.documentElement.classList.add('calc-lock');
+      dlg.showModal();
+      render(true);
+    });
   })();
 </script>
 </body>
