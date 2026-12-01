@@ -202,6 +202,110 @@
     .log-entry { page-break-inside: avoid; }
     .log-grid { grid-template-columns: repeat(3, 1fr); }
   }
+  /* Calculator: button next to the headings */
+  .h-row { display: flex; align-items: center; gap: 8px 12px; margin: 0 0 12px; min-width: 0; }
+  .h-row > h1, .h-row > h2, .h-row > h3 { margin: 0; min-width: 0; }
+  .sub-sec .h-row { margin-bottom: 10px; }
+  .title-row .h-row { margin: 0; }
+  .h-short { display: none; }
+  button.calc-open {
+    flex: none; display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px;
+    font-size: 13px; line-height: 1; border-radius: 999px; background: var(--card); color: var(--accent);
+  }
+  button.calc-open:hover { background: var(--hl); }
+  button.calc-open:focus-visible, .calc button:focus-visible, .calc-disp:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .calc-flash { animation: calc-flash 1.2s ease-out; }
+  @keyframes calc-flash { from { box-shadow: 0 0 0 4px var(--accent); } to { box-shadow: 0 0 0 0 transparent; } }
+  @media (max-width: 600px) {
+    .h-row { justify-content: space-between; }
+    .title-row .h-row { flex: 1 1 auto; }
+    button.calc-open { width: 32px; height: 32px; padding: 0; justify-content: center; font-size: 16px; }
+    .calc-open-txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  }
+  /* Short form of headings on phones; the full heading stays readable for screen readers */
+  @media screen and (max-width: 420px) {
+    .h-long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .h-short { display: inline; }
+  }
+
+  /* Calculator: window (centred on PC, bottom sheet on phones) */
+  html.calc-lock { overflow: hidden; scrollbar-gutter: stable; }
+  dialog.calc {
+    padding: 0; border: 1px solid var(--border); border-radius: 14px; background: var(--card); color: var(--text);
+    box-shadow: 0 12px 40px rgba(0,0,0,.35); width: 340px; max-width: calc(100vw - 24px);
+    max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); overflow: hidden; overscroll-behavior: contain;
+  }
+  dialog.calc.is-sci { width: 640px; }
+  dialog.calc::backdrop { background: rgba(0,0,0,.45); }
+  .calc-box { display: flex; flex-direction: column; max-height: calc(100vh - 26px); max-height: calc(100dvh - 26px); }
+  .calc-head { display: flex; align-items: center; gap: 8px; padding: 10px 8px 8px 14px; }
+  .calc-title { font-size: 16px; margin: 0; flex: 1 1 auto; white-space: nowrap; }
+  .calc-mode span { padding: 3px 9px; font-size: 12px; }
+  button.calc-x { flex: none; background: transparent; border: none; color: var(--muted); font-size: 24px; line-height: 1; padding: 2px 10px; }
+  button.calc-x:hover { background: var(--hl); color: var(--text); }
+  .calc-disp {
+    margin: 0 12px; padding: 8px 12px; background: var(--hl); border-radius: 10px; text-align: right;
+    font-family: Consolas, "Cascadia Mono", monospace; flex: none;
+  }
+  .calc-expr { color: var(--muted); font-size: 14px; min-height: 1.35em; overflow-wrap: anywhere; }
+  .calc-res { font-size: 28px; font-weight: 700; line-height: 1.25; min-height: 1.25em; overflow-wrap: anywhere; }
+  .calc-res.long { font-size: 21px; }
+  .calc-res.xlong { font-size: 16px; }
+  .calc-res.err { color: var(--danger); font-size: 15px; font-weight: 600; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
+  .calc-sub { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); min-height: 1.3em; }
+  .calc-sub .calc-hm { color: var(--text); font-weight: 600; }
+  .calc-keys { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; overflow-y: auto; overscroll-behavior: contain; min-height: 0; }
+  .calc-grid { display: grid; gap: 6px; }
+  .calc-basic { grid-template-columns: repeat(4, 1fr); }
+  .calc-sci { grid-template-columns: repeat(5, 1fr); align-content: start; }
+  dialog.calc:not(.is-sci) .calc-sci { display: none; }
+  .calc .ck {
+    height: 44px; padding: 0; font-size: 18px; font-weight: 600; border-radius: 8px; min-width: 0;
+    border: 1px solid var(--border); background: var(--card); color: var(--text); touch-action: manipulation;
+  }
+  .calc .ck:hover { background: var(--hl); }
+  .calc .ck-op, .calc .ck-fn { background: var(--hl); color: var(--accent-dark); }
+  .calc .ck-op:hover, .calc .ck-fn:hover { border-color: var(--accent); }
+  .calc .ck-fn { font-size: 14px; }
+  .calc .ck-eq { grid-column: span 3; background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .calc .ck-eq:hover { background: var(--accent-dark); }
+  .calc .ck[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .calc-act { display: flex; gap: 8px; padding: 0 12px 12px; flex: none; }
+  .calc-act button { flex: 1 1 0; font-size: 13px; padding: 7px 10px; line-height: 1.25; min-width: 0; }
+  .calc-act button:disabled { opacity: .5; cursor: not-allowed; }
+  .calc-act small { display: block; font-weight: 400; font-size: 12px; overflow-wrap: anywhere; }
+  .calc-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0; }
+  @media (min-width: 681px) {
+    dialog.calc.is-sci .calc-keys { flex-direction: row; }
+    dialog.calc.is-sci .calc-sci { flex: 5 1 0; }
+    dialog.calc.is-sci .calc-basic { flex: 4 1 0; }
+  }
+  @media (max-width: 680px) { dialog.calc.is-sci { width: 420px; } }
+  @media (max-width: 600px) {
+    dialog.calc, dialog.calc.is-sci {
+      width: 100%; max-width: 100%; margin: auto 0 0; border-radius: 16px 16px 0 0; border-bottom: none;
+      max-height: calc(100vh - 12px); max-height: calc(100dvh - 12px); padding-bottom: env(safe-area-inset-bottom);
+    }
+    .calc-box { max-height: calc(100vh - 14px); max-height: calc(100dvh - 14px); }
+    .calc-title .calc-title-txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .calc .ck { height: 48px; }
+    .calc .calc-sci .ck { height: 40px; }
+    dialog.calc[open] { animation: calc-up .18s ease-out; }
+  }
+  /* Low window height (small phone, landscape): smaller keys; if that is not enough, only the keypad scrolls */
+  @media (max-height: 700px) {
+    .calc .ck { height: 40px; }
+    .calc .calc-sci .ck { height: 34px; }
+    .calc-res { font-size: 24px; }
+  }
+  @keyframes calc-up { from { transform: translateY(40px); opacity: .6; } to { transform: none; opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { dialog.calc[open], .calc-flash { animation: none; } }
+  @media print {
+    dialog.calc, button.calc-open { display: none !important; }
+    html.calc-lock { overflow: visible; }
+    .h-long { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
+    .h-short { display: none; }
+  }
 </style>
 </head>
 <body>
@@ -226,7 +330,7 @@
 
   <div class="no-print">
     <div class="title-row">
-      <h1>Time Converter</h1>
+      <div class="h-row"><h1>Time Converter</h1><button type="button" class="calc-open no-print" data-calc-target="val" aria-haspopup="dialog" aria-label="Open calculator" title="Open calculator"><span aria-hidden="true">🧮</span><span class="calc-open-txt">Calculator</span></button></div>
       <div class="clock no-print" id="clock" hidden>
         <time class="clock-now" id="clockNow"></time>
         <span class="clock-tz" id="clockTz"></span>
@@ -270,7 +374,7 @@
     </div>
 
     <div class="card">
-      <h2>Working Time / Flextime</h2>
+      <div class="h-row"><h2>Working Time / Flextime</h2><button type="button" class="calc-open no-print" data-calc-target="wtVal" aria-haspopup="dialog" aria-label="Open calculator" title="Open calculator"><span aria-hidden="true">🧮</span><span class="calc-open-txt">Calculator</span></button></div>
       <p class="sub" style="margin-bottom:14px">Enter an hour value, negative for undertime. Input with a colon such as “4:15” or “-1:30” is always read as hours:minutes.</p>
       <div class="inputs">
         <div class="field">
@@ -315,7 +419,7 @@
       <div class="readable" id="wtText"></div>
 
       <div class="sub-sec">
-        <h3>Weekly hours → monthly hours</h3>
+        <div class="h-row"><h3><span class="h-long">Weekly hours → monthly hours</span><span class="h-short" aria-hidden="true">Weekly → monthly hours</span></h3><button type="button" class="calc-open no-print" data-calc-target="mhVal" aria-haspopup="dialog" aria-label="Open calculator" title="Open calculator"><span aria-hidden="true">🧮</span><span class="calc-open-txt">Calculator</span></button></div>
         <div class="inputs">
           <div class="field">
             <label for="mhVal">Contractual weekly working hours</label>
@@ -334,7 +438,7 @@
     </div>
 
     <div class="card">
-      <h2>Social security days</h2>
+      <div class="h-row"><h2><span class="h-long">Social security days</span><span class="h-short" aria-hidden="true">Social security days</span></h2><button type="button" class="calc-open no-print" aria-haspopup="dialog" aria-label="Open calculator" title="Open calculator"><span aria-hidden="true">🧮</span><span class="calc-open-txt">Calculator</span></button></div>
       <p class="sub" style="margin-bottom:14px">Enter the employment period. A full calendar month without absence counts as 30 social security days; any other month counts the actual insured calendar days.</p>
       <div class="inputs">
         <div class="field">
@@ -366,7 +470,7 @@
   </div>
 
   <div class="card">
-    <h2>Report</h2>
+    <div class="h-row"><h2>Report</h2><button type="button" class="calc-open no-print" aria-haspopup="dialog" aria-label="Open calculator" title="Open calculator"><span aria-hidden="true">🧮</span><span class="calc-open-txt">Calculator</span></button></div>
     <div id="log"><p class="empty">No entries yet. Click “+ Add to report”.</p></div>
     <div class="actions no-print">
       <button id="pdf">📄 Create PDF report / Print</button>
@@ -381,7 +485,7 @@
     A month is calculated as 1/12 of a year.
   </p>
 
-  <p class="license no-print"><a href="https://github.com/schelter87/Zeitrechner/blob/main/LICENSE" target="_blank" rel="noopener">MIT License · © 2026 schelter87</a><span class="web-ver" hidden> · Web v11</span><script>if (/^https?:$/.test(location.protocol)) document.currentScript.previousElementSibling.hidden = false;</script></p>
+  <p class="license no-print"><a href="https://github.com/schelter87/Zeitrechner/blob/main/LICENSE" target="_blank" rel="noopener">MIT License · © 2026 schelter87</a><span class="web-ver" hidden> · Web v12</span><script>if (/^https?:$/.test(location.protocol)) document.currentScript.previousElementSibling.hidden = false;</script></p>
 </div>
 
 <script>
@@ -1151,6 +1255,840 @@
     window.addEventListener('storage', function (e) { if (e.key === KEY) apply(stored()); });
     window.addEventListener('pageshow', function (e) { if (e.persisted) apply(stored()); });
     apply(stored());
+  })();
+</script>
+<script>
+  // Calculator (basic / scientific), texts in STR
+  (function () {
+    'use strict';
+    var STR = {
+      dec: '.', grp: ',',
+      title: 'Calculator', mode: 'Mode', simple: 'Basic', sci: 'Scientific',
+      close: 'Close calculator', closeTitle: 'Close (Esc)',
+      display: 'Display', basic: 'Keypad', sciKeys: 'Scientific functions',
+      fetch: '↓ Get field value',
+      fetchTitle: function (f) { return 'Load the current value of “' + f + '” into the calculator'; },
+      take: function (f) { return '→ Use in “' + f + '”'; },
+      targets: { val: 'Value', wtVal: 'Hours', mhVal: 'Weekly working hours' },
+      rounded: 'rounded', roundedMin: 'rounded to minutes', hUnit: 'h',
+      fetched: function (v) { return 'Field value ' + v + ' loaded.'; },
+      fetchBad: 'The field does not contain a valid value.',
+      angle: function (deg) { return deg ? 'Angle unit: degrees (DEG). Switch to radians' : 'Angle unit: radians (RAD). Switch to degrees'; },
+      err: {
+        div0: 'Division by 0 is not possible.',
+        sqrtNeg: 'An even root of a negative number is not possible.',
+        root0: 'There is no 0th root.',
+        logDomain: 'Logarithm only for numbers greater than 0.',
+        fact: 'n! only for whole numbers from 0 to 170.',
+        tanUndef: 'Tangent is not defined here (e.g. tan 90°).',
+        trigDomain: 'sin⁻¹ and cos⁻¹ only for values from −1 to 1.',
+        powNeg: 'No real result (negative base with a fractional exponent).',
+        tooBig: 'The result is too large.',
+        time: 'Enter time values as hours:minutes, minutes 0 to 59 (e.g. 7:48).',
+        incomplete: 'The expression is incomplete.',
+        invalid: 'Invalid input.'
+      },
+      key: {
+        pct: 'Percent', ce: 'Clear entry (CE)', clr: 'Clear all (C)', back: 'Delete last character',
+        div: 'divided by', mul: 'times', sub: 'minus', add: 'plus', neg: 'Change sign', dot: 'Decimal point',
+        time: 'Colon for hours:minutes', eq: 'equals',
+        second: '2nd: second functions', lp: 'Opening parenthesis', rp: 'Closing parenthesis', inv: 'Reciprocal, 1 over x', fact: 'Factorial',
+        sq: 'Square', cube: 'Cube', pow: 'To the power of y', sqrt: 'Square root', cbrt: 'Cube root', root: 'y-th root', abs: 'Absolute value',
+        sin: 'Sine', cos: 'Cosine', tan: 'Tangent', asin: 'Arcsine', acos: 'Arccosine', atan: 'Arctangent',
+        pi: 'Pi', e: 'Euler’s number e', log: 'Common logarithm', ln: 'Natural logarithm', pow10: '10 to the power of x', exp: 'e to the power of x',
+        ee: 'times 10 to the power of, exponent', ans: 'Last result (Ans)', angle: 'Angle unit'
+      },
+      say: [['+', ' plus '], ['×', ' times '], ['÷', ' divided by '], ['−', ' minus '], ['^', ' to the power of '], ['ʸ√', ' th root of '], ['√(', ' square root of ('],
+        ['∛(', ' cube root of ('], ['²', ' squared '], ['³', ' cubed '], ['⁻¹', ' reciprocal '], ['!', ' factorial '], ['%', ' percent '],
+        ['π', ' pi '], ['=', ' equals ']]
+    };
+    // ---- Calculation core (no eval): exact decimals, parser, input logic, formatting ----
+    var ZRCalc = (function () {
+      'use strict';
+      // Exact decimal: value = m / 10^s (m BigInt, s >= 0). Used for + − × ÷ and % so that 0.1 + 0.2 = 0.3.
+      // Roots, logarithms, trigonometric functions etc. use ordinary floating point numbers (JS Number).
+      var P = 50; // decimal places for division
+      function D(m, s) { return { m: m, s: s }; }
+      function p10(n) { return 10n ** BigInt(n); }
+      function dNorm(a) { var m = a.m, s = a.s; while (s > 0 && m % 10n === 0n) { m /= 10n; s--; } return D(m, s); }
+      function dFromStr(str) {
+        var r = /^(-?)(\d*)(?:\.(\d*))?(?:e([-+]?\d+))?$/.exec(str);
+        if (!r || (r[2] === '' && !r[3])) return null;
+        var frac = r[3] || '', e = r[4] ? parseInt(r[4], 10) : 0;
+        if (Math.abs(e) > 330) { var f = parseFloat(str); return isFinite(f) ? f : null; }
+        var m = BigInt((r[2] || '0') + frac), s = frac.length - e;
+        if (s < 0) { m *= p10(-s); s = 0; }
+        return dNorm(D(r[1] ? -m : m, s));
+      }
+      function dAlign(a, b) { var s = Math.max(a.s, b.s); return [a.m * p10(s - a.s), b.m * p10(s - b.s), s]; }
+      function divRound(num, den, s) { // round half away from zero
+        var neg = (num < 0n) !== (den < 0n);
+        if (num < 0n) num = -num;
+        if (den < 0n) den = -den;
+        var q = num / den;
+        if ((num % den) * 2n >= den) q += 1n;
+        return D(neg ? -q : q, s);
+      }
+      function dRound(a, k) { return a.s <= k ? a : dNorm(divRound(a.m, p10(a.s - k), k)); }
+      function dToStr(a) {
+        var neg = a.m < 0n, t = (neg ? -a.m : a.m).toString();
+        if (a.s > 0) { t = t.padStart(a.s + 1, '0'); t = t.slice(0, -a.s) + '.' + t.slice(-a.s); }
+        return (neg ? '-' : '') + t;
+      }
+      function dMag(a) { return (a.m < 0n ? -a.m : a.m).toString().length - a.s; } // digits before the decimal point
+
+      var ZERO = D(0n, 0), ONE = D(1n, 0), HUNDRED = D(100n, 0), SIXTY = D(60n, 0);
+      function Err(code) { var e = new Error(code); e.calc = code; return e; }
+      function isD(v) { return typeof v === 'object'; }
+      function num(v) { return isD(v) ? parseFloat(dToStr(v)) : v; }
+      function fl(x) { if (!isFinite(x)) throw Err(isNaN(x) ? 'invalid' : 'tooBig'); return x; }
+      function chk(d) { if (dMag(d) > 308) throw Err('tooBig'); return d; }
+      function isZero(v) { return isD(v) ? v.m === 0n : v === 0; }
+      function isInt(v) { return isD(v) ? dNorm(v).s === 0 : Number.isInteger(v); }
+      function snapSum(r, a, b) { // set floating point leftovers such as 4.4E-16 in √2 × √2 − 2 to 0
+        return Math.abs(r) < 1e-12 * Math.max(Math.abs(a), Math.abs(b)) ? 0 : r;
+      }
+      function add(a, b) {
+        if (isD(a) && isD(b)) { var x = dAlign(a, b); return chk(dNorm(D(x[0] + x[1], x[2]))); }
+        return fl(snapSum(num(a) + num(b), num(a), num(b)));
+      }
+      function sub(a, b) { return add(a, neg(b)); }
+      function mul(a, b) { return isD(a) && isD(b) ? chk(dRound(dNorm(D(a.m * b.m, a.s + b.s)), P)) : fl(num(a) * num(b)); }
+      function div(a, b) {
+        if (isZero(b)) throw Err('div0');
+        if (isD(a) && isD(b)) return chk(dNorm(divRound(a.m * p10(b.s + P), b.m * p10(a.s), P)));
+        return fl(num(a) / num(b));
+      }
+      function neg(v) { return isD(v) ? D(-v.m, v.s) : -v; }
+      function cmp0(v) { return isD(v) ? (v.m > 0n ? 1 : v.m < 0n ? -1 : 0) : Math.sign(v); }
+      function intOf(v) { return isD(v) ? dNorm(v).m : BigInt(v); } // whole numbers only
+
+      function pow(a, b) {
+        if (isInt(b)) {
+          var n = Number(intOf(b));
+          if (isD(a) && Math.abs(n) <= 9999) {
+            if (n === 0) return ONE;
+            if (isZero(a) && n < 0) throw Err('div0');
+            var digits = Math.max(1, (a.m < 0n ? -a.m : a.m).toString().length);
+            if (digits * Math.abs(n) <= 2000) {
+              var r = ONE, base = a, k = Math.abs(n);
+              while (k > 0) { if (k & 1) r = mul(r, base); k >>= 1; if (k) base = mul(base, base); }
+              return n < 0 ? div(ONE, r) : r;
+            }
+          }
+          if (isZero(a) && n < 0) throw Err('div0');
+          return fl(Math.pow(num(a), n));
+        }
+        var x = num(a), y = num(b);
+        if (x < 0) throw Err('powNeg');
+        if (x === 0 && y < 0) throw Err('div0');
+        return fl(Math.pow(x, y));
+      }
+      // make the result exact if it is a short decimal that fits exactly (√0.09 = 0.3)
+      function exactIf(r, check) {
+        var d = dFromStr(String(r));
+        return d && isD(d) && check(d) ? d : r;
+      }
+      function root(n, x) { // n-th root of x
+        if (!isInt(n)) { if (cmp0(x) < 0) throw Err('sqrtNeg'); return pow(x, div(ONE, n)); }
+        var k = Number(intOf(n));
+        if (k === 0) throw Err('root0');
+        if (cmp0(x) < 0 && k % 2 === 0) throw Err('sqrtNeg');
+        var xv = num(x), r = Math.sign(xv) * Math.pow(Math.abs(xv), 1 / Math.abs(k));
+        if (k === 2) r = Math.sqrt(xv);
+        if (k === 3) r = Math.cbrt(xv);
+        r = fl(r);
+        if (isD(x) && Math.abs(k) <= 50) {
+          var rr = Math.round(r * 1e9) / 1e9; // almost a whole/short number? check whether rr^k is exactly x
+          var cand = dFromStr(String(rr));
+          if (cand && isD(cand)) {
+            try { var back = pow(cand, D(BigInt(Math.abs(k)), 0)); if (dToStr(back) === dToStr(x)) r = cand; } catch (e) { /* stays floating point */ }
+          }
+        }
+        return k < 0 ? div(ONE, r) : r;
+      }
+      function fact(v) {
+        if (!isInt(v) || cmp0(v) < 0 || num(v) > 170) throw Err('fact');
+        var n = Number(intOf(v)), r = 1n;
+        for (var i = 2; i <= n; i++) r *= BigInt(i);
+        return D(r, 0);
+      }
+      var HALF = D(5n, 1);
+      function trig(f, v, deg) {
+        if (deg) {
+          var q30 = div(v, D(30n, 0));
+          if (isInt(q30) && f !== 'tan') { // exact values for multiples of 30°
+            var k = Number(((intOf(q30) % 12n) + 12n) % 12n);
+            if (f === 'cos') k = (k + 3) % 12;
+            var tbl = [ZERO, HALF, null, ONE, null, HALF, ZERO, neg(HALF), null, neg(ONE), null, neg(HALF)];
+            if (tbl[k]) return tbl[k];
+          }
+          var q45 = div(v, D(45n, 0));
+          if (f === 'tan' && isInt(q45)) {
+            var j = Number(((intOf(q45) % 4n) + 4n) % 4n);
+            if (j === 2) throw Err('tanUndef');
+            return [ZERO, ONE, null, neg(ONE)][j];
+          }
+        }
+        var x = num(v) * (deg ? Math.PI / 180 : 1);
+        if (f === 'tan' && Math.abs(Math.cos(x)) < 1e-15) throw Err('tanUndef');
+        var r = f === 'sin' ? Math.sin(x) : f === 'cos' ? Math.cos(x) : Math.tan(x);
+        return fl(Math.abs(r) < 1e-15 ? 0 : r);
+      }
+      function atrig(f, v, deg) {
+        var x = num(v);
+        if (f !== 'atan' && Math.abs(x) > 1) throw Err('trigDomain');
+        var r = f === 'asin' ? Math.asin(x) : f === 'acos' ? Math.acos(x) : Math.atan(x);
+        if (deg) {
+          r = r * 180 / Math.PI;
+          if (Math.abs(r - Math.round(r)) < 1e-9) return D(BigInt(Math.round(r)), 0);
+        }
+        return fl(r);
+      }
+      function log10(v) {
+        if (cmp0(v) <= 0) throw Err('logDomain');
+        if (isD(v)) { var t = dNorm(v), ms = t.m.toString(); if (/^10*$/.test(ms)) return D(BigInt(ms.length - 1 - t.s), 0); }
+        return fl(Math.log10(num(v)));
+      }
+      function fn(f, v, ctx) {
+        switch (f) {
+          case 'sin': case 'cos': case 'tan': return trig(f, v, ctx.deg);
+          case 'asin': case 'acos': case 'atan': return atrig(f, v, ctx.deg);
+          case 'log': return log10(v);
+          case 'ln': if (cmp0(v) <= 0) throw Err('logDomain'); return fl(Math.log(num(v)));
+          case 'sqrt': return root(D(2n, 0), v);
+          case 'cbrt': return root(D(3n, 0), v);
+          case 'abs': return cmp0(v) < 0 ? neg(v) : v;
+          case 'pow10': return pow(D(10n, 0), v);
+          case 'exp': return fl(Math.exp(num(v)));
+        }
+        throw Err('invalid');
+      }
+
+      // ---- Parser: tokens → tree (multiplication before addition, right-associative powers, parentheses, implicit multiplication) ----
+      // Tokens: num {s,e}, time {h,m}, val {v,txt}, const {c}, op {o}, neg, lp, rp, fn {f}, post {p}
+      function isLit(t) { return t && (t.k === 'num' || t.k === 'time' || t.k === 'val' || t.k === 'const'); }
+      function startsOperand(t) { return isLit(t) || (t && (t.k === 'lp' || t.k === 'fn')); }
+      function parse(toks) {
+        var i = 0;
+        function peek() { return toks[i]; }
+        function isOp(t, a, b) { return t && t.k === 'op' && (t.o === a || t.o === b); }
+        function expr() {
+          var left = term();
+          while (isOp(peek(), 'add', 'sub')) { var o = toks[i++].o; left = { t: 'bin', o: o, a: left, b: term() }; }
+          return left;
+        }
+        function term() {
+          var left = unary();
+          for (;;) {
+            var t = peek();
+            if (isOp(t, 'mul', 'div')) { i++; left = { t: 'bin', o: t.o, a: left, b: unary() }; }
+            else if (startsOperand(t)) left = { t: 'bin', o: 'mul', a: left, b: unary() };
+            else return left;
+          }
+        }
+        function unary() { if (peek() && peek().k === 'neg') { i++; return { t: 'neg', a: unary() }; } return power(); }
+        function power() {
+          var base = postfix();
+          if (isOp(peek(), 'pow', 'root')) { var o = toks[i++].o; return { t: 'bin', o: o, a: base, b: unary() }; }
+          return base;
+        }
+        function postfix() {
+          var n = primary();
+          while (peek() && peek().k === 'post') n = { t: 'post', p: toks[i++].p, a: n };
+          return n;
+        }
+        function primary() {
+          var t = toks[i];
+          if (!t) throw Err('incomplete');
+          if (isLit(t)) { i++; return { t: 'lit', tok: t }; }
+          if (t.k === 'lp' || t.k === 'fn') {
+            i++;
+            var inner = expr();
+            if (peek() && peek().k === 'rp') i++;
+            else if (peek()) throw Err('invalid');
+            // a missing ")" at the end is added; "grp" keeps parentheses so that 50 + (10 %) is not treated as a percentage mark-up
+            return t.k === 'fn' ? { t: 'fn', f: t.f, a: inner } : { t: 'grp', a: inner };
+          }
+          throw Err(i === toks.length - 1 ? 'incomplete' : 'invalid');
+        }
+        var tree = expr();
+        if (i < toks.length) throw Err('invalid');
+        return tree;
+      }
+      function litVal(t, ctx) {
+        if (t.k === 'val') return t.v;
+        if (t.k === 'const') return t.c === 'pi' ? Math.PI : t.c === 'e' ? Math.E : ctx.ans;
+        if (t.k === 'time') {
+          if (t.m.length === 0 || +t.m > 59) throw Err('time');
+          ctx.usedTime = true;
+          return add(D(BigInt(t.h || '0'), 0), div(D(BigInt(t.m), 0), SIXTY));
+        }
+        if (t.e === '' || t.e === '-') throw Err('incomplete');
+        var d = dFromStr(t.s + (t.e ? 'e' + t.e : ''));
+        if (d === null) throw Err('invalid');
+        return d;
+      }
+      function ev(n, ctx) {
+        switch (n.t) {
+          case 'lit': return litVal(n.tok, ctx);
+          case 'neg': return neg(ev(n.a, ctx));
+          case 'grp': return ev(n.a, ctx);
+          case 'fn': return fn(n.f, ev(n.a, ctx), ctx);
+          case 'post': {
+            var v = ev(n.a, ctx);
+            switch (n.p) {
+              case 'pct': return div(v, HUNDRED);
+              case 'sq': return mul(v, v);
+              case 'cube': return mul(mul(v, v), v);
+              case 'fact': return fact(v);
+              case 'inv': return div(ONE, v);
+            }
+            break;
+          }
+          case 'bin': {
+            var a = ev(n.a, ctx);
+            // percent as on a pocket calculator: 200 + 10 % = 220, 200 − 10 % = 180
+            if ((n.o === 'add' || n.o === 'sub') && n.b.t === 'post' && n.b.p === 'pct') {
+              var part = mul(a, div(ev(n.b.a, ctx), HUNDRED));
+              return n.o === 'add' ? add(a, part) : sub(a, part);
+            }
+            var b = ev(n.b, ctx);
+            switch (n.o) {
+              case 'add': return add(a, b);
+              case 'sub': return sub(a, b);
+              case 'mul': return mul(a, b);
+              case 'div': return div(a, b);
+              case 'pow': return pow(a, b);
+              case 'root': return root(a, b);
+            }
+          }
+        }
+        throw Err('invalid');
+      }
+      function evaluate(toks, opts) {
+        opts = opts || {};
+        if (!toks.length) return { empty: true };
+        var ctx = { deg: opts.deg !== false, ans: opts.ans || ZERO, usedTime: false };
+        try {
+          var v = ev(parse(toks), ctx);
+          if (!isD(v) && Object.is(v, -0)) v = 0;
+          return { value: v, usedTime: ctx.usedTime };
+        } catch (e) {
+          if (e.calc) return { error: e.calc };
+          throw e;
+        }
+      }
+
+      // ---- Formatting ----
+      function sigParts(v, sig) { // → { neg, D: digits without trailing zeros, E: power of ten of the first digit }
+        if (isD(v)) {
+          if (v.m === 0n) return null;
+          var neg = v.m < 0n, M = (neg ? -v.m : v.m).toString(), E = M.length - 1 - v.s;
+          if (M.length > sig) {
+            var head = BigInt(M.slice(0, sig));
+            if (+M[sig] >= 5) head += 1n;
+            var H = head.toString();
+            if (H.length > sig) { E += 1; H = H.slice(0, sig); }
+            M = H;
+          }
+          return { neg: neg, D: M.replace(/0+$/, '') || '0', E: E };
+        }
+        if (v === 0) return null;
+        var mm = /^(\d)(?:\.(\d+))?e([-+]\d+)$/.exec(Math.abs(v).toExponential(sig - 1));
+        return { neg: v < 0, D: (mm[1] + (mm[2] || '')).replace(/0+$/, '') || '0', E: parseInt(mm[3], 10) };
+      }
+      function group(intp, sep) { return intp.replace(/\B(?=(\d{3})+(?!\d))/g, sep); }
+      // display: at most 12 significant digits, with thousands separators; very large/small as 1.5E20
+      function fmtDisplay(v, L) {
+        var p = sigParts(v, 12);
+        if (!p) return '0';
+        var s;
+        if (p.E >= 15 || p.E < -9) s = p.D[0] + (p.D.length > 1 ? L.dec + p.D.slice(1) : '') + 'E' + p.E;
+        else if (p.E >= 0) {
+          var ip = p.D.slice(0, p.E + 1).padEnd(p.E + 1, '0'), fr = p.D.slice(p.E + 1);
+          s = group(ip, L.grp) + (fr ? L.dec + fr : '');
+        } else s = '0' + L.dec + '0'.repeat(-p.E - 1) + p.D;
+        return (p.neg ? '−' : '') + s;
+      }
+      // for input fields: no thousands separators, at most k decimal places, minus as "-"
+      function plainStr(v, k, dec) {
+        var s;
+        if (isD(v)) s = dToStr(dRound(v, k));
+        else s = v.toFixed(k);
+        if (s.indexOf('.') >= 0) s = s.replace(/0+$/, '').replace(/\.$/, '');
+        if (s === '-0') s = '0';
+        return s.replace('.', dec);
+      }
+      function roundsAway(v, k) { return isD(v) ? dNorm(v).s > k : Number(v.toFixed(k)) !== v; }
+      // hours → "4:15" (whole minutes); text null if the value is too large for that
+      function hmStr(v, minus) {
+        if (Math.abs(num(v)) > 1e12) return { text: null, rounded: false };
+        var minutes = mul(v, SIXTY), r = isD(minutes) ? dRound(minutes, 0).m : BigInt(Math.round(minutes));
+        var rounded = isD(minutes) ? dNorm(minutes).s > 0 : Math.abs(minutes - Math.round(minutes)) > 1e-9;
+        var ng = r < 0n;
+        if (ng) r = -r;
+        var text = (ng ? minus : '') + (r / 60n).toString() + ':' + (r % 60n).toString().padStart(2, '0');
+        return { text: text, rounded: rounded };
+      }
+      function fieldStr(v, kind, L) {
+        if (kind === 'hm') return hmStr(v, '-');
+        if (kind === 'dec4') return { text: plainStr(v, 4, L.dec), rounded: roundsAway(v, 4) };
+        var n = num(v);
+        if (n !== 0 && (Math.abs(n) >= 1e15 || Math.abs(n) < 1e-10)) {
+          var ex = n.toExponential(9).replace(/\.?0+e/, 'e').replace('e+', 'e');
+          return { text: ex.replace('.', L.dec), rounded: false };
+        }
+        return { text: plainStr(v, 10, L.dec), rounded: roundsAway(v, 10) };
+      }
+
+      // ---- Expression as text ----
+      var OPS = { add: ' + ', sub: ' − ', mul: ' × ', div: ' ÷ ', pow: '^', root: ' ʸ√ ' };
+      var POST = { pct: ' %', sq: '²', cube: '³', fact: '!', inv: '⁻¹' };
+      var FN = { sin: 'sin(', cos: 'cos(', tan: 'tan(', asin: 'sin⁻¹(', acos: 'cos⁻¹(', atan: 'tan⁻¹(', log: 'log(', ln: 'ln(',
+        sqrt: '√(', cbrt: '∛(', abs: 'abs(', pow10: '10^(', exp: 'e^(' };
+      function tokText(t, L) {
+        switch (t.k) {
+          case 'num': return t.s.replace('.', L.dec) + (t.e === null || t.e === undefined ? '' : 'E' + t.e.replace('-', '−'));
+          case 'time': return (t.h || '0') + ':' + t.m;
+          case 'val': return t.txt;
+          case 'const': return t.c === 'pi' ? 'π' : t.c === 'e' ? 'e' : 'Ans';
+          case 'op': return OPS[t.o];
+          case 'neg': return '−';
+          case 'lp': return '(';
+          case 'rp': return ')';
+          case 'fn': return FN[t.f];
+          case 'post': return POST[t.p];
+        }
+        return '';
+      }
+      function openParens(toks) {
+        var n = 0;
+        toks.forEach(function (t) { if (t.k === 'lp' || t.k === 'fn') n++; else if (t.k === 'rp') n--; });
+        return Math.max(0, n);
+      }
+      function exprText(toks, L, closeAll) {
+        var s = toks.map(function (t) { return tokText(t, L); }).join('');
+        return closeAll ? s + ')'.repeat(openParens(toks)) : s;
+      }
+
+      // ---- Input logic ----
+      function newState() { return { toks: [], done: false, error: null, result: null, usedTime: false, shown: '', prevToks: null, ans: ZERO }; }
+      function last(st) { return st.toks[st.toks.length - 1]; }
+      function endsOperand(t) { return isLit(t) || (t && (t.k === 'rp' || t.k === 'post')); }
+      function clone(toks) { return toks.map(function (t) { return Object.assign({}, t); }); }
+      function fresh(st) { st.toks = []; st.done = false; st.error = null; }
+      function fromResult(st, L) { // after "=" continue calculating with the result
+        var r = st.error ? [] : [{ k: 'val', v: st.result, txt: fmtDisplay(st.result, L) }];
+        st.toks = r; st.done = false; st.error = null;
+      }
+      function operandStart(toks, i) {
+        while (i >= 0 && toks[i].k === 'post') i--;
+        if (i < 0) return -1;
+        if (toks[i].k === 'rp') {
+          var depth = 0;
+          for (; i >= 0; i--) {
+            if (toks[i].k === 'rp') depth++;
+            else if (toks[i].k === 'lp' || toks[i].k === 'fn') { depth--; if (depth === 0) return i; }
+          }
+          return -1;
+        }
+        return isLit(toks[i]) ? i : -1;
+      }
+      var MAXDIG = 20;
+      function press(st, key, L, opts) {
+        opts = opts || {};
+        var t = last(st);
+        if (/^\d$/.test(key)) {
+          if (st.done) { fresh(st); t = null; }
+          if (t && t.k === 'num') {
+            if (t.e !== null) { if (t.e.replace('-', '').length < 3) t.e += key; }
+            else if (t.s.replace(/[.-]/g, '').length < MAXDIG) t.s = t.s === '0' ? key : t.s + key;
+          } else if (t && t.k === 'time') {
+            if (t.m.length < 2) t.m += key;
+          } else {
+            if (endsOperand(t)) st.toks.push({ k: 'op', o: 'mul' });
+            st.toks.push({ k: 'num', s: key, e: null });
+          }
+          return;
+        }
+        switch (key) {
+          case 'dot':
+            if (st.done) { fresh(st); t = null; }
+            if (t && t.k === 'num') { if (t.e === null && t.s.indexOf('.') < 0) t.s += '.'; }
+            else if (!(t && t.k === 'time')) {
+              if (endsOperand(t)) st.toks.push({ k: 'op', o: 'mul' });
+              st.toks.push({ k: 'num', s: '0.', e: null });
+            }
+            return;
+          case 'time':
+            if (st.done) { fresh(st); t = null; }
+            if (t && t.k === 'num' && t.e === null && /^\d+$/.test(t.s)) st.toks[st.toks.length - 1] = { k: 'time', h: t.s, m: '' };
+            else if (!endsOperand(t) && !(t && t.k === 'time')) st.toks.push({ k: 'time', h: '0', m: '' });
+            return;
+          case 'add': case 'sub': case 'mul': case 'div': case 'pow': case 'root':
+            if (st.done) { fromResult(st, L); t = last(st); }
+            if (!t) {
+              if (key === 'sub') st.toks.push({ k: 'neg' });
+              else if (key !== 'root') st.toks.push({ k: 'num', s: '0', e: null }, { k: 'op', o: key });
+            } else if (t.k === 'op') {
+              if (key === 'sub' && t.o !== 'add' && t.o !== 'sub') st.toks.push({ k: 'neg' });
+              else t.o = key;
+            } else if (t.k === 'neg') {
+              /* no second operator after a sign */
+            } else if (t.k === 'lp' || t.k === 'fn') {
+              if (key === 'sub') st.toks.push({ k: 'neg' });
+            } else if (!(t.k === 'num' && (t.e === '' || t.e === '-'))) {
+              st.toks.push({ k: 'op', o: key });
+            }
+            return;
+          case 'neg': {
+            if (st.done) { fromResult(st, L); t = last(st); }
+            if (t && t.k === 'num' && t.e !== null) { t.e = t.e[0] === '-' ? t.e.slice(1) : '-' + t.e; return; }
+            if (t && t.k === 'neg') { st.toks.pop(); return; }
+            var i = t ? operandStart(st.toks, st.toks.length - 1) : -1;
+            if (i < 0) { if (!endsOperand(t)) st.toks.push({ k: 'neg' }); return; }
+            if (i > 0 && st.toks[i - 1].k === 'neg') st.toks.splice(i - 1, 1);
+            else st.toks.splice(i, 0, { k: 'neg' });
+            return;
+          }
+          case 'lp':
+            if (st.done) { fresh(st); t = null; }
+            if (endsOperand(t)) st.toks.push({ k: 'op', o: 'mul' });
+            st.toks.push({ k: 'lp' });
+            return;
+          case 'rp':
+            if (st.done) return;
+            if (openParens(st.toks) > 0 && endsOperand(t)) st.toks.push({ k: 'rp' });
+            return;
+          case 'pct': case 'sq': case 'cube': case 'fact': case 'inv':
+            if (st.done) { fromResult(st, L); t = last(st); }
+            if (endsOperand(t) && !(t.k === 'num' && (t.e === '' || t.e === '-'))) st.toks.push({ k: 'post', p: key });
+            return;
+          case 'pi': case 'e': case 'ans':
+            if (st.done) { fresh(st); t = null; }
+            if (endsOperand(t)) st.toks.push({ k: 'op', o: 'mul' });
+            st.toks.push({ k: 'const', c: key });
+            return;
+          case 'ee':
+            if (st.done) return;
+            if (t && t.k === 'num' && t.e === null) t.e = '';
+            return;
+          case 'back':
+            if (st.done) { if (st.prevToks) { st.toks = clone(st.prevToks); st.done = false; st.error = null; } return; }
+            if (!t) return;
+            if (t.k === 'num') {
+              if (t.e !== null) t.e = t.e.length ? t.e.slice(0, -1) : null;
+              else { t.s = t.s.slice(0, -1); if (t.s === '' || t.s === '-') st.toks.pop(); }
+            } else if (t.k === 'time') {
+              if (t.m.length) t.m = t.m.slice(0, -1);
+              else st.toks[st.toks.length - 1] = { k: 'num', s: t.h, e: null };
+            } else st.toks.pop();
+            return;
+          case 'ce':
+            if (st.done) { fresh(st); return; }
+            if (isLit(t)) { st.toks.pop(); if (last(st) && last(st).k === 'neg') st.toks.pop(); }
+            return;
+          case 'clr':
+            fresh(st); st.prevToks = null;
+            return;
+          case 'eq': {
+            if (st.done || !st.toks.length) return;
+            var r = evaluate(st.toks, { deg: opts.deg, ans: st.ans });
+            st.prevToks = clone(st.toks);
+            st.shown = exprText(st.toks, L, true) + ' =';
+            st.done = true;
+            st.error = r.error || null;
+            st.result = r.error ? null : r.value;
+            st.usedTime = !!r.usedTime;
+            if (!r.error) st.ans = r.value;
+            return;
+          }
+          default:
+            if (FN[key]) {
+              if (st.done) { fresh(st); t = null; }
+              if (endsOperand(t)) st.toks.push({ k: 'op', o: 'mul' });
+              st.toks.push({ k: 'fn', f: key });
+            }
+        }
+      }
+      // value as tokens (for "Get field value"): number string such as "-4.25" or minutes for 4:15
+      function tokensFromNumStr(s) {
+        var ng = s[0] === '-';
+        if (ng || s[0] === '+') s = s.slice(1);
+        var r = /^(\d*)(?:\.(\d*))?$/.exec(s);
+        if (!r || (!r[1] && !r[2])) return null;
+        var t = { k: 'num', s: (r[1] || '0') + (r[2] ? '.' + r[2] : ''), e: null };
+        return ng ? [{ k: 'neg' }, t] : [t];
+      }
+      function tokensFromMinutes(min) {
+        var a = Math.round(Math.abs(min)), t = { k: 'time', h: String(Math.floor(a / 60)), m: String(a % 60).padStart(2, '0') };
+        return min < 0 ? [{ k: 'neg' }, t] : [t];
+      }
+      return {
+        newState: newState, press: press, evaluate: evaluate, exprText: exprText, fmtDisplay: fmtDisplay, fieldStr: fieldStr,
+        hmStr: hmStr, tokensFromNumStr: tokensFromNumStr, tokensFromMinutes: tokensFromMinutes, dFromStr: dFromStr, num: num
+      };
+    })();
+
+    // ---- User interface: one shared window for all 🧮 buttons ----
+    var MODE_KEY = 'zeitrechner-calc-mode', ANGLE_KEY = 'zeitrechner-calc-angle';
+    function load(k, ok, def) { try { var v = localStorage.getItem(k); return ok.indexOf(v) >= 0 ? v : def; } catch (e) { return def; } }
+    function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+    function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+    var mode = load(MODE_KEY, ['simple', 'sci'], 'simple');
+    var angle = load(ANGLE_KEY, ['deg', 'rad'], 'deg');
+    var st = ZRCalc.newState(), second = false, target = null, opener = null, afterClose = null, note = '', liveTimer = 0;
+
+    // [key, label, kind, second function, label of the second function]
+    var SCI = [
+      ['second', '2nd', 'fn'], ['lp', '(', 'fn'], ['rp', ')', 'fn'], ['inv', '1/x', 'fn'], ['fact', 'n!', 'fn'],
+      ['sq', 'x²', 'fn', 'cube', 'x³'], ['pow', 'xʸ', 'fn'], ['sqrt', '√x', 'fn', 'cbrt', '∛x'], ['root', 'ʸ√x', 'fn'], ['abs', '|x|', 'fn'],
+      ['sin', 'sin', 'fn', 'asin', 'sin⁻¹'], ['cos', 'cos', 'fn', 'acos', 'cos⁻¹'], ['tan', 'tan', 'fn', 'atan', 'tan⁻¹'], ['pi', 'π', 'fn'], ['e', 'e', 'fn'],
+      ['log', 'log', 'fn', 'pow10', '10ˣ'], ['ln', 'ln', 'fn', 'exp', 'eˣ'], ['ee', 'EE', 'fn'], ['ans', 'Ans', 'fn'], ['angle', 'DEG', 'fn']
+    ];
+    var BASIC = [
+      ['pct', '%', 'op'], ['ce', 'CE', 'op'], ['clr', 'C', 'op'], ['back', '⌫', 'op'],
+      ['7', '7', 'num'], ['8', '8', 'num'], ['9', '9', 'num'], ['div', '÷', 'op'],
+      ['4', '4', 'num'], ['5', '5', 'num'], ['6', '6', 'num'], ['mul', '×', 'op'],
+      ['1', '1', 'num'], ['2', '2', 'num'], ['3', '3', 'num'], ['sub', '−', 'op'],
+      ['neg', '±', 'num'], ['0', '0', 'num'], ['dot', STR.dec, 'num'], ['add', '+', 'op'],
+      ['time', ':', 'num'], ['eq', '=', 'eq']
+    ];
+    function keyHtml(d) {
+      var label = STR.key[d[0]];
+      return '<button type="button" tabindex="-1" class="ck ck-' + d[2] + '" data-k="' + d[0] + '"'
+        + (d[3] ? ' data-k2="' + d[3] + '" data-l1="' + esc(d[1]) + '" data-l2="' + esc(d[4]) + '"' : '')
+        + (label ? ' aria-label="' + esc(label) + '"' : '') + '>' + esc(d[1]) + '</button>';
+    }
+    var dlg = document.createElement('dialog');
+    dlg.className = 'calc no-print';
+    dlg.setAttribute('aria-labelledby', 'calcTitle');
+    dlg.innerHTML =
+      '<div class="calc-box">'
+      + '<div class="calc-head">'
+      + '<h2 class="calc-title" id="calcTitle"><span aria-hidden="true">🧮 </span><span class="calc-title-txt">' + esc(STR.title) + '</span></h2>'
+      + '<div class="theme-switch calc-mode" role="radiogroup" aria-label="' + esc(STR.mode) + '">'
+      + '<label><input type="radio" name="calcMode" value="simple"><span>' + esc(STR.simple) + '</span></label>'
+      + '<label><input type="radio" name="calcMode" value="sci"><span>' + esc(STR.sci) + '</span></label></div>'
+      + '<button type="button" class="calc-x" data-act="close" aria-label="' + esc(STR.close) + '" title="' + esc(STR.closeTitle) + '">×</button>'
+      + '</div>'
+      + '<div class="calc-disp" tabindex="-1" role="group" aria-label="' + esc(STR.display) + '">'
+      + '<div class="calc-expr"></div><div class="calc-res"></div>'
+      + '<div class="calc-sub"><span class="calc-hm"></span><span class="calc-ang"></span></div></div>'
+      + '<p class="calc-sr" aria-live="polite"></p>'
+      + '<div class="calc-keys">'
+      + '<div class="calc-grid calc-sci" role="group" aria-label="' + esc(STR.sciKeys) + '">' + SCI.map(keyHtml).join('') + '</div>'
+      + '<div class="calc-grid calc-basic" role="group" aria-label="' + esc(STR.basic) + '">' + BASIC.map(keyHtml).join('') + '</div>'
+      + '</div>'
+      + '<div class="calc-act"><button type="button" class="ghost" data-act="fetch"></button><button type="button" data-act="take"></button></div>'
+      + '</div>';
+    document.body.appendChild(dlg);
+    function q(sel) { return dlg.querySelector(sel); }
+    var dispEl = q('.calc-disp'), exprEl = q('.calc-expr'), resEl = q('.calc-res'), hmEl = q('.calc-hm'), angEl = q('.calc-ang');
+    var liveEl = q('.calc-sr'), actEl = q('.calc-act'), fetchBtn = q('[data-act="fetch"]'), takeBtn = q('[data-act="take"]');
+    var secondBtn = q('[data-k="second"]'), angleBtn = q('[data-k="angle"]');
+    var modeRadios = dlg.querySelectorAll('input[name="calcMode"]');
+    var roving = q('[data-k="eq"]');
+    roving.tabIndex = 0;
+
+    // format for the target field: value up to 10 decimals, hours depending on the mode (hours.minutes → "4:15"), weekly hours 4 decimals
+    function fmtKind() { return target === 'val' ? 'val' : target === 'wtVal' && wtMode() === 'hm' ? 'hm' : 'dec4'; }
+    function currentValue() {
+      if (st.done) return st.error ? null : st.result;
+      var r = ZRCalc.evaluate(st.toks, { deg: angle === 'deg', ans: st.ans });
+      return r.error || r.empty ? null : r.value;
+    }
+    function render() {
+      dlg.classList.toggle('is-sci', mode === 'sci');
+      modeRadios.forEach(function (r) { r.checked = r.value === mode; });
+      var res, expr = '', err = false, hm = '';
+      if (st.done) {
+        expr = st.shown;
+        if (st.error) { res = STR.err[st.error] || STR.err.invalid; err = true; }
+        else {
+          res = ZRCalc.fmtDisplay(st.result, STR);
+          if (st.usedTime) { var h = ZRCalc.hmStr(st.result, '−').text; if (h) hm = '≙ ' + h + ' ' + STR.hUnit; }
+        }
+      } else res = st.toks.length ? ZRCalc.exprText(st.toks, STR) : '0';
+      exprEl.textContent = expr;
+      resEl.textContent = res;
+      resEl.classList.toggle('err', err);
+      resEl.classList.toggle('long', !err && res.length > 14);
+      resEl.classList.toggle('xlong', !err && res.length > 24);
+      hmEl.textContent = note || hm;
+      angEl.textContent = mode === 'sci' ? (angle === 'deg' ? 'DEG' : 'RAD') : '';
+      dlg.querySelectorAll('[data-k2]').forEach(function (b) {
+        b.textContent = second ? b.dataset.l2 : b.dataset.l1;
+        b.setAttribute('aria-label', STR.key[second ? b.dataset.k2 : b.dataset.k]);
+      });
+      secondBtn.setAttribute('aria-pressed', String(second));
+      angleBtn.textContent = angle === 'deg' ? 'DEG' : 'RAD';
+      angleBtn.setAttribute('aria-label', STR.angle(angle === 'deg'));
+      actEl.hidden = !target;
+      if (target) {
+        var v = currentValue(), f = v === null ? null : ZRCalc.fieldStr(v, fmtKind(), STR);
+        takeBtn.disabled = !f || f.text === null;
+        takeBtn.innerHTML = esc(STR.take(STR.targets[target]))
+          + (f && f.text !== null ? '<small>' + esc(f.text + (f.rounded ? ' · ' + (fmtKind() === 'hm' ? STR.roundedMin : STR.rounded) : '')) + '</small>' : '');
+        fetchBtn.textContent = STR.fetch;
+        fetchBtn.title = STR.fetchTitle(STR.targets[target]);
+      }
+    }
+    function say(text) { // screen readers: only results and notes, not every key press
+      clearTimeout(liveTimer);
+      liveEl.textContent = '';
+      liveTimer = setTimeout(function () { liveEl.textContent = text; }, 80);
+    }
+    function speak(s) { STR.say.forEach(function (p) { s = s.split(p[0]).join(p[1]); }); return s.replace(/\s+/g, ' ').trim(); }
+    function doKey(k) {
+      note = '';
+      if (k === 'second') { second = !second; render(); return; }
+      if (k === 'angle') { angle = angle === 'deg' ? 'rad' : 'deg'; save(ANGLE_KEY, angle); render(); return; }
+      var was = st.done;
+      ZRCalc.press(st, k, STR, { deg: angle === 'deg' });
+      render();
+      if (k === 'eq' && st.done && !was) say(speak(st.shown + ' ' + (st.error ? (STR.err[st.error] || STR.err.invalid) : resEl.textContent)));
+    }
+    dlg.addEventListener('click', function (e) {
+      var b = e.target.closest('.ck');
+      if (b) {
+        var k = second && b.dataset.k2 ? b.dataset.k2 : b.dataset.k;
+        if (second && b.dataset.k2) second = false;
+        setRoving(b, false);
+        doKey(k);
+        return;
+      }
+      var a = e.target.closest('[data-act]');
+      if (!a) return;
+      if (a.dataset.act === 'close') dlg.close();
+      else if (a.dataset.act === 'fetch') fetchValue();
+      else if (a.dataset.act === 'take') take();
+    });
+    modeRadios.forEach(function (r) {
+      r.addEventListener('change', function () { mode = r.value; save(MODE_KEY, mode); render(); });
+    });
+
+    // keypad: one tab stop, arrow keys move within it
+    function setRoving(b, focus) {
+      if (roving !== b) { roving.tabIndex = -1; b.tabIndex = 0; roving = b; }
+      if (focus) b.focus();
+    }
+    dlg.addEventListener('focusin', function (e) { if (e.target.classList.contains('ck')) setRoving(e.target, false); });
+    function moveFocus(from, key) {
+      var r = from.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, best = null, bd = Infinity;
+      dlg.querySelectorAll('.ck').forEach(function (b) {
+        if (b === from || !b.getClientRects().length) return;
+        var p = b.getBoundingClientRect(), dx = p.left + p.width / 2 - cx, dy = p.top + p.height / 2 - cy, d;
+        if (key === 'ArrowRight' || key === 'ArrowLeft') {
+          if (Math.abs(dy) > r.height / 2 || (key === 'ArrowRight' ? dx <= 4 : dx >= -4)) return;
+          d = Math.abs(dx);
+        } else {
+          if (key === 'ArrowDown' ? dy <= 4 : dy >= -4) return;
+          d = Math.abs(dy) + 3 * Math.abs(dx);
+        }
+        if (d < bd) { bd = d; best = b; }
+      });
+      if (best) setRoving(best, true);
+    }
+    var KEYS = { ',': 'dot', '.': 'dot', '+': 'add', '-': 'sub', '*': 'mul', 'x': 'mul', 'X': 'mul', '/': 'div', '^': 'pow', '(': 'lp', ')': 'rp',
+      '%': 'pct', ':': 'time', '!': 'fact', '=': 'eq', 'Enter': 'eq', 'Backspace': 'back', 'Delete': 'ce' };
+    function tabbables() {
+      return Array.prototype.filter.call(dlg.querySelectorAll('button, input'), function (el) {
+        return el.tabIndex >= 0 && !el.disabled && el.getClientRects().length && (el.type !== 'radio' || el.checked);
+      });
+    }
+    dlg.addEventListener('keydown', function (e) {
+      var a = document.activeElement;
+      if (e.key === 'Tab') { // keep focus inside the window
+        var list = tabbables(), i = list.indexOf(a);
+        if (e.shiftKey && i <= 0) { e.preventDefault(); list[list.length - 1].focus(); }
+        else if (!e.shiftKey && i === list.length - 1) { e.preventDefault(); list[0].focus(); }
+        return;
+      }
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      var onKey = a && a.classList.contains('ck');
+      var onCtl = a && !onKey && a !== dlg && a !== dispEl; // mode, ×, get field value, use in field
+      if (onKey && e.key.indexOf('Arrow') === 0) { e.preventDefault(); moveFocus(a, e.key); return; }
+      if (onCtl && (e.key === 'Enter' || e.key === ' ' || e.key.indexOf('Arrow') === 0)) return;
+      var k = /^\d$/.test(e.key) ? e.key : KEYS[e.key];
+      if (!k) return;
+      e.preventDefault();
+      doKey(k);
+    });
+
+    // open / close (×, Esc, tap outside)
+    function open(btn) {
+      opener = btn;
+      target = btn.dataset.calcTarget && $(btn.dataset.calcTarget) ? btn.dataset.calcTarget : null;
+      second = false;
+      note = '';
+      render();
+      document.documentElement.classList.add('calc-lock');
+      dlg.showModal();
+      dispEl.focus();
+    }
+    dlg.addEventListener('close', function () {
+      document.documentElement.classList.remove('calc-lock');
+      var f = afterClose;
+      afterClose = null;
+      if (f) f();
+      else if (opener && document.contains(opener)) opener.focus();
+    });
+    var downOutside = false;
+    dlg.addEventListener('pointerdown', function (e) { downOutside = e.target === dlg; });
+    dlg.addEventListener('click', function (e) { if (e.target === dlg && downOutside) dlg.close(); downOutside = false; });
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('.calc-open');
+      if (b) open(b);
+    });
+
+    // put the result into the field and let the page recalculate
+    function take() {
+      if (!target) return;
+      if (!st.done) { doKey('eq'); if (st.error) return; }
+      var v = currentValue();
+      if (v === null) return;
+      var f = ZRCalc.fieldStr(v, fmtKind(), STR);
+      if (f.text === null) return;
+      var el = $(target);
+      afterClose = function () {
+        el.value = f.text;
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+        el.focus();
+        el.classList.remove('calc-flash');
+        void el.offsetWidth;
+        el.classList.add('calc-flash');
+        setTimeout(function () { el.classList.remove('calc-flash'); }, 1300);
+      };
+      dlg.close();
+    }
+    // load the current field value into the calculator as a starting value
+    function fetchValue() {
+      var raw = $(target).value.trim(), toks = null;
+      if (target === 'val') {
+        var n = parseNum(raw);
+        if (isFinite(n)) {
+          var d = ZRCalc.dFromStr(String(n)) || n;
+          toks = ZRCalc.tokensFromNumStr(String(n)) || [{ k: 'val', v: d, txt: ZRCalc.fmtDisplay(d, STR) }];
+        }
+      } else {
+        var md = target === 'wtVal' ? wtMode() : 'dec', p = wtParse(raw, md);
+        if (p.min !== undefined) {
+          if (raw.indexOf(':') >= 0 || md === 'hm') toks = ZRCalc.tokensFromMinutes(p.min);
+          else toks = ZRCalc.tokensFromNumStr(raw.replace(/\s/g, '').replace('−', '-').replace(',', '.'));
+        }
+      }
+      if (!toks) { note = STR.fetchBad; render(); say(STR.fetchBad); return; }
+      st.toks = toks;
+      st.done = false;
+      st.error = null;
+      note = '';
+      render();
+      dispEl.focus(); // then keep typing or press Enter to calculate
+      say(STR.fetched(ZRCalc.exprText(toks, STR)));
+    }
+    render();
   })();
 </script>
 </body>

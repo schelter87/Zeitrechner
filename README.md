@@ -35,6 +35,7 @@ Das Programm läuft komplett offline im Browser. Es muss nichts installiert werd
 - Bereich **Arbeitszeit / Gleitzeit**: Umrechnung zwischen Dezimalstunden und Stunden:Minuten, auch für Minusstunden
 - **Wochenstunden → Monatsstunden** mit dem Faktor 13/3
 - Bereich **Sozialversicherungstage (SV-Tage)** nach § 1 Beitragsverfahrensverordnung, auch mit Fehlzeiten ohne Entgelt
+- **Taschenrechner** („🧮 Rechner“ neben den Überschriften), umschaltbar „Einfach / Wissenschaftlich“, mit Zeitwerten wie `7:48` und Übernahme des Ergebnisses ins jeweilige Feld
 - Protokoll mit Zeitstempel für beliebig viele Berechnungen
 - PDF-Export bzw. Druck des Protokolls
 - **Dunkelmodus**: Umschalter oben auf jeder Seite mit „Automatisch“ (folgt der Systemeinstellung), „Hell“ und „Dunkel“. Die Auswahl wird im Browser gespeichert und gilt auf allen Seiten. PDF-Protokoll und Druck bleiben immer hell.
@@ -95,6 +96,21 @@ Unten im Bereich Arbeitszeit lässt sich die vertragliche Wochenarbeitszeit in d
 Regel (§ 1 Beitragsverfahrensverordnung): Ein Kalendermonat, der komplett versichert ist und keine Fehlzeit enthält, zählt **30 SV-Tage**, auch Februar und Monate mit 31 Tagen. Jeder andere Monat zählt die tatsächlich versicherten Kalendertage. Fehlzeiten außerhalb des Zeitraums werden ignoriert, Überschneidungen nur einmal gezählt. Beispiel: 15.08.–31.12.2026 = 17 + 30 + 30 + 30 + 30 = **137 SV-Tage**.
 
 Vereinfachte Berechnung, ohne Gewähr – keine Rechts- oder Lohnabrechnungsberatung.
+
+### Taschenrechner
+
+Der Knopf **„🧮 Rechner“** steht neben den Überschriften „Zeitrechner“, „Arbeitszeit / Gleitzeit“, „Wochenstunden → Monatsstunden“, „SV-Tage“ und „Protokoll“ (am Handy nur das Symbol). Alle Knöpfe öffnen denselben Rechner: am PC als Fenster in der Mitte, am Handy als Leiste von unten. Schließen mit **×**, **Esc** oder einem Tipp außerhalb.
+
+- **Einfach:** Ziffern, Komma, + − × ÷, %, ± (Vorzeichen), CE (Eingabe löschen), C (alles löschen), ⌫ und =.
+- **Wissenschaftlich** zusätzlich: Klammern, x², xʸ, √x, ʸ√x, 1/x, n!, |x|, sin/cos/tan, log, ln, π, e, EE (× 10ⁿ), Ans (letztes Ergebnis) und DEG/RAD (Grad/Bogenmaß). Über **2nd**: x³, ∛x, sin⁻¹/cos⁻¹/tan⁻¹, 10ˣ und eˣ.
+- Gerechnet wird mit **Punkt vor Strich**. Grundrechenarten rechnen exakt mit Dezimalzahlen, daher ergibt 0,1 + 0,2 genau 0,3. Angezeigt werden höchstens 12 gültige Stellen.
+- **Prozent** wie am Taschenrechner: 200 + 10 % = 220, 200 − 10 % = 180, 200 × 10 % = 20.
+- **Zeitwerte:** Mit dem Doppelpunkt lassen sich Stunden:Minuten eingeben, z. B. `7:48 × 5` = 39. Darunter steht zusätzlich „≙ 39:00 Std“.
+- Anzeige mit Rechenweg (z. B. „12 × 3 =“) und Ergebnis, verständliche Fehlermeldungen (z. B. „Division durch 0 ist nicht möglich.“).
+- **„→ In … übernehmen“** (bei Zeitrechner, Arbeitszeit und Wochenstunden): setzt das Ergebnis ins Feld „Wert“, „Stunden“ bzw. „Wochenarbeitszeit“ und rechnet neu. Im Modus Stunden,Minuten wird es als `4:15` übernommen (auf Minuten gerundet), sonst als Dezimalzahl mit Komma.
+- **„↓ Feldwert holen“** lädt den aktuellen Wert des Feldes als Startwert in den Rechner.
+- **Tastatur:** Ziffern, `,` bzw. `.`, `+ - * / ^ ( ) % : !`, Enter oder `=` (rechnen), Rücktaste (⌫), Entf (CE), Esc (schließen). Im Tastenfeld wechselt man mit den Pfeiltasten.
+- Der Modus (Einfach/Wissenschaftlich) und DEG/RAD werden im Browser gespeichert. Der Rechner erscheint nicht im Druck bzw. PDF.
 
 ### Als App installieren
 
@@ -169,6 +185,7 @@ The program runs entirely offline in your browser. No installation required.
 - **Working time / flextime** section: converts between decimal hours and hours:minutes, including negative hours (undertime)
 - **Weekly hours → monthly hours** using the factor 13/3
 - **Social security days** section following German rules (§ 1 BVV), including unpaid absences
+- **Calculator** (“🧮 Calculator” next to the headings), switchable between “Basic” and “Scientific”, with time values such as `7:48` and transfer of the result into the matching field
 - Timestamped report for any number of calculations
 - PDF export / printing of the report
 - **Dark mode**: switch at the top of every page with “Auto” (follows the system setting), “Light” and “Dark”. The choice is saved in the browser and applies to all pages. The PDF report and printouts always stay light.
@@ -229,6 +246,21 @@ At the bottom of the working time section, contractual weekly hours can be conve
 Rule (German Contribution Procedure Ordinance, § 1 BVV): a calendar month that is fully insured and contains no absence counts as **30 social security days**, including February and months with 31 days. Any other month counts the actual insured calendar days. Absences outside the period are ignored; overlaps are only counted once. Example: Aug 15 – Dec 31, 2026 = 17 + 30 + 30 + 30 + 30 = **137 days**.
 
 Simplified calculation, no guarantee – not legal or payroll advice.
+
+### Calculator
+
+The **“🧮 Calculator”** button sits next to the headings “Time Converter”, “Working Time / Flextime”, “Weekly hours → monthly hours”, “Social security days” and “Report” (on phones only the icon). All buttons open the same calculator: a centred window on PCs, a bottom sheet on phones. Close it with **×**, **Esc** or a tap outside.
+
+- **Basic:** digits, decimal point, + − × ÷, %, ± (sign), CE (clear entry), C (clear all), ⌫ and =.
+- **Scientific** adds: parentheses, x², xʸ, √x, ʸ√x, 1/x, n!, |x|, sin/cos/tan, log, ln, π, e, EE (× 10ⁿ), Ans (last result) and DEG/RAD (degrees/radians). Via **2nd**: x³, ∛x, sin⁻¹/cos⁻¹/tan⁻¹, 10ˣ and eˣ.
+- Multiplication and division come **before addition and subtraction**. Basic arithmetic uses exact decimals, so 0.1 + 0.2 is exactly 0.3. At most 12 significant digits are shown.
+- **Percent** as on a pocket calculator: 200 + 10 % = 220, 200 − 10 % = 180, 200 × 10 % = 20.
+- **Time values:** a colon enters hours:minutes, e.g. `7:48 × 5` = 39, shown with “≙ 39:00 h” below.
+- The display shows the calculation (e.g. “12 × 3 =”) and the result; errors are explained (e.g. “Division by 0 is not possible.”).
+- **“→ Use in …”** (for Time Converter, Working Time and Weekly hours): puts the result into the “Value”, “Hours” or “Weekly working hours” field and recalculates. In hours.minutes mode it is entered as `4:15` (rounded to minutes), otherwise as a decimal number.
+- **“↓ Get field value”** loads the field’s current value into the calculator as a starting value.
+- **Keyboard:** digits, `.` or `,`, `+ - * / ^ ( ) % : !`, Enter or `=` (calculate), Backspace (⌫), Delete (CE), Esc (close). Arrow keys move within the keypad.
+- The mode (basic/scientific) and DEG/RAD are saved in the browser. The calculator never appears in printouts or PDFs.
 
 ### Install as an App
 
