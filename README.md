@@ -36,7 +36,7 @@ Das Programm läuft komplett offline im Browser. Es muss nichts installiert werd
 - **Wochenstunden → Monatsstunden** mit dem Faktor 13/3
 - Bereich **Sozialversicherungstage (SV-Tage)** nach § 1 Beitragsverfahrensverordnung, auch mit Fehlzeiten ohne Entgelt
 - **Taschenrechner** („🧮 Rechner“ neben den Überschriften), umschaltbar „Einfach / Wissenschaftlich“, mit Zeitwerten wie `7:48` und Übernahme des Ergebnisses ins jeweilige Feld
-- **Kalender** („📅 Kalender“ neben der Uhr): Monatsansicht mit Kalenderwochen, gesetzlichen Feiertagen (Deutschland, Österreich, Schweiz je Bundesland bzw. Kanton), einmaligen Feiertagen, Schulferien und besonderen Tagen
+- **Kalender** („📅 Kalender“ neben der Uhr): Monatsansicht mit Kalenderwochen, gesetzlichen Feiertagen (Deutschland, Österreich, Schweiz je Bundesland bzw. Kanton), einmaligen Feiertagen, Schulferien und besonderen Tagen sowie **eigenen Einträgen** (mit Wiederholung, Export/Import als .ics)
 - Protokoll mit Zeitstempel für beliebig viele Berechnungen
 - PDF-Export bzw. Druck des Protokolls
 - **Dunkelmodus**: Umschalter oben auf jeder Seite mit „Automatisch“ (folgt der Systemeinstellung), „Hell“ und „Dunkel“. Die Auswahl wird im Browser gespeichert und gilt auf allen Seiten. PDF-Protokoll und Druck bleiben immer hell.
@@ -127,6 +127,18 @@ Der Knopf **„📅 Kalender“** steht oben rechts neben der Uhr (am Handy nur 
 - **Tastatur:** Pfeiltasten (Tag/Woche), Bild↑/Bild↓ (Monat, mit Umschalt: Jahr), Pos1/Ende (Wochenanfang/-ende), Esc (schließen).
 - Angaben ohne Gewähr – Feiertage in der Schweiz und teilweise geltende Feiertage können je nach Gemeinde abweichen. Der Kalender erscheint nicht im Druck bzw. PDF.
 
+#### Eigene Einträge
+
+- **Anlegen** über „+ Eintrag“ oben im Kalender oder „+ Eintrag an diesem Tag“ unter dem gewählten Tag: Titel, ein Tag oder Zeitraum, ganztägig oder mit Uhrzeit (von–bis), Notiz und eine von 6 Kategorien (Standard, Arbeit, Privat, Geburtstag, Urlaub, Wichtig). Bearbeiten (✎) und Löschen (🗑) direkt beim Tag.
+- **Wiederholung:** keine, täglich, wöchentlich, monatlich oder jährlich, wahlweise „alle N“ (z. B. alle 2 Wochen) und mit Enddatum. Monatlich am 31. fällt in kürzeren Monaten aus, jährlich am 29.02. erscheint nur in Schaltjahren (wie in RFC 5545). Bei Serien lässt sich ein einzelner Termin löschen. Bei Geburtstagen steht das Alter dabei, z. B. „(36)“.
+- **Eigene Einträge** sind eine eigene Art im Kalender (● in der Farbe der Kategorie) und lassen sich wie die anderen Arten ein- und ausschalten.
+- **Sicherung:** „Exportieren (.ics)“ speichert alle eigenen Einträge als iCalendar-Datei (RFC 5545) – lesbar z. B. in Outlook, Google Kalender und Apple Kalender. Termine mit Uhrzeit werden mit Zeitzone (TZID und VTIMEZONE) gespeichert, ganztägige Termine als Datum. „Importieren (.ics)“ liest solche Dateien ein; Termine mit derselben UID werden aktualisiert, wenn die importierte Fassung neuer ist, sonst als doppelt übersprungen. Nicht unterstützte Wiederholungsregeln werden als Einzeltermin übernommen; am Ende steht ein Bericht.
+- **„Alle löschen …“** fragt vorher nach und lässt sich bis zum Schließen rückgängig machen.
+
+> **Wichtig – Einträge werden nur lokal gespeichert:** Eigene Einträge liegen nur im Speicher dieses Browsers auf diesem Gerät – nichts wird hochgeladen. Sie sind **getrennt je Browser, je Adresse und je Programm**: Die Datei per Doppelklick, die Webseite bzw. installierte App und die Exe haben jeweils eigene Einträge. Beim Löschen des Browserverlaufs bzw. der Website-Daten gehen sie verloren. **Bitte regelmäßig exportieren** – der Kalender zeigt „Letzte Sicherung: …“ und erinnert nach 30 Tagen ohne Export, wenn sich etwas geändert hat.
+>
+> **iPhone/iPad:** Safari kann Website-Daten löschen, wenn die Seite 7 Tage nicht geöffnet wurde. Den Zeitrechner daher **als App auf dem Home-Bildschirm nutzen** (Teilen ⬆️ → „Zum Home-Bildschirm“) und regelmäßig exportieren. Am Mac in Safari gilt Entsprechendes (Ablage → „Zum Dock hinzufügen“).
+
 ### Als App installieren
 
 Die Online-Version unter https://schelter87.github.io/Zeitrechner/ lässt sich als App installieren. Sie bekommt dann ein eigenes Fenster und ein Symbol im Startmenü bzw. auf dem Startbildschirm und funktioniert nach dem ersten Aufruf auch **ohne Internetverbindung**.
@@ -210,7 +222,7 @@ The program runs entirely offline in your browser. No installation required.
 - **Weekly hours → monthly hours** using the factor 13/3
 - **Social security days** section following German rules (§ 1 BVV), including unpaid absences
 - **Calculator** (“🧮 Calculator” next to the headings), switchable between “Basic” and “Scientific”, with time values such as `7:48` and transfer of the result into the matching field
-- **Calendar** (“📅 Calendar” next to the clock): month view with calendar weeks, public holidays (Germany, Austria, Switzerland per state or canton), one-off holidays, school holidays and special days
+- **Calendar** (“📅 Calendar” next to the clock): month view with calendar weeks, public holidays (Germany, Austria, Switzerland per state or canton), one-off holidays, school holidays and special days plus **entries of your own** (with repetition, export/import as .ics)
 - Timestamped report for any number of calculations
 - PDF export / printing of the report
 - **Dark mode**: switch at the top of every page with “Auto” (follows the system setting), “Light” and “Dark”. The choice is saved in the browser and applies to all pages. The PDF report and printouts always stay light.
@@ -300,6 +312,18 @@ The **“📅 Calendar”** button sits at the top right next to the clock (on p
 - **Region:** no location request and no internet. The preselection comes from the device time zone (e.g. `Europe/Berlin` → Germany); choose the state or canton once under “Region & display”. Without a matching region only special days are shown.
 - **Keyboard:** arrow keys (day/week), Page Up/Page Down (month, with Shift: year), Home/End (start/end of week), Esc (close).
 - No guarantee – holidays in Switzerland and holidays that only apply in parts may differ between municipalities. The calendar never appears in printouts or PDFs.
+
+#### Entries of Your Own
+
+- **Add** entries via “+ Entry” at the top of the calendar or “+ Entry on this day” below the selected day: title, a single day or a period, all day or with a time (from–to), a note and one of 6 categories (Standard, Work, Private, Birthday, Vacation, Important). Edit (✎) and delete (🗑) right at the day.
+- **Repeat:** none, daily, weekly, monthly or yearly, optionally “every N” (e.g. every 2 weeks) and with an end date. Monthly on the 31st is skipped in shorter months, yearly on 29 Feb only appears in leap years (as in RFC 5545). For a series, a single occurrence can be deleted. Birthdays show the age, e.g. “(36)”.
+- **Own entries** are a kind of their own in the calendar (● in the category colour) and can be switched on and off like the other kinds.
+- **Backup:** “Export (.ics)” saves all own entries as an iCalendar file (RFC 5545) – readable e.g. in Outlook, Google Calendar and Apple Calendar. Entries with a time are saved with their time zone (TZID and VTIMEZONE), all-day entries as dates. “Import (.ics)” reads such files; entries with the same UID are updated if the imported version is newer, otherwise skipped as duplicates. Unsupported repeat rules are taken over as single entries; a report is shown at the end.
+- **“Delete all …”** asks first and can be undone until the calendar is closed.
+
+> **Important – entries are only stored locally:** your own entries are only kept in this browser’s storage on this device – nothing is uploaded. They are **separate per browser, per address and per program**: the file opened by double-click, the website or installed app and the exe each have their own entries. Clearing the browsing history or site data deletes them. **Please export regularly** – the calendar shows “Last backup: …” and reminds you after 30 days without an export if something has changed.
+>
+> **iPhone/iPad:** Safari may delete website data if the page has not been opened for 7 days. So **use the Time Converter as an app on the Home Screen** (Share ⬆️ → “Add to Home Screen”) and export regularly. The same applies to Safari on a Mac (File → “Add to Dock”).
 
 ### Install as an App
 
