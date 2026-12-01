@@ -79,11 +79,19 @@
     border-radius: 8px; background: var(--input-bg); color: var(--text); width: 100%;
   }
   input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: transparent; }
+  /* Felder und Knöpfe in einer Eingabezeile gleich hoch (2.8em = 42px), unabhängig davon,
+     wie der Browser Datumsfelder und Auswahllisten von Haus aus darstellt (Safari/iOS, Firefox mobil) */
+  .field { min-width: 0; }
+  .field input, .field select, .inputs > button, .sv-abs-row > button { height: 2.8em; min-width: 0; }
+  input[type="date"]::-webkit-datetime-edit { padding-top: 0; padding-bottom: 0; }
+  input[type="date"]::-webkit-date-and-time-value { text-align: left; margin: 0; }
   button {
     font: inherit; font-weight: 600; padding: 10px 16px; border-radius: 8px;
     border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent); cursor: pointer;
   }
   button:hover { background: var(--accent-dark); }
+  button.ghost { background: var(--card); color: var(--accent); }
+  button.ghost:hover { background: var(--hl); }
   button.danger { border-color: var(--danger); background: var(--card); color: var(--danger); }
   button.danger:hover { background: var(--danger-bg); }
   .opts { margin-top: 12px; font-size: 13px; color: var(--muted); display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }

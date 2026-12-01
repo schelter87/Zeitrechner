@@ -5,7 +5,7 @@
  * Der Browser erkennt dann den geänderten Service Worker, lädt alle Dateien neu
  * in einen frischen Cache und löscht den alten.
  */
-const VERSION = 'v7';
+const VERSION = 'v8';
 const CACHE = 'zeitrechner-' + VERSION;
 
 const FILES = [
