@@ -81,8 +81,17 @@
   input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: transparent; }
   /* Felder und Knöpfe in einer Eingabezeile gleich hoch (2.8em = 42px), unabhängig davon,
      wie der Browser Datumsfelder und Auswahllisten von Haus aus darstellt (Safari/iOS, Firefox mobil) */
-  .field { min-width: 0; }
+  .field { min-width: 0; max-width: 100%; }
   .field input, .field select, .inputs > button, .sv-abs-row > button { height: 2.8em; min-width: 0; }
+  /* Datumsfelder: iOS-Safari zeichnet sie sonst nativ (eigene Höhe, feste Breite, Text mittig)
+     und ignoriert dabei height/width. Ohne native Darstellung gelten die Werte wie bei den anderen Feldern. */
+  input[type="date"] {
+    -webkit-appearance: none; appearance: none;
+    display: block; width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box;
+    background-color: var(--input-bg); color: var(--text);
+    border: 1px solid var(--input-border); border-radius: 8px;
+  }
+  input[type="date"]:focus { border-color: transparent; }
   input[type="date"]::-webkit-datetime-edit { padding-top: 0; padding-bottom: 0; }
   input[type="date"]::-webkit-date-and-time-value { text-align: left; margin: 0; }
   button {
@@ -356,7 +365,7 @@
     Monate werden als 1/12 Jahr gerechnet.
   </p>
 
-  <p class="license no-print"><a href="https://github.com/schelter87/Zeitrechner/blob/main/LICENSE" target="_blank" rel="noopener">MIT-Lizenz · © 2026 schelter87</a></p>
+  <p class="license no-print"><a href="https://github.com/schelter87/Zeitrechner/blob/main/LICENSE" target="_blank" rel="noopener">MIT-Lizenz · © 2026 schelter87</a><span class="web-ver" hidden> · Web v9</span><script>if (/^https?:$/.test(location.protocol)) document.currentScript.previousElementSibling.hidden = false;</script></p>
 </div>
 
 <script>
