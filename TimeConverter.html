@@ -340,7 +340,7 @@
   .cal-scroll { overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; padding: 0 12px 12px; min-height: 0; }
   .cal-set { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 10px 12px; margin-bottom: 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--hl); }
   .cal-set label { display: flex; align-items: center; gap: 8px; color: var(--text); font-weight: 600; font-size: 13px; }
-  .cal-set select { flex: 1 1 auto; width: auto; min-width: 0; max-width: 100%; padding: 6px 8px; }
+  .cal-set select { flex: 1 1 auto; width: auto; min-width: 0; padding: 6px 8px; }
   .cal-set fieldset { border: none; margin: 0; padding: 0; min-width: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; }
   .cal-set legend { font-size: 13px; font-weight: 600; color: var(--muted); padding: 0; margin-bottom: 4px; }
   .cal-set fieldset label { font-weight: 400; }
@@ -466,6 +466,9 @@
   /* Handy: Fenster nie breiter als der Bildschirm; im Querformat nicht unter Notch/Kamera */
   @media (max-width: 600px) {
     dialog.cal, dialog.calc, dialog.calc.is-sci { max-width: 100%; padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+    /* Einstellungen: Beschriftung über dem Auswahlfeld, Feld in voller Breite (nichts wird zusammengedrückt) */
+    .cal-set > label { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+    .cal-set > label select { width: 100%; }
   }
 </style>
 </head>
@@ -650,7 +653,7 @@
   </p>
 
   <p class="license no-print">School holidays in the calendar: <a href="https://www.openholidaysapi.org/" target="_blank" rel="noopener">OpenHolidays</a>, licensed under the <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL</a> (not covered by the MIT License)</p>
-  <p class="license no-print"><a href="https://github.com/schelter87/Zeitrechner/blob/main/LICENSE" target="_blank" rel="noopener">MIT License · © 2026 schelter87</a><span class="web-ver" hidden> · Web v15</span><script>if (/^https?:$/.test(location.protocol)) document.currentScript.previousElementSibling.hidden = false;</script></p>
+  <p class="license no-print"><a href="https://github.com/schelter87/Zeitrechner/blob/main/LICENSE" target="_blank" rel="noopener">MIT License · © 2026 schelter87</a><span class="web-ver" hidden> · Web v16</span><script>if (/^https?:$/.test(location.protocol)) document.currentScript.previousElementSibling.hidden = false;</script></p>
 </div>
 
 <script>
