@@ -183,6 +183,14 @@
   .theme-switch input:checked + span { background: var(--accent); color: var(--on-accent); }
   .theme-switch input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
 
+  /* Clock next to the heading (device time); below it on phones */
+  .title-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 6px 16px; margin: 0 0 4px; }
+  .title-row h1 { margin: 0; }
+  .clock { text-align: right; font-size: 13px; line-height: 1.35; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 0; overflow-wrap: anywhere; }
+  .clock-now { display: block; color: var(--text); font-weight: 600; }
+  .clock-tz { display: block; font-size: 12px; }
+  @media (max-width: 600px) { .clock { flex-basis: 100%; text-align: left; } }
+
   /* Print / PDF */
   .print-only { display: none; }
   @media print {
@@ -217,7 +225,13 @@
   </div>
 
   <div class="no-print">
-    <h1>Time Converter</h1>
+    <div class="title-row">
+      <h1>Time Converter</h1>
+      <div class="clock no-print" id="clock" hidden>
+        <time class="clock-now" id="clockNow"></time>
+        <span class="clock-tz" id="clockTz"></span>
+      </div>
+    </div>
     <p class="sub">Enter a value and choose its unit. All other units are calculated instantly.</p>
 
     <div class="card">
@@ -365,7 +379,7 @@
     A month is calculated as 1/12 of a year.
   </p>
 
-  <p class="license no-print"><a href="https://github.com/schelter87/Zeitrechner/blob/main/LICENSE" target="_blank" rel="noopener">MIT License · © 2026 schelter87</a><span class="web-ver" hidden> · Web v9</span><script>if (/^https?:$/.test(location.protocol)) document.currentScript.previousElementSibling.hidden = false;</script></p>
+  <p class="license no-print"><a href="https://github.com/schelter87/Zeitrechner/blob/main/LICENSE" target="_blank" rel="noopener">MIT License · © 2026 schelter87</a><span class="web-ver" hidden> · Web v10</span><script>if (/^https?:$/.test(location.protocol)) document.currentScript.previousElementSibling.hidden = false;</script></p>
 </div>
 
 <script>
@@ -879,6 +893,63 @@
       const active = document.activeElement;
       if (active && active.matches('input, textarea')) active.blur();
     }, true);
+  })();
+</script>
+<script>
+  // Clock showing the device time: redrawn exactly at each new second (no drift),
+  // paused in a background tab and updated immediately on return. No aria-live,
+  // so screen readers do not announce it every second.
+  (function () {
+    var LOCALE = 'en-US';
+    var box = document.getElementById('clock');
+    var nowEl = document.getElementById('clockNow');
+    var tzEl = document.getElementById('clockTz');
+    if (!box || typeof Intl !== 'object' || !Intl.DateTimeFormat) return;
+    var timer = null;
+    function pad(n) { return (n < 10 ? '0' : '') + n; }
+    function offset(d, minus) { // offset from UTC, e.g. +01:00
+      var m = -d.getTimezoneOffset(), s = m < 0 ? minus : '+';
+      m = Math.abs(m);
+      return s + pad(Math.floor(m / 60)) + ':' + pad(m % 60);
+    }
+    function zoneName(d, style) {
+      try {
+        var p = new Intl.DateTimeFormat(LOCALE, { timeZoneName: style }).formatToParts(d);
+        for (var i = 0; i < p.length; i++) if (p[i].type === 'timeZoneName') return p[i].value;
+      } catch (e) {}
+      return '';
+    }
+    function render() {
+      var d = new Date();
+      var text = new Intl.DateTimeFormat(LOCALE, { weekday: 'long', month: '2-digit', day: '2-digit', year: 'numeric' }).format(d)
+        + ' · ' + new Intl.DateTimeFormat(LOCALE, { hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true }).format(d);
+      var iso = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate())
+        + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()) + offset(d, '-');
+      var id = '';
+      try { id = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+      var abbr = zoneName(d, 'short');
+      if (/^(GMT|UTC)[+\-\u2212]/.test(abbr)) abbr = ''; // "GMT+9" would only repeat the offset
+      var utc = 'UTC' + offset(d, '\u2212');
+      var tz = [id, abbr ? abbr + ' (' + utc + ')' : utc].filter(Boolean).join(' · ');
+      if (nowEl.textContent !== text) nowEl.textContent = text;
+      if (nowEl.getAttribute('datetime') !== iso) nowEl.setAttribute('datetime', iso);
+      if (tzEl.textContent !== tz) tzEl.textContent = tz;
+      var long = zoneName(d, 'long');
+      if (tzEl.title !== long) tzEl.title = long;
+    }
+    function tick() {
+      clearTimeout(timer);
+      timer = null;
+      render();
+      if (document.hidden) return;
+      // wait until just after the next full second; the time is read afresh every time
+      timer = setTimeout(tick, 1000 - (Date.now() % 1000) + 15);
+    }
+    document.addEventListener('visibilitychange', tick);
+    window.addEventListener('pageshow', tick);
+    window.addEventListener('focus', tick);
+    box.hidden = false;
+    tick();
   })();
 </script>
 <script>

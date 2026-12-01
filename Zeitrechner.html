@@ -183,6 +183,14 @@
   .theme-switch input:checked + span { background: var(--accent); color: var(--on-accent); }
   .theme-switch input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
 
+  /* Uhr neben der Überschrift (Gerätezeit); am Handy darunter */
+  .title-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 6px 16px; margin: 0 0 4px; }
+  .title-row h1 { margin: 0; }
+  .clock { text-align: right; font-size: 13px; line-height: 1.35; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 0; overflow-wrap: anywhere; }
+  .clock-now { display: block; color: var(--text); font-weight: 600; }
+  .clock-tz { display: block; font-size: 12px; }
+  @media (max-width: 600px) { .clock { flex-basis: 100%; text-align: left; } }
+
   /* Druck / PDF */
   .print-only { display: none; }
   @media print {
@@ -217,7 +225,13 @@
   </div>
 
   <div class="no-print">
-    <h1>Zeitrechner</h1>
+    <div class="title-row">
+      <h1>Zeitrechner</h1>
+      <div class="clock no-print" id="clock" hidden>
+        <time class="clock-now" id="clockNow"></time>
+        <span class="clock-tz" id="clockTz"></span>
+      </div>
+    </div>
     <p class="sub">Wert eingeben und Einheit wählen. Alle anderen Einheiten werden sofort berechnet.</p>
 
     <div class="card">
@@ -365,7 +379,7 @@
     Monate werden als 1/12 Jahr gerechnet.
   </p>
 
-  <p class="license no-print"><a href="https://github.com/schelter87/Zeitrechner/blob/main/LICENSE" target="_blank" rel="noopener">MIT-Lizenz · © 2026 schelter87</a><span class="web-ver" hidden> · Web v9</span><script>if (/^https?:$/.test(location.protocol)) document.currentScript.previousElementSibling.hidden = false;</script></p>
+  <p class="license no-print"><a href="https://github.com/schelter87/Zeitrechner/blob/main/LICENSE" target="_blank" rel="noopener">MIT-Lizenz · © 2026 schelter87</a><span class="web-ver" hidden> · Web v10</span><script>if (/^https?:$/.test(location.protocol)) document.currentScript.previousElementSibling.hidden = false;</script></p>
 </div>
 
 <script>
@@ -879,6 +893,63 @@
       const active = document.activeElement;
       if (active && active.matches('input, textarea')) active.blur();
     }, true);
+  })();
+</script>
+<script>
+  // Uhr nach der Gerätezeit: jede Sekunde genau zum Sekundenwechsel neu gezeichnet (keine Drift),
+  // im Hintergrund-Tab angehalten und bei der Rückkehr sofort aktualisiert. Ohne aria-live,
+  // damit Bildschirmleser nicht jede Sekunde vorlesen.
+  (function () {
+    var LOCALE = 'de-DE';
+    var box = document.getElementById('clock');
+    var nowEl = document.getElementById('clockNow');
+    var tzEl = document.getElementById('clockTz');
+    if (!box || typeof Intl !== 'object' || !Intl.DateTimeFormat) return;
+    var timer = null;
+    function pad(n) { return (n < 10 ? '0' : '') + n; }
+    function offset(d, minus) { // Abweichung von UTC, z. B. +01:00
+      var m = -d.getTimezoneOffset(), s = m < 0 ? minus : '+';
+      m = Math.abs(m);
+      return s + pad(Math.floor(m / 60)) + ':' + pad(m % 60);
+    }
+    function zoneName(d, style) {
+      try {
+        var p = new Intl.DateTimeFormat(LOCALE, { timeZoneName: style }).formatToParts(d);
+        for (var i = 0; i < p.length; i++) if (p[i].type === 'timeZoneName') return p[i].value;
+      } catch (e) {}
+      return '';
+    }
+    function render() {
+      var d = new Date();
+      var text = new Intl.DateTimeFormat(LOCALE, { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' }).format(d)
+        + ' · ' + new Intl.DateTimeFormat(LOCALE, { hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).format(d);
+      var iso = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate())
+        + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()) + offset(d, '-');
+      var id = '';
+      try { id = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+      var abbr = zoneName(d, 'short');
+      if (/^(GMT|UTC)[+\-\u2212]/.test(abbr)) abbr = ''; // „GMT+9“ wiederholt nur die Abweichung
+      var utc = 'UTC' + offset(d, '\u2212');
+      var tz = [id, abbr ? abbr + ' (' + utc + ')' : utc].filter(Boolean).join(' · ');
+      if (nowEl.textContent !== text) nowEl.textContent = text;
+      if (nowEl.getAttribute('datetime') !== iso) nowEl.setAttribute('datetime', iso);
+      if (tzEl.textContent !== tz) tzEl.textContent = tz;
+      var long = zoneName(d, 'long');
+      if (tzEl.title !== long) tzEl.title = long;
+    }
+    function tick() {
+      clearTimeout(timer);
+      timer = null;
+      render();
+      if (document.hidden) return;
+      // bis kurz nach dem nächsten vollen Sekundenwechsel warten; die Zeit wird jedes Mal neu gelesen
+      timer = setTimeout(tick, 1000 - (Date.now() % 1000) + 15);
+    }
+    document.addEventListener('visibilitychange', tick);
+    window.addEventListener('pageshow', tick);
+    window.addEventListener('focus', tick);
+    box.hidden = false;
+    tick();
   })();
 </script>
 <script>
