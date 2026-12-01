@@ -104,7 +104,8 @@
   button.danger { border-color: var(--danger); background: var(--card); color: var(--danger); }
   button.danger:hover { background: var(--danger-bg); }
   .opts { margin-top: 12px; font-size: 13px; color: var(--muted); display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
-  .opts select { width: auto; padding: 6px 8px; }
+  .opts select { width: auto; max-width: 100%; padding: 6px 8px; }
+  .opts > span { min-width: 0; max-width: 100%; }
   .error { color: var(--danger); margin-top: 10px; font-size: 14px; min-height: 1em; }
   table { width: 100%; border-collapse: collapse; }
   th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
@@ -239,7 +240,8 @@
   dialog.calc::backdrop { background: rgba(0,0,0,.45); }
   .calc-box { display: flex; flex-direction: column; max-height: calc(100vh - 26px); max-height: calc(100dvh - 26px); }
   .calc-head { display: flex; align-items: center; gap: 8px; padding: 10px 8px 8px 14px; }
-  .calc-title { font-size: 16px; margin: 0; flex: 1 1 auto; white-space: nowrap; }
+  .calc-title { font-size: 16px; margin: 0; flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .calc-mode { flex: none; }
   .calc-mode span { padding: 3px 9px; font-size: 12px; }
   button.calc-x { flex: none; background: transparent; border: none; color: var(--muted); font-size: 24px; line-height: 1; padding: 2px 10px; }
   button.calc-x:hover { background: var(--hl); color: var(--text); }
@@ -254,10 +256,10 @@
   .calc-res.err { color: var(--danger); font-size: 15px; font-weight: 600; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
   .calc-sub { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); min-height: 1.3em; }
   .calc-sub .calc-hm { color: var(--text); font-weight: 600; }
-  .calc-keys { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; overflow-y: auto; overscroll-behavior: contain; min-height: 0; }
+  .calc-keys { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; min-height: 0; }
   .calc-grid { display: grid; gap: 6px; }
-  .calc-basic { grid-template-columns: repeat(4, 1fr); }
-  .calc-sci { grid-template-columns: repeat(5, 1fr); align-content: start; }
+  .calc-basic { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .calc-sci { grid-template-columns: repeat(5, minmax(0, 1fr)); align-content: start; }
   dialog.calc:not(.is-sci) .calc-sci { display: none; }
   .calc .ck {
     height: 44px; padding: 0; font-size: 18px; font-weight: 600; border-radius: 8px; min-width: 0;
@@ -330,19 +332,20 @@
   dialog.cal::backdrop { background: rgba(0,0,0,.45); }
   .cal-box { display: flex; flex-direction: column; max-height: calc(100vh - 26px); max-height: calc(100dvh - 26px); }
   .cal-head { display: flex; align-items: center; gap: 8px; padding: 10px 8px 8px 14px; flex: none; }
-  .cal-title { font-size: 16px; margin: 0; flex: 1 1 auto; white-space: nowrap; }
+  .cal-title { font-size: 16px; margin: 0; flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cal-head > button { flex: none; }
   button.cal-set-btn { font-size: 13px; padding: 5px 10px; }
   button.cal-x { flex: none; background: transparent; border: none; color: var(--muted); font-size: 24px; line-height: 1; padding: 2px 10px; }
   button.cal-x:hover { background: var(--hl); color: var(--text); }
-  .cal-scroll { overflow-y: auto; overscroll-behavior: contain; padding: 0 12px 12px; min-height: 0; }
-  .cal-set { display: grid; gap: 8px; padding: 10px 12px; margin-bottom: 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--hl); }
+  .cal-scroll { overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; padding: 0 12px 12px; min-height: 0; }
+  .cal-set { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 10px 12px; margin-bottom: 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--hl); }
   .cal-set label { display: flex; align-items: center; gap: 8px; color: var(--text); font-weight: 600; font-size: 13px; }
-  .cal-set select { flex: 1 1 auto; width: auto; min-width: 0; padding: 6px 8px; }
-  .cal-set fieldset { border: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; }
+  .cal-set select { flex: 1 1 auto; width: auto; min-width: 0; max-width: 100%; padding: 6px 8px; }
+  .cal-set fieldset { border: none; margin: 0; padding: 0; min-width: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; }
   .cal-set legend { font-size: 13px; font-weight: 600; color: var(--muted); padding: 0; margin-bottom: 4px; }
   .cal-set fieldset label { font-weight: 400; }
   .cal-set input[type="checkbox"] { width: auto; margin: 0; accent-color: var(--accent); }
-  .cal-nav { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+  .cal-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; }
   .cal-nav select { width: auto; padding: 6px 8px; min-width: 0; }
   .cal-nav select[data-f="month"] { flex: 1 1 auto; }
   .cal-nav button { padding: 5px 10px; font-size: 15px; }
@@ -423,7 +426,8 @@
   .cal-own-btns { display: flex; flex-wrap: wrap; gap: 6px; }
   .cal-own-btns button { font-size: 13px; padding: 5px 10px; }
   .cal-ios { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 8px; padding: 8px 10px; border: 1px solid var(--warn-border); border-radius: 8px; background: var(--warn-bg); color: var(--text); font-size: 13px; }
-  .cal-ios p { margin: 0; flex: 1 1 auto; }
+  .cal-ios p { margin: 0; flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+  .cal-ios button { flex: none; }
   .cal-form .cal-fhead { display: flex; align-items: center; gap: 10px; margin: 4px 0 10px; }
   .cal-form .cal-fhead h3 { margin: 0; font-size: 16px; }
   .cal-form .field { margin-bottom: 10px; }
@@ -448,6 +452,20 @@
     button.cal-add-top { padding: 5px 8px; }
     .cal-head .cal-set-btn { font-size: 0; padding: 5px 9px; }
     .cal-head .cal-set-btn span { font-size: 15px; }
+  }
+  /* iPhone/iPad (Safari): keine automatische Textvergrößerung. Eingabefelder mindestens 16 px groß, sonst zoomt Safari
+     beim Antippen (z. B. Land/Bundesland) hinein und bleibt vergrößert – dann wirken die Fenster rechts abgeschnitten
+     und lassen sich seitlich verschieben. Am PC (breites Fenster mit Maus) bleibt alles wie bisher. */
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  @supports (-webkit-touch-callout: none) {
+    input:not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: 16px !important; }
+  }
+  @media screen and (max-width: 600px), screen and (hover: none) and (pointer: coarse) {
+    input:not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: 16px !important; }
+  }
+  /* Handy: Fenster nie breiter als der Bildschirm; im Querformat nicht unter Notch/Kamera */
+  @media (max-width: 600px) {
+    dialog.cal, dialog.calc, dialog.calc.is-sci { max-width: 100%; padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
   }
 </style>
 </head>
@@ -632,7 +650,7 @@
   </p>
 
   <p class="license no-print">Schulferien im Kalender: <a href="https://www.openholidaysapi.org/" target="_blank" rel="noopener">OpenHolidays</a>, Lizenz <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL</a> (nicht unter der MIT-Lizenz)</p>
-  <p class="license no-print"><a href="https://github.com/schelter87/Zeitrechner/blob/main/LICENSE" target="_blank" rel="noopener">MIT-Lizenz · © 2026 schelter87</a><span class="web-ver" hidden> · Web v14</span><script>if (/^https?:$/.test(location.protocol)) document.currentScript.previousElementSibling.hidden = false;</script></p>
+  <p class="license no-print"><a href="https://github.com/schelter87/Zeitrechner/blob/main/LICENSE" target="_blank" rel="noopener">MIT-Lizenz · © 2026 schelter87</a><span class="web-ver" hidden> · Web v15</span><script>if (/^https?:$/.test(location.protocol)) document.currentScript.previousElementSibling.hidden = false;</script></p>
 </div>
 
 <script>
