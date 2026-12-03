@@ -77,20 +77,29 @@
   .skip:focus { top: 8px; color: var(--on-accent); }
 
   /* Kopfzeile wie im Zeitrechner */
-  .top-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px 14px; margin-bottom: 12px; }
-  .top-nav { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 14px; margin-left: auto; }
+  /* Zeile 1: Farbschema und Sprache (bricht bei Platzmangel um), Zeile 2: Navigation */
+  .top-bar { display: flex; flex-direction: column; align-items: stretch; gap: 10px; margin-bottom: 14px; }
+  .switches { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; min-width: 0; }
+  .top-nav { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 14px; }
   .top-nav a { color: var(--muted); text-decoration: none; }
   .top-nav a:hover { color: var(--accent); text-decoration: underline; }
-  .switch { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 2px; border: 1px solid var(--input-border); border-radius: 999px; background: var(--card); margin: 0; min-width: 0; max-width: 100%; }
-  .switch legend { padding: 0; }
+  /* Beide Schalter gleich: Rahmen, Rundung, Höhe, Abstände, aktive Farbe; Text bricht nie um */
+  .switch { display: inline-flex; flex-wrap: nowrap; align-items: stretch; gap: 2px; padding: 2px; border: 1px solid var(--input-border); border-radius: 999px; background: var(--card); margin: 0; max-width: 100%; }
   .switch label { position: relative; display: block; margin: 0; cursor: pointer; }
   .switch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; opacity: 0; cursor: pointer; }
-  .switch span { display: block; padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--muted); white-space: nowrap; }
-  .switch label:hover span { color: var(--text); }
+  .switch label > span, .switch .sw-label { display: block; padding: 4px 10px; border-radius: 999px; font-size: 13px; line-height: 20px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+  .switch label:hover > span { color: var(--text); }
   .switch input:checked + span { background: var(--accent); color: var(--on-accent); }
   .switch input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
-  .lang-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 14px; }
-  .lang-row .lbl { font-size: 13px; color: var(--muted); font-weight: 600; }
+  /* Beschriftung im Rahmen: nicht anklickbar, mit Trennlinie zu den Optionen */
+  .switch .sw-label { color: var(--text); cursor: default; border-radius: 999px 0 0 999px; border-right: 1px solid var(--border); padding-right: 9px; margin-right: 1px; }
+  .switch .sw-icon { font-weight: 400; }
+  @media (max-width: 400px) {
+    /* sehr schmal: etwas kleinere Schrift und Innenabstände, damit der Sprachschalter auch mit breiteren
+       Systemschriften (iPhone) in eine Zeile passt; für beide Schalter gleich, Höhe bleibt gleich */
+    .switch label > span, .switch .sw-label { padding: 4px 6px; font-size: 12px; }
+    .switch .sw-label { padding-right: 5px; }
+  }
 
   .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 22px 24px; box-shadow: 0 1px 3px var(--shadow); margin-bottom: 18px; min-width: 0; }
   h1 { margin: 0 0 4px; font-size: 28px; line-height: 1.25; }
@@ -154,7 +163,6 @@
     h2 { font-size: 20px; }
     details.faq { padding: 0 10px; }
     th, td { padding: 6px 4px; }
-    .top-nav { margin-left: 0; }
   }
 
   /* Druck: nur Inhalt, alles aufgeklappt, immer hell */
@@ -179,27 +187,26 @@
 <a class="skip" href="#content" id="skipLink">Zum Inhalt springen</a>
 <div class="wrap">
   <div class="top-bar no-print">
-    <fieldset class="switch" id="themeSwitch">
-      <legend class="sr-only" id="themeLegend">Farbschema</legend>
-      <label><input type="radio" name="theme" value="auto" checked><span id="thAuto">Automatisch</span></label>
-      <label><input type="radio" name="theme" value="light"><span id="thLight">Hell</span></label>
-      <label><input type="radio" name="theme" value="dark"><span id="thDark">Dunkel</span></label>
-    </fieldset>
+    <div class="switches">
+      <!-- Beschriftungen „🌓 Farbmodus“ / „🌐 Sprache“ als erstes Feld im Rahmen; für Screenreader nur Gruppenname (ohne Emoji) -->
+      <div class="switch" id="themeSwitch" role="radiogroup" aria-labelledby="themeLegend">
+        <span class="sw-label" aria-hidden="true"><span class="sw-icon">🌓</span> <span id="themeLegend">Farbmodus</span></span>
+        <label><input type="radio" name="theme" value="auto" checked><span id="thAuto">Automatisch</span></label>
+        <label><input type="radio" name="theme" value="light"><span id="thLight">Hell</span></label>
+        <label><input type="radio" name="theme" value="dark"><span id="thDark">Dunkel</span></label>
+      </div>
+      <div class="switch" id="langSwitch" role="radiogroup" aria-labelledby="langLegend">
+        <span class="sw-label" aria-hidden="true"><span class="sw-icon">🌐</span> <span id="langLegend">Sprache</span></span>
+        <label><input type="radio" name="alang" value="de"><span lang="de">Deutsch</span></label>
+        <label><input type="radio" name="alang" value="de-einfach"><span lang="de">Einfache Sprache</span></label>
+        <label><input type="radio" name="alang" value="en"><span lang="en">English</span></label>
+      </div>
+    </div>
     <nav class="top-nav" id="topNav" aria-label="Navigation">
       <a href="Zeitrechner.html" id="lnkBack">← Zurück zum Zeitrechner</a>
       <a href="index.html" id="lnkHome">Startseite</a>
     </nav>
   </div>
-
-  <fieldset class="lang-row no-print" style="border:0;padding:0">
-    <legend class="sr-only" id="langLegend">Sprache</legend>
-    <span class="lbl" aria-hidden="true" id="langLbl">Sprache:</span>
-    <span class="switch">
-      <label><input type="radio" name="alang" value="de"><span lang="de">Deutsch</span></label>
-      <label><input type="radio" name="alang" value="de-einfach"><span lang="de">Einfache Sprache</span></label>
-      <label><input type="radio" name="alang" value="en"><span lang="en">English</span></label>
-    </span>
-  </fieldset>
 
   <header class="card">
     <h1 id="aTitle">Über den Zeitrechner</h1>
@@ -237,7 +244,7 @@
 
   <footer>
     <a href="https://github.com/schelter87/Zeitrechner" target="_blank" rel="noopener" id="lnkSource">Quellcode auf GitHub</a>
-    <p class="license"><a href="https://github.com/schelter87/Zeitrechner/blob/main/LICENSE" target="_blank" rel="noopener"><span id="licTxt">MIT-Lizenz</span> · © 2026 schelter87</a><span class="web-ver" hidden> · Web v17</span><script>if (/^https?:$/.test(location.protocol)) document.currentScript.previousElementSibling.hidden = false;</script></p>
+    <p class="license"><a href="https://github.com/schelter87/Zeitrechner/blob/main/LICENSE" target="_blank" rel="noopener"><span id="licTxt">MIT-Lizenz</span> · © 2026 schelter87</a><span class="web-ver" hidden> · Web v18</span><script>if (/^https?:$/.test(location.protocol)) document.currentScript.previousElementSibling.hidden = false;</script></p>
   </footer>
 </div>
 
@@ -1044,21 +1051,21 @@ You may fork, copy, translate and rework the Time Converter and publish versions
       search: 'Hilfe durchsuchen', ph: 'z. B. Feiertage, Datenschutz, Excel …', scope: 'Bereich', all: 'Alles', faq: 'FAQ', doc: 'Dokumentation',
       keys: 'Enter springt zum ersten Treffer, Escape leert die Suche.',
       hits: function (n) { return n === 1 ? '1 Treffer' : n + ' Treffer'; }, none: 'Keine Treffer. Versuche ein anderes Wort.',
-      toc: 'Inhalt', lang: 'Sprache', langLbl: 'Sprache:', theme: 'Farbschema', auto: 'Automatisch', light: 'Hell', dark: 'Dunkel', autoTitle: 'Folgt der Systemeinstellung',
+      toc: 'Inhalt', lang: 'Sprache', theme: 'Farbmodus', auto: 'Automatisch', light: 'Hell', dark: 'Dunkel', autoTitle: 'Folgt der Systemeinstellung',
       nav: 'Navigation', source: 'Quellcode auf GitHub', lic: 'MIT-Lizenz', newTab: '(öffnet in neuem Tab)', inSec: 'in' },
     'de-einfach': { html: 'de', title: 'Über den Zeitrechner (Einfache Sprache)', sub: 'Fragen, Anleitung, Datenschutz und Lizenzen in Einfacher Sprache',
       back: '← Zurück zum Zeitrechner', backHref: 'Zeitrechner.html', home: 'Startseite', skip: 'Zum Inhalt springen',
       search: 'Suchen', ph: 'Ein Wort eingeben, zum Beispiel Kalender', scope: 'Wo suchen?', all: 'Überall', faq: 'Fragen', doc: 'Anleitung',
       keys: 'Mit Enter springen Sie zum ersten Treffer. Mit Escape löschen Sie die Suche.',
       hits: function (n) { return n === 1 ? '1 Treffer gefunden' : n + ' Treffer gefunden'; }, none: 'Nichts gefunden. Probieren Sie ein anderes Wort.',
-      toc: 'Inhalt', lang: 'Sprache', langLbl: 'Sprache:', theme: 'Farbe der Seite', auto: 'Automatisch', light: 'Hell', dark: 'Dunkel', autoTitle: 'Wie bei Ihrem Gerät eingestellt',
+      toc: 'Inhalt', lang: 'Sprache', theme: 'Farbmodus', auto: 'Automatisch', light: 'Hell', dark: 'Dunkel', autoTitle: 'Wie bei Ihrem Gerät eingestellt',
       nav: 'Navigation', source: 'Quellcode bei GitHub', lic: 'MIT-Lizenz', newTab: '(öffnet in neuem Tab)', inSec: 'in' },
     'en': { html: 'en', title: 'About the Time Converter', sub: 'FAQ, documentation, privacy and licences',
       back: '← Back to the Time Converter', backHref: 'TimeConverter.html', home: 'Home', skip: 'Skip to content',
       search: 'Search help', ph: 'e.g. holidays, privacy, Excel …', scope: 'Section', all: 'Everything', faq: 'FAQ', doc: 'Documentation',
       keys: 'Enter jumps to the first result, Escape clears the search.',
       hits: function (n) { return n === 1 ? '1 result' : n + ' results'; }, none: 'No results. Try another word.',
-      toc: 'Contents', lang: 'Language', langLbl: 'Language:', theme: 'Colour scheme', auto: 'Auto', light: 'Light', dark: 'Dark', autoTitle: 'Follows the system setting',
+      toc: 'Contents', lang: 'Language', theme: 'Theme', auto: 'Auto', light: 'Light', dark: 'Dark', autoTitle: 'Follows the system setting',
       nav: 'Navigation', source: 'Source code on GitHub', lic: 'MIT License', newTab: '(opens in a new tab)', inSec: 'in' }
   };
 
@@ -1251,7 +1258,7 @@ You may fork, copy, translate and rework the Time Converter and publish versions
     $('#lnkHome').textContent = u.home; $('#topNav').setAttribute('aria-label', u.nav);
     $('#aSearchLbl').textContent = u.search; $('#aSearch').placeholder = u.ph; $('#aScopeLbl').textContent = u.scope; $('#aKeys').textContent = u.keys;
     var o = $('#aScope').options; o[0].text = u.all; o[1].text = u.faq; o[2].text = u.doc;
-    $('#tocTitle').textContent = u.toc; $('#langLegend').textContent = u.lang; $('#langLbl').textContent = u.langLbl;
+    $('#tocTitle').textContent = u.toc; $('#langLegend').textContent = u.lang;
     $('#themeLegend').textContent = u.theme; $('#thAuto').textContent = u.auto; $('#thLight').textContent = u.light; $('#thDark').textContent = u.dark;
     $('#thAuto').parentNode.title = u.autoTitle;
     $('#lnkSource').textContent = u.source; $('#licTxt').textContent = u.lic;
