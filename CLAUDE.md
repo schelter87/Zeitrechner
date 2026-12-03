@@ -1,14 +1,16 @@
 # Regeln für dieses Projekt
 
 ## Service-Worker-Version
-Bei jeder Änderung an einer HTML-Datei (`index.html`, `Zeitrechner.html`, `TimeConverter.html`), an `manifest.json` oder an den Icons in `icons/` die Konstante `VERSION` in `sw.js` hochzählen (z. B. `'v1'` → `'v2'`). Sonst bekommen installierte Apps die Änderung nicht, weil die Dateien aus dem Cache geladen werden.
+Bei jeder Änderung an einer HTML-Datei (`index.html`, `Zeitrechner.html`, `TimeConverter.html`, `about.html`), an `manifest.json` oder an den Icons in `icons/` die Konstante `VERSION` in `sw.js` hochzählen (z. B. `'v1'` → `'v2'`). Sonst bekommen installierte Apps die Änderung nicht, weil die Dateien aus dem Cache geladen werden.
 
-Die Versionsanzeige in der Fußzeile („Web v…“ in `index.html`, `Zeitrechner.html`, `TimeConverter.html`) jedes Mal auf dieselbe Zahl wie `VERSION` setzen.
+Die Versionsanzeige in der Fußzeile („Web v…“ in `index.html`, `Zeitrechner.html`, `TimeConverter.html`, `about.html`) jedes Mal auf dieselbe Zahl wie `VERSION` setzen.
 
 Neue Dateien, die offline verfügbar sein sollen, zusätzlich in die Liste `FILES` in `sw.js` eintragen.
 
 ## Windows-Programm (.exe)
 Nach jedem neuen Build (`npm run dist` in `desktop/`) die erzeugte .exe aus `desktop/dist/` zusätzlich nach `releases/` kopieren. Der Ordner `releases/` ist in der `.gitignore` eingetragen und kommt nicht ins Repository.
+
+about.html muss beim Exe-Build in desktop/copy-web.js ergänzt werden (offen).
 
 ## Google-Bestätigungsdatei
 Die Datei `googlee1adf2e0be1d8ac4.html` im Hauptverzeichnis nie löschen, umbenennen oder ändern. Sie muss für immer im Repository bleiben, sonst geht die Bestätigung in der Google Search Console verloren. Sie gehört nicht in die Liste `FILES` in `sw.js`.

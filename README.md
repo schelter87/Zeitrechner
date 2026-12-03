@@ -12,6 +12,7 @@ This repository contains the program in two languages, each as a standalone file
 | `Zeitrechner.html`   | Deutsch            |
 | `TimeConverter.html` | English            |
 | `index.html`         | Startseite / Start page |
+| `about.html`         | Über / About: FAQ, Dokumentation, Datenschutz, Lizenzen (Deutsch, Einfache Sprache, English) |
 | `manifest.json`, `sw.js`, `icons/` | PWA (App-Installation, offline) / PWA (app install, offline) |
 
 ---
@@ -40,6 +41,7 @@ Das Programm läuft komplett offline im Browser. Es muss nichts installiert werd
 - Protokoll mit Zeitstempel für beliebig viele Berechnungen
 - PDF-Export bzw. Druck des Protokolls
 - **Dunkelmodus**: Umschalter oben auf jeder Seite mit „Automatisch“ (folgt der Systemeinstellung), „Hell“ und „Dunkel“. Die Auswahl wird im Browser gespeichert und gilt auf allen Seiten. PDF-Protokoll und Druck bleiben immer hell.
+- **Über-Seite** (`about.html`, Link „ℹ️ Über“ oben): häufige Fragen, ausführliche Dokumentation, Datenschutz (alle gespeicherten Daten und wie man sie löscht), Lizenzen und Quellen – durchsuchbar und wahlweise auf Deutsch, in Einfacher Sprache oder auf Englisch (`about.html?lang=de`, `?lang=de-einfach`, `?lang=en`).
 
 ### Benutzung
 
@@ -226,6 +228,7 @@ The program runs entirely offline in your browser. No installation required.
 - Timestamped report for any number of calculations
 - PDF export / printing of the report
 - **Dark mode**: switch at the top of every page with “Auto” (follows the system setting), “Light” and “Dark”. The choice is saved in the browser and applies to all pages. The PDF report and printouts always stay light.
+- **About page** (`about.html`, link “ℹ️ About” at the top): FAQ, detailed documentation, privacy (all stored data and how to delete it), licences and sources – searchable and available in German, plain German (“Einfache Sprache”) or English (`about.html?lang=de`, `?lang=de-einfach`, `?lang=en`).
 
 ### Usage
 

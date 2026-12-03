@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Über den Zeitrechner</title>
+<meta name="theme-color" content="#2563eb">
+<meta name="description" content="Häufige Fragen, Dokumentation, Datenschutz und Lizenzen zum Zeitrechner. FAQ, documentation, privacy and licences for the Time Converter.">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script>
+  // Farbschema vor dem ersten Zeichnen setzen (kein helles Aufblitzen)
+  try {
+    var zrTheme = localStorage.getItem('zeitrechner-theme');
+    if (zrTheme === 'light' || zrTheme === 'dark') document.documentElement.setAttribute('data-theme', zrTheme);
+  } catch (e) {}
+</script>
+<script>
+  // PWA (Manifest + Service Worker) nur über http/https, nicht bei file:// oder in Electron
+  if (location.protocol === 'https:' || location.protocol === 'http:') {
+    var mf = document.createElement('link');
+    mf.rel = 'manifest'; mf.href = 'manifest.json';
+    document.head.appendChild(mf);
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('sw.js').catch(function (e) {
+          console.warn('Service Worker konnte nicht registriert werden:', e);
+        });
+      });
+    }
+  }
+</script>
+<style>
+  :root {
+    --bg: #f4f5f7; --card: #ffffff; --text: #1d2330; --muted: #636a76;
+    --accent: #2563eb; --accent-dark: #1d4ed8; --border: #e2e5ea; --hl: #eef4ff;
+    --on-accent: #ffffff; --input-bg: #ffffff; --input-border: #858c98; --shadow: rgba(0,0,0,.04);
+    --warn: #c2410c; --warn-bg: #fff7ed; --warn-border: #fdba74;
+    --mark: #fde68a; --mark-text: #1d2330;
+    color-scheme: light;
+  }
+  /* Dunkel: wenn das System dunkel ist und nicht „Hell“ gewählt wurde, oder wenn „Dunkel“ gewählt wurde */
+  @media screen and (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f1318; --card: #181d25; --text: #e5e7eb; --muted: #9ca3af;
+      --accent: #7aa7ff; --accent-dark: #a3c2ff; --border: #2c3440; --hl: #1d2a40;
+      --on-accent: #0b1220; --input-bg: #11161d; --input-border: #6b7585; --shadow: rgba(0,0,0,.4);
+      --warn: #fdba74; --warn-bg: #3a2314; --warn-border: #9a5523;
+      --mark: #a16207; --mark-text: #ffffff;
+      color-scheme: dark;
+    }
+  }
+  @media screen {
+    :root[data-theme="dark"] {
+      --bg: #0f1318; --card: #181d25; --text: #e5e7eb; --muted: #9ca3af;
+      --accent: #7aa7ff; --accent-dark: #a3c2ff; --border: #2c3440; --hl: #1d2a40;
+      --on-accent: #0b1220; --input-bg: #11161d; --input-border: #6b7585; --shadow: rgba(0,0,0,.4);
+      --warn: #fdba74; --warn-bg: #3a2314; --warn-border: #9a5523;
+      --mark: #a16207; --mark-text: #ffffff;
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-padding-top: 12px; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif; font-size: 16px; line-height: 1.55;
+    overflow-wrap: break-word;
+  }
+  body.lang-simple { font-size: 17px; line-height: 1.65; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 24px 16px 48px; }
+  a { color: var(--accent); }
+  a:hover { color: var(--accent-dark); }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  .skip { position: absolute; left: 8px; top: -100px; z-index: 10; padding: 8px 14px; border-radius: 8px; background: var(--accent); color: var(--on-accent); font-weight: 600; text-decoration: none; }
+  .skip:focus { top: 8px; color: var(--on-accent); }
+
+  /* Kopfzeile wie im Zeitrechner */
+  .top-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px 14px; margin-bottom: 12px; }
+  .top-nav { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 14px; margin-left: auto; }
+  .top-nav a { color: var(--muted); text-decoration: none; }
+  .top-nav a:hover { color: var(--accent); text-decoration: underline; }
+  .switch { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 2px; border: 1px solid var(--input-border); border-radius: 999px; background: var(--card); margin: 0; min-width: 0; max-width: 100%; }
+  .switch legend { padding: 0; }
+  .switch label { position: relative; display: block; margin: 0; cursor: pointer; }
+  .switch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; opacity: 0; cursor: pointer; }
+  .switch span { display: block; padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+  .switch label:hover span { color: var(--text); }
+  .switch input:checked + span { background: var(--accent); color: var(--on-accent); }
+  .switch input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .lang-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 14px; }
+  .lang-row .lbl { font-size: 13px; color: var(--muted); font-weight: 600; }
+
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 22px 24px; box-shadow: 0 1px 3px var(--shadow); margin-bottom: 18px; min-width: 0; }
+  h1 { margin: 0 0 4px; font-size: 28px; line-height: 1.25; }
+  .sub { margin: 0 0 16px; color: var(--muted); }
+  h2 { font-size: 22px; margin: 0 0 12px; line-height: 1.3; }
+  h3 { font-size: 18px; margin: 20px 0 8px; line-height: 1.35; }
+  p, ul, ol, table, .note { margin: 0 0 12px; }
+  ul, ol { padding-left: 22px; }
+  li { margin: 3px 0; }
+  code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .92em; background: var(--hl); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+  kbd { font-family: Consolas, "Cascadia Mono", monospace; font-size: .88em; border: 1px solid var(--input-border); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; background: var(--card); white-space: nowrap; }
+  a { overflow-wrap: anywhere; }
+  .note { border-left: 4px solid var(--warn-border); background: var(--warn-bg); padding: 10px 14px; border-radius: 0 8px 8px 0; }
+  .note p:last-child { margin-bottom: 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; vertical-align: top; padding: 7px 8px; border-bottom: 1px solid var(--border); }
+  th { font-size: 12px; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); }
+  td code { word-break: break-all; }
+  mark { background: var(--mark); color: var(--mark-text); border-radius: 2px; padding: 0 1px; }
+
+  /* Suche */
+  .search-row { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: flex-end; }
+  .search-row .field { flex: 1 1 260px; min-width: 0; }
+  .search-row .field.scope { flex: 0 1 200px; }
+  label.lb { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+  input[type="search"], select {
+    width: 100%; max-width: 100%; font: inherit; font-size: 16px; /* mind. 16 px: kein Hineinzoomen auf dem iPhone */
+    padding: 9px 11px; border: 1px solid var(--input-border); border-radius: 8px; background: var(--input-bg); color: var(--text);
+  }
+  input[type="search"]:focus, select:focus { outline: 3px solid var(--accent); outline-offset: 1px; }
+  .count { margin: 10px 0 0; font-weight: 600; min-height: 1.5em; }
+  .hits { margin: 6px 0 0; padding-left: 22px; }
+  .hits:empty { display: none; }
+  .hits .in { color: var(--muted); font-size: 14px; }
+
+  /* Inhaltsverzeichnis */
+  .toc ol { margin: 0; padding-left: 22px; }
+  .toc ul { margin: 2px 0 6px; padding-left: 18px; font-size: 15px; }
+  .toc a { text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+
+  /* Abschnitte */
+  .asec h2[tabindex], .ablock h3[tabindex] { outline-offset: 4px; }
+  .ablock { border-top: 1px solid var(--border); padding-top: 4px; }
+  .asec > h2 + .ablock, .asec > .intro + .ablock { border-top: 0; }
+  details.faq { border: 1px solid var(--border); border-radius: 8px; padding: 0 14px; margin: 8px 0; }
+  details.faq > summary { cursor: pointer; padding: 10px 0; list-style-position: outside; margin-left: 18px; }
+  details.faq > summary h3 { display: inline; font-size: 17px; margin: 0; }
+  details.faq[open] > summary { border-bottom: 1px solid var(--border); margin-bottom: 10px; }
+  .ext { font-size: .85em; }
+
+  footer { text-align: center; font-size: 13px; color: var(--muted); margin-top: 8px; }
+  footer a { color: var(--muted); }
+  footer a:hover { color: var(--accent); }
+  footer .license { margin: 6px 0 0; font-size: 12px; }
+
+  @media (max-width: 480px) {
+    .wrap { padding: 16px 10px 40px; }
+    .card { padding: 18px 14px; }
+    h1 { font-size: 24px; }
+    h2 { font-size: 20px; }
+    details.faq { padding: 0 10px; }
+    th, td { padding: 6px 4px; }
+    .top-nav { margin-left: 0; }
+  }
+
+  /* Druck: nur Inhalt, alles aufgeklappt, immer hell */
+  @media print {
+    body { background: #fff; color: #000; font-size: 11pt; }
+    .no-print, .skip { display: none !important; }
+    .wrap { max-width: none; padding: 0; }
+    .card { border: 0; box-shadow: none; padding: 0; margin: 0 0 12pt; }
+    a { color: #000; }
+    a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 9pt; color: #444; }
+    .ext { display: none; }
+    details.faq { border: 0; padding: 0; break-inside: avoid; }
+    details.faq > summary { list-style: none; margin-left: 0; }
+    details.faq > summary::-webkit-details-marker { display: none; }
+    h2 { break-after: avoid; }
+    h3 { break-after: avoid; }
+    mark { background: none; color: inherit; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#content" id="skipLink">Zum Inhalt springen</a>
+<div class="wrap">
+  <div class="top-bar no-print">
+    <fieldset class="switch" id="themeSwitch">
+      <legend class="sr-only" id="themeLegend">Farbschema</legend>
+      <label><input type="radio" name="theme" value="auto" checked><span id="thAuto">Automatisch</span></label>
+      <label><input type="radio" name="theme" value="light"><span id="thLight">Hell</span></label>
+      <label><input type="radio" name="theme" value="dark"><span id="thDark">Dunkel</span></label>
+    </fieldset>
+    <nav class="top-nav" id="topNav" aria-label="Navigation">
+      <a href="Zeitrechner.html" id="lnkBack">← Zurück zum Zeitrechner</a>
+      <a href="index.html" id="lnkHome">Startseite</a>
+    </nav>
+  </div>
+
+  <fieldset class="lang-row no-print" style="border:0;padding:0">
+    <legend class="sr-only" id="langLegend">Sprache</legend>
+    <span class="lbl" aria-hidden="true" id="langLbl">Sprache:</span>
+    <span class="switch">
+      <label><input type="radio" name="alang" value="de"><span lang="de">Deutsch</span></label>
+      <label><input type="radio" name="alang" value="de-einfach"><span lang="de">Einfache Sprache</span></label>
+      <label><input type="radio" name="alang" value="en"><span lang="en">English</span></label>
+    </span>
+  </fieldset>
+
+  <header class="card">
+    <h1 id="aTitle">Über den Zeitrechner</h1>
+    <p class="sub" id="aSub">Häufige Fragen, Dokumentation, Datenschutz und Lizenzen</p>
+    <div class="no-print" role="search" id="searchBox">
+      <div class="search-row">
+        <div class="field">
+          <label class="lb" for="aSearch" id="aSearchLbl">Hilfe durchsuchen</label>
+          <input type="search" id="aSearch" autocomplete="off" spellcheck="false" aria-describedby="aCount aKeys">
+        </div>
+        <div class="field scope">
+          <label class="lb" for="aScope" id="aScopeLbl">Bereich</label>
+          <select id="aScope">
+            <option value="all">Alles</option>
+            <option value="faq">FAQ</option>
+            <option value="doc">Dokumentation</option>
+          </select>
+        </div>
+      </div>
+      <p class="sr-only" id="aKeys">Enter springt zum ersten Treffer, Escape leert die Suche.</p>
+      <p class="count" id="aCount" role="status" aria-live="polite" aria-atomic="true"></p>
+      <ol class="hits" id="aHits" aria-labelledby="aCount"></ol>
+    </div>
+  </header>
+
+  <nav class="card toc no-print" aria-labelledby="tocTitle">
+    <h2 id="tocTitle">Inhalt</h2>
+    <ol id="toc"></ol>
+  </nav>
+
+  <main id="content" tabindex="-1">
+    <div id="aBody"></div>
+    <noscript><div class="card"><p>Diese Seite braucht JavaScript für Sprachwahl und Suche. Die wichtigsten Infos stehen auch in der README auf GitHub: https://github.com/schelter87/Zeitrechner</p><p lang="en">This page needs JavaScript for language selection and search. The most important information is also in the README on GitHub: https://github.com/schelter87/Zeitrechner</p></div></noscript>
+  </main>
+
+  <footer>
+    <a href="https://github.com/schelter87/Zeitrechner" target="_blank" rel="noopener" id="lnkSource">Quellcode auf GitHub</a>
+    <p class="license"><a href="https://github.com/schelter87/Zeitrechner/blob/main/LICENSE" target="_blank" rel="noopener"><span id="licTxt">MIT-Lizenz</span> · © 2026 schelter87</a><span class="web-ver" hidden> · Web v17</span><script>if (/^https?:$/.test(location.protocol)) document.currentScript.previousElementSibling.hidden = false;</script></p>
+  </footer>
+</div>
+
+<!-- =====================================================================
+     Inhalte. Format: "# Abschnitt {#id}", "## Unterabschnitt {#id}",
+     "### FAQ-Frage {#id}" (nur im Abschnitt #faq). Darunter Absätze,
+     Listen ("- ", "1. "), Tabellen ("| … |"), Hinweise ("> ").
+     Inline: **fett**, `Code`, [[Taste]], [Text](Adresse).
+     Alle drei Sprachen müssen dieselben ids in derselben Reihenfolge haben.
+     ===================================================================== -->
+
+<script type="text/plain" id="md-de">
+# Kurz vorgestellt {#intro}
+Der **Zeitrechner** rechnet Zeiteinheiten, Arbeitszeiten und Sozialversicherungstage um. Dazu gehören ein Taschenrechner, ein Kalender mit Feiertagen, Schulferien und eigenen Einträgen, eine Uhr und ein Protokoll zum Speichern als PDF, Excel oder CSV.
+
+Das Programm läuft vollständig im Browser, ohne Anmeldung und ohne eigenen Server. Es gibt zwei Sprachfassungen: [Zeitrechner (Deutsch)](Zeitrechner.html) und [Time Converter (English)](TimeConverter.html). Online steht es unter [schelter87.github.io/Zeitrechner](https://schelter87.github.io/Zeitrechner/), der Quellcode unter [github.com/schelter87/Zeitrechner](https://github.com/schelter87/Zeitrechner).
+
+# Häufige Fragen (FAQ) {#faq}
+### Was kann der Zeitrechner? {#q-what}
+Er rechnet Zeiteinheiten von Millisekunden bis Jahrhunderte um, wandelt Arbeitszeiten zwischen Dezimalstunden und Stunden:Minuten um, rechnet Wochen- in Monatsstunden um und zählt Sozialversicherungstage (SV-Tage). Dazu kommen ein Taschenrechner (einfach und wissenschaftlich), ein Kalender mit Feiertagen, Schulferien, besonderen Tagen und eigenen Einträgen, eine Uhr und ein Protokoll, das sich als PDF, Excel oder CSV speichern lässt. Alle Einzelheiten stehen in der [Dokumentation](#doc).
+
+### Kostet er etwas, und brauche ich ein Konto? {#q-cost}
+Nein. Der Zeitrechner ist kostenlos und quelloffen (MIT-Lizenz). Es gibt keine Anmeldung, kein Konto, keine Werbung und keine kostenpflichtigen Zusatzfunktionen.
+
+### Funktioniert er ohne Internet? {#q-offline}
+Ja. Alle Berechnungen, der Kalender mit Feiertagen und Schulferien und die Uhr laufen vollständig auf deinem Gerät. Die Webseite braucht das Internet nur beim ersten Aufruf. Als installierte App (siehe [Als App installieren](#d-app)) oder als [Windows-Programm](#d-exe) läuft sie danach ganz ohne Verbindung. Auch die HTML-Datei per Doppelklick funktioniert offline.
+
+### Werden meine Eingaben oder Termine irgendwohin gesendet? {#q-send}
+Nein. Der Zeitrechner hat keinen eigenen Server und schickt keine Daten weg: keine Cookies, kein Tracking, keine Statistik und keine Anfragen an fremde Adressen. Nur beim Laden der Webseite selbst verarbeitet GitHub als Anbieter technische Zugriffsdaten – mehr dazu unter [Datenschutz](#privacy).
+
+### Wo werden meine Daten gespeichert, und wie lösche ich sie? {#q-storage}
+Einstellungen und eigene Kalendereinträge liegen nur im lokalen Speicher (localStorage) des Browsers auf diesem Gerät. Die vollständige Liste steht unter [Was gespeichert wird](#p-storage), die Schritte zum Löschen unter [Daten löschen](#p-delete). Exportiere eigene Kalendereinträge vorher als .ics-Datei, wenn du sie behalten willst.
+
+### Warum ist mein Protokoll nach dem Neuladen weg? {#q-log}
+Das Protokoll wird absichtlich nicht gespeichert. Es besteht nur, solange die Seite geöffnet ist. Speichere es deshalb vorher als PDF, Excel oder CSV (siehe [Export](#d-export)).
+
+### Wie speichere ich das Protokoll als PDF, Excel oder CSV? {#q-export}
+- **PDF:** „📄 PDF-Protokoll erstellen / Drucken“ wählen und im Druckdialog als Ziel „Als PDF speichern“ bzw. „Microsoft Print to PDF“ einstellen.
+- **Excel:** „📊 Excel (.xlsx)“ lädt eine Excel-Datei herunter.
+- **CSV:** „📄 CSV“ lädt eine Textdatei mit Semikolon als Trennzeichen und Dezimalkomma herunter, passend für ein deutsches Excel.
+
+Ist das Protokoll leer, wird vorher automatisch die aktuelle Umrechnung übernommen.
+
+### Was ist der Unterschied zwischen 4,25 und 4:15 Stunden? {#q-hours}
+Beides ist dieselbe Zeit. `4,25` sind **Dezimalstunden** (eine Viertelstunde = 0,25), `4:15` sind **Stunden:Minuten**. Verwechslungsgefahr besteht bei `4,15`: Als Dezimalstunden sind das 4 Std 9 Min, als Stunden,Minuten aber 4 Std 15 Min. Der Bereich „Arbeitszeit / Gleitzeit“ zeigt deshalb an, wie die Eingabe gelesen wurde, und bietet „Meintest du …?“ an. Tipp: Mit Doppelpunkt eingeben, dann ist es eindeutig.
+
+### Was sind Industrieminuten, und brauche ich sie? {#q-industrial}
+Bei Industrieminuten hat eine Stunde 100 statt 60 Minuten; 4:15 Std sind also 425 Industrieminuten. Sie werden in der Fertigung, bei Akkordarbeit und bei Zeitstudien nach REFA verwendet. Für Gleitzeitkonten und Lohnzettel brauchst du sie in der Regel nicht. Deshalb sind sie als „Sonderfall“ gekennzeichnet.
+
+### Wie werden SV-Tage berechnet? {#q-sv}
+Nach § 1 der Beitragsverfahrensverordnung: Ein vollständig versicherter Kalendermonat ohne Fehlzeit zählt 30 Tage, auch der Februar und Monate mit 31 Tagen. Alle anderen Monate zählen die tatsächlich versicherten Kalendertage. Fehlzeiten ohne Entgelt werden abgezogen, Überschneidungen nur einmal. Beispiel: 15.08.–31.12.2026 = 17 + 30 + 30 + 30 + 30 = 137 SV-Tage. Es ist eine vereinfachte Berechnung ohne Gewähr und keine Rechts- oder Lohnabrechnungsberatung.
+
+### Warum ergibt 0,1 + 0,2 im Rechner genau 0,3? {#q-precision}
+Viele Programme rechnen intern mit Binärzahlen und zeigen dann 0,30000000000000004. Der Rechner im Zeitrechner rechnet die Grundrechenarten mit exakten Dezimalzahlen und zeigt höchstens 12 gültige Stellen. Bei Wurzeln, Winkelfunktionen und Logarithmen wird – wie bei jedem Taschenrechner – gerundet.
+
+### Warum zeigt der Kalender keine Feiertage oder Schulferien für meine Region? {#q-region}
+Der Kalender kennt Deutschland, Österreich und die Schweiz. Die Vorauswahl des Landes kommt aus der Zeitzone des Geräts, ohne Standortabfrage. Das Bundesland bzw. den Kanton wählst du einmal unter „Region & Anzeige“. Prüfe dort auch, ob die Arten „Feiertage“ und „Schulferien“ eingeschaltet sind. Ohne passende Region zeigt der Kalender nur die besonderen Tage.
+
+### Wie aktuell sind die Schulferien, und wie verlässlich sind die Angaben? {#q-school}
+Die Schulferien stammen von OpenHolidays, **Datenstand 13.04.2026**. Sie reichen in Deutschland ab 2012, in Österreich ab 2017 und in der Schweiz ab 2020, jeweils so weit Daten vorliegen. Vorläufige Termine sind gekennzeichnet. Für Zeiträume ohne Daten zeigt der Kalender einen Hinweis. Die Feiertage werden ab 1990 aus Regeln berechnet. Alle Angaben sind ohne Gewähr: In der Schweiz und bei Feiertagen, die nur in Teilen eines Landes gelten, kann es je nach Gemeinde Abweichungen geben. Verbindlich sind die Angaben der Länder und Kantone.
+
+### Wie sichere ich meine eigenen Kalendereinträge oder übertrage sie auf ein anderes Gerät? {#q-backup}
+Im Kalender „⤓ Exportieren (.ics)“ wählen. Die Datei enthält alle eigenen Einträge im Standardformat iCalendar. Auf dem anderen Gerät oder in einem anderen Browser liest du sie mit „⤒ Importieren (.ics)“ ein. Die Datei lässt sich auch in Outlook, Google Kalender oder Apple Kalender öffnen. Der Kalender zeigt „Letzte Sicherung: …“ und erinnert nach 30 Tagen ohne Export, wenn sich etwas geändert hat.
+
+### Warum sind meine Einträge auf dem iPhone verschwunden? {#q-iphone}
+Safari auf iPhone, iPad und Mac kann Website-Daten löschen, wenn eine Seite **7 Tage** nicht geöffnet wurde. Das betrifft auch die eigenen Kalendereinträge. Abhilfe: den Zeitrechner als App auf dem Home-Bildschirm nutzen (Teilen ⬆️ → „Zum Home-Bildschirm“), am Mac über Ablage → „Zum Dock hinzufügen“, und regelmäßig als .ics exportieren. Gelöschte Einträge lassen sich nur aus einem Export wiederherstellen.
+
+### Warum sehe ich in der Exe, im Browser und in der App verschiedene Einträge? {#q-separate}
+Der Speicher eines Browsers gehört immer zu einer Adresse und zu einem Programm. Die Webseite, die HTML-Datei per Doppelklick und das Windows-Programm haben deshalb jeweils eigene Einträge und Einstellungen, ebenso jeder Browser für sich. Eine aus Edge oder Chrome installierte App teilt sich den Speicher mit der Webseite in diesem Browser; auf dem iPhone hat die App auf dem Home-Bildschirm einen eigenen Speicher. Übertragen lassen sich Einträge per .ics-Export und -Import.
+
+### Warum warnt Windows beim Start der .exe (SmartScreen)? {#q-smartscreen}
+Die .exe ist nicht digital signiert. Windows SmartScreen zeigt bei unsignierten Programmen „Der Computer wurde durch Windows geschützt“. Über „Weitere Informationen“ → „Trotzdem ausführen“ startet das Programm. Führe nur eine .exe aus, die du aus einer vertrauenswürdigen Quelle hast oder selbst gebaut hast.
+
+### Darf ich den Zeitrechner kopieren, verändern oder weitergeben? {#q-fork}
+Ja, ausdrücklich. Der Code steht unter der MIT-Lizenz. Die einzige Bedingung: Copyright-Hinweis und Lizenztext müssen mitgegeben werden. Die Schulferien-Daten stehen unter der ODbL und behalten diese Lizenz; Quelle und Lizenz müssen also auch in Kopien genannt werden. Mehr dazu unter [Forken und Weiterentwickeln](#fork).
+
+### Wie melde ich einen Fehler oder mache einen Vorschlag? {#q-issues}
+Über die [Issues auf GitHub](https://github.com/schelter87/Zeitrechner/issues). Dafür ist ein (kostenloses) GitHub-Konto nötig. Issues sind öffentlich sichtbar – schreibe deshalb keine persönlichen Daten hinein, also keine Namen, Adressen, Kalendereinträge oder Gehaltsangaben. Hilfreich sind: Was hast du gemacht, was hast du erwartet, was ist passiert, welcher Browser bzw. welches Gerät, und die Versionsnummer („Web v…“ unten auf der Seite).
+
+# Dokumentation {#doc}
+## Zeiteinheiten umrechnen {#d-convert}
+1. Einen **Wert** eingeben. Dezimalzahlen dürfen ein Komma oder einen Punkt haben, z. B. `12,5`.
+2. Die **Einheit** des Werts wählen: Millisekunden, Sekunden, Minuten, Stunden, Tage, Wochen, Monate, Jahre, Jahrzehnte oder Jahrhunderte.
+3. Die Tabelle zeigt schon beim Tippen alle umgerechneten Werte; die Ausgangseinheit ist farbig hervorgehoben. Darunter steht eine lesbare Darstellung, z. B. „1 Jahr, 5 Tage, 3 Stunden“.
+4. Mit „+ Ins Protokoll“ oder [[Enter]] die Berechnung ins Protokoll übernehmen.
+
+Einstellungen: **Jahreslänge** 365,25 Tage (Durchschnitt mit Schaltjahren, Standard), 365 Tage oder 365,2425 Tage (gregorianischer Kalender) sowie **Nachkommastellen** von 0 bis 10. Ein Monat wird als 1/12 Jahr gerechnet und hängt damit von der Jahreslänge ab.
+
+## Arbeitszeit / Gleitzeit {#d-worktime}
+Dieser Bereich rechnet Stundenwerte zwischen Dezimalstunden und Stunden:Minuten um, wie sie bei Zeiterfassung und Gleitzeitkonten üblich sind.
+
+- **Eingabe:** z. B. `4,25`, `4:15` oder `-1:30`. Negative Werte stehen für Minusstunden.
+- **Umschalter:** legt fest, wie eine Eingabe mit Komma gemeint ist – **Dezimalstunden** (`4,25` = 4 Std 15 Min) oder **Stunden,Minuten** (`4,15` = 4 Std 15 Min; Minuten zweistellig, höchstens 59). Eine Eingabe mit Doppelpunkt ist immer Stunden:Minuten.
+- **„Gelesen als: …“** steht direkt unter dem Feld. Ergibt die andere Schreibweise einen anderen Wert oder ist die Eingabe ungültig, erscheint ein Link „Meintest du …?“, der in den anderen Modus wechselt.
+- **Ergebnis** in beiden Schreibweisen, z. B. „4:15 Std“ und „4,25 Dezimalstunden“, mit dem Hinweis Plusstunden, Minusstunden oder ausgeglichen. Werte, die keine vollen Minuten ergeben, werden auf Minuten gerundet; das wird angezeigt.
+- **Zusatzwerte:** Minuten gesamt; **Arbeitstage** bezogen auf die Sollzeit pro Tag (Standard `8:00`, wird im Browser gespeichert); **Industrieminuten** (Stunde = 100 Minuten, als „Sonderfall“ markiert, z. B. für REFA-Zeitstudien).
+- Mit „+ Ins Protokoll“ oder [[Enter]] übernehmen; die Zusatzwerte kommen mit ins Protokoll.
+
+## Wochenstunden → Monatsstunden {#d-monthly}
+Unten im Bereich Arbeitszeit lässt sich die vertragliche Wochenarbeitszeit in durchschnittliche Monatsstunden umrechnen. Eingabe z. B. `40`, `38,5` oder `38:30`. Gerechnet wird mit dem Faktor **13/3** (13 Wochen = 3 Monate): 40 Std/Woche ergeben `173,33` bzw. `173:20` Std/Monat. Je nach Tarif oder Lohnprogramm wird teils mit 4,35 gerechnet.
+
+## Sozialversicherungstage (SV-Tage) {#d-sv}
+1. **Beschäftigungszeitraum** von–bis eingeben.
+2. Optional **Fehlzeiten ohne Entgelt** (z. B. Krankengeld, unbezahlter Urlaub) mit „+ Fehlzeit hinzufügen“ eintragen; „Entfernen“ löscht eine Fehlzeit.
+3. Die Tabelle zeigt je Monat die Kalendertage, die SV-Tage und ob es ein voller Monat oder ein Teilmonat ist, darunter die Summe.
+4. Mit „+ Ins Protokoll“ übernehmen.
+
+Regel nach § 1 Beitragsverfahrensverordnung: Ein komplett versicherter Kalendermonat ohne Fehlzeit zählt 30 SV-Tage, jeder andere Monat die tatsächlich versicherten Kalendertage. Fehlzeiten außerhalb des Zeitraums werden ignoriert, Überschneidungen nur einmal gezählt. Vereinfachte Berechnung ohne Gewähr.
+
+## Protokoll {#d-log}
+Jede übernommene Berechnung landet mit Zeitstempel im Protokoll – aus dem Zeitrechner, der Arbeitszeit, den Monatsstunden und den SV-Tagen. „Protokoll leeren“ löscht alle Einträge. Das Protokoll wird **nicht gespeichert** und ist nach dem Schließen oder Neuladen der Seite weg.
+
+## Export: PDF, Excel, CSV {#d-export}
+- **„📄 PDF-Protokoll erstellen / Drucken“** öffnet den Druckdialog. Für eine PDF-Datei als Ziel „Als PDF speichern“ bzw. „Microsoft Print to PDF“ wählen. Gedruckt wird nur das Protokoll mit Erstellungsdatum, ohne Eingabefelder, Rechner und Kalender; der Druck ist immer hell.
+- **„📊 Excel (.xlsx)“** lädt die Datei `Zeitrechner-Protokoll-….xlsx` herunter. Die Nummer und reine Zahlenwerte sind echte Zahlen, Werte wie „173:20“ bleiben Text.
+- **„📄 CSV“** lädt eine CSV-Datei mit Semikolon und Dezimalkomma (UTF-8 mit BOM) herunter.
+
+Die Dateien werden direkt im Browser erzeugt, ohne Bibliothek und ohne Server. Ist das Protokoll leer, wird vorher die aktuelle Umrechnung übernommen.
+
+## Taschenrechner {#d-calc}
+Der Knopf **„🧮 Rechner“** steht neben den Überschriften (am Handy nur das Symbol). Alle Knöpfe öffnen denselben Rechner – am PC als Fenster, am Handy als Leiste von unten. Schließen mit ×, [[Esc]] oder einem Tipp außerhalb.
+
+- **Einfach:** Ziffern, Komma, + − × ÷, %, ± , CE, C, ⌫ und =.
+- **Wissenschaftlich** zusätzlich: Klammern, x², xʸ, √x, ʸ√x, 1/x, n!, |x|, sin, cos, tan, log, ln, π, e, EE (× 10ⁿ), Ans (letztes Ergebnis) und DEG/RAD. Über **2nd**: x³, ∛x, sin⁻¹, cos⁻¹, tan⁻¹, 10ˣ und eˣ.
+- **Punkt vor Strich**; Grundrechenarten exakt mit Dezimalzahlen; höchstens 12 gültige Stellen.
+- **Prozent** wie am Taschenrechner: 200 + 10 % = 220, 200 − 10 % = 180, 200 × 10 % = 20.
+- **Zeitwerte** mit Doppelpunkt, z. B. `7:48 × 5` = 39, dazu „≙ 39:00 Std“.
+- **„→ In … übernehmen“** setzt das Ergebnis ins Feld „Wert“, „Stunden“ bzw. „Wochenarbeitszeit“. **„↓ Feldwert holen“** lädt den Feldwert in den Rechner.
+- Modus (Einfach/Wissenschaftlich) und DEG/RAD werden im Browser gespeichert. Der Rechner erscheint nicht im Druck.
+
+## Kalender {#d-calendar}
+Der Knopf **„📅 Kalender“** steht oben rechts neben der Uhr. Er öffnet eine Monatsansicht mit Kalenderwochen (ISO 8601, Wochenbeginn Montag). Monat und Jahr wechselst du mit ‹ › oder den Auswahllisten (1900–2100), „Heute“ springt zum aktuellen Tag. Ein Klick auf einen Tag zeigt darunter, was an diesem Tag ist.
+
+Arten, jeweils mit eigener Markierung in der Legende und einzeln ein- und ausschaltbar:
+- **Gesetzliche Feiertage** für Deutschland (16 Länder), Österreich (9 Bundesländer) und die Schweiz (26 Kantone), berechnet ab 1990 mit Änderungen wie Buß- und Bettag, Reformationstag, Frauentag und Weltkindertag. Feiertage, die nur in Teilen gelten, sind als „nur teilweise“ markiert, österreichische Landespatrone als „Landesfeiertag, schulfrei“.
+- **Einmalige Feiertage** mit Quelle: Reformationstag 31.10.2017 (bundesweit) sowie in Berlin 08.05.2020, 08.05.2025 und 17.06.2028.
+- **Schulferien** je Bundesland bzw. Kanton (Deutschland ab 2012, Österreich ab 2017, Schweiz ab 2020, Datenstand 13.04.2026). In einigen Kantonen sowie in Mecklenburg-Vorpommern und Schleswig-Holstein lässt sich die Schulart bzw. das Gebiet wählen.
+- **Besondere Tage** (keine freien Tage): Valentinstag, Weiberfastnacht, Rosenmontag, Aschermittwoch, Zeitumstellung, Muttertag, Vatertag, Halloween, 1.–4. Advent, Nikolaus, Heiligabend, Silvester.
+- **Eigene Einträge** (siehe nächster Abschnitt).
+
+**Region:** ohne Standortabfrage und ohne Internet. Das Land wird aus der Zeitzone des Geräts vorgewählt; Bundesland bzw. Kanton wählst du einmal unter „Region & Anzeige“. Region, Variante und eingeschaltete Arten werden im Browser gespeichert. Angaben ohne Gewähr; der Kalender erscheint nicht im Druck.
+
+## Eigene Einträge und .ics {#d-own}
+- **Anlegen** mit „+ Eintrag“ oder „+ Eintrag an diesem Tag“: Titel, ein Tag oder Zeitraum, ganztägig oder mit Uhrzeit, Notiz und eine von 6 Kategorien (Standard, Arbeit, Privat, Geburtstag, Urlaub, Wichtig). Bearbeiten mit ✎, löschen mit 🗑.
+- **Wiederholung:** täglich, wöchentlich, monatlich oder jährlich, wahlweise „alle N“ und mit Enddatum. Monatlich am 31. fällt in kürzeren Monaten aus, jährlich am 29.02. erscheint nur in Schaltjahren. Bei Serien lässt sich ein einzelner Termin löschen. Bei Geburtstagen steht das Alter dabei.
+- **„⤓ Exportieren (.ics)“** speichert alle eigenen Einträge als iCalendar-Datei (RFC 5545), lesbar z. B. in Outlook, Google Kalender und Apple Kalender. Termine mit Uhrzeit werden mit Zeitzone gespeichert.
+- **„⤒ Importieren (.ics)“** liest solche Dateien ein. Termine mit derselben UID werden aktualisiert, wenn die importierte Fassung neuer ist, sonst übersprungen. Nicht unterstützte Wiederholungsregeln werden als Einzeltermin übernommen; am Ende steht ein Bericht.
+- **„Alle löschen …“** fragt vorher nach und lässt sich bis zum Schließen des Kalenders rückgängig machen.
+
+> **Wichtig:** Eigene Einträge liegen nur im Speicher dieses Browsers auf diesem Gerät. Bitte regelmäßig exportieren. Der Kalender zeigt „Letzte Sicherung: …“ und erinnert nach 30 Tagen ohne Export, wenn sich etwas geändert hat. Auf iPhone und iPad siehe [den Hinweis zu den 7 Tagen](#p-iphone).
+
+## Uhr {#d-clock}
+Oben rechts zeigt eine Uhr Wochentag, Datum und Uhrzeit mit Sekunden sowie die Zeitzone (z. B. `Europe/Berlin · MEZ (UTC+01:00)`). Sie nutzt nur die Gerätezeit, braucht kein Internet und wird für Bildschirmleser nicht jede Sekunde vorgelesen. Sie erscheint nicht im Druck.
+
+## Hell und Dunkel {#d-theme}
+Oben auf jeder Seite gibt es den Umschalter **Automatisch / Hell / Dunkel**. „Automatisch“ folgt der Systemeinstellung. Die Wahl wird im Browser gespeichert und gilt auf allen Seiten, auch auf dieser. PDF-Protokoll und Druck bleiben immer hell.
+
+## Als App installieren und offline nutzen {#d-app}
+Die Online-Fassung lässt sich als App installieren (PWA). Sie bekommt ein eigenes Fenster und ein Symbol und funktioniert nach dem ersten Aufruf **ohne Internet**.
+- **Edge (Windows):** in der Adressleiste auf „App verfügbar – Zeitrechner installieren“ klicken oder Menü „…“ → „Apps“ → „Zeitrechner installieren“.
+- **Chrome (Windows, macOS, Linux):** Installationssymbol rechts in der Adressleiste oder Menü „⋮“ → „Streamen, speichern und teilen“ → „Seite als App installieren …“.
+- **Android (Chrome):** Menü „⋮“ → „Zum Startbildschirm hinzufügen“ bzw. „App installieren“.
+- **iPhone/iPad (Safari):** Teilen ⬆️ → „Zum Home-Bildschirm“ → „Hinzufügen“.
+
+Updates werden automatisch geladen, sobald das Gerät online ist, und sind ab dem nächsten Öffnen aktiv. Die Versionsnummer steht unten auf jeder Seite („Web v…“). Installation und Offline-Speicher gibt es nur über `https://`; beim Öffnen der HTML-Datei per Doppelklick (`file://`) läuft alles, aber ohne App-Funktionen.
+
+## Windows-Programm (.exe) {#d-exe}
+Es gibt eine **portable .exe** für Windows: herunterladen, doppelklicken, fertig – ohne Installation. Sie läuft komplett offline in einem eigenen Fenster; Links zu externen Seiten öffnen sich im normalen Browser. Für ein PDF im Druckdialog „Microsoft Print to PDF“ wählen. Weil die .exe nicht signiert ist, kann beim ersten Start eine SmartScreen-Warnung erscheinen (siehe [FAQ](#q-smartscreen)).
+
+Selbst bauen (benötigt Node.js): im Ordner `desktop` die Befehle `npm install` und `npm run dist` ausführen. Die fertige Datei liegt dann unter `desktop/dist/`.
+
+## Tastaturbedienung {#d-keys}
+- **Zeitrechner und Arbeitszeit:** [[Enter]] übernimmt ins Protokoll.
+- **Rechner:** Ziffern, `,` bzw. `.`, `+ - * / ^ ( ) % : !`, [[Enter]] oder `=` rechnet, [[Rücktaste]] löscht ein Zeichen, [[Entf]] die Eingabe, [[Esc]] schließt; Pfeiltasten bewegen im Tastenfeld.
+- **Kalender:** Pfeiltasten (Tag/Woche), [[Bild↑]]/[[Bild↓]] (Monat, mit [[Umschalt]]: Jahr), [[Pos1]]/[[Ende]] (Wochenanfang/-ende), [[Esc]] schließt.
+- **Diese Seite:** Alles ist mit [[Tab]] erreichbar. In der Suche springt [[Enter]] zum ersten Treffer, [[Esc]] leert die Suche.
+
+# Datenschutz {#privacy}
+## Kurz gesagt {#p-summary}
+- Kein eigener Server: Der Zeitrechner besteht nur aus Dateien, die dein Browser lädt und ausführt.
+- Keine Cookies, kein Tracking, keine Statistik, keine Werbung.
+- Keine externen Anfragen zur Laufzeit: keine Schriften, Skripte oder Daten von fremden Adressen. Links zu anderen Seiten werden nur geöffnet, wenn du sie anklickst.
+- Alle Daten bleiben im Browser auf deinem Gerät.
+
+## Was gespeichert wird {#p-storage}
+Diese Schlüssel legt der Zeitrechner im lokalen Speicher (localStorage) des Browsers an:
+
+| Schlüssel | Zweck |
+|---|---|
+| `zeitrechner-theme` | Farbschema: Automatisch, Hell oder Dunkel |
+| `zeitrechner-sollzeit` | Sollzeit pro Tag für „Arbeitstage“ |
+| `zeitrechner-calc-mode` | Rechner einfach oder wissenschaftlich |
+| `zeitrechner-calc-angle` | Winkelmaß DEG oder RAD |
+| `zeitrechner-cal-region` | Land und Bundesland bzw. Kanton im Kalender |
+| `zeitrechner-cal-variant` | Schulart bzw. Gebiet für die Schulferien |
+| `zeitrechner-cal-kinds` | welche Arten im Kalender eingeschaltet sind |
+| `zeitrechner-cal-events` | deine eigenen Kalendereinträge |
+| `zeitrechner-cal-backup` | Zeitpunkt der letzten Sicherung und Zahl der Änderungen seitdem |
+| `zeitrechner-cal-applehint` | ob der Safari-Hinweis bestätigt wurde |
+| `zeitrechner-cal-persist` | ob der Browser schon um dauerhaften Speicher gebeten wurde |
+| `zeitrechner-cal-test` | kurzer Test, ob Speichern möglich ist; wird sofort wieder gelöscht |
+| `zeitrechner-about-lang` | Sprachwahl auf dieser Seite |
+
+Außerdem legt der Service Worker bei der Online-Fassung einen Cache `zeitrechner-v…` an. Er enthält nur die Programmdateien, keine Daten von dir. Das Protokoll wird nicht gespeichert. Es gibt keine Cookies, kein sessionStorage und keine IndexedDB.
+
+## Daten löschen {#p-delete}
+- **Einzeln im Programm:** Eigene Einträge mit „Alle löschen …“ im Kalender, Einstellungen durch Zurückstellen.
+- **Webseite und installierte App (Edge, Chrome):** die Website-Daten für `schelter87.github.io` löschen, z. B. über das Symbol links in der Adressleiste → Website-Einstellungen bzw. Berechtigungen → Daten löschen. Das löscht auch den Offline-Cache.
+- **Firefox:** Schloss-Symbol in der Adressleiste → „Cookies und Website-Daten löschen …“.
+- **iPhone/iPad:** Einstellungen → Safari (bei neueren iOS-Versionen: Einstellungen → Apps → Safari) → Erweitert → Websitedaten. Eine App auf dem Home-Bildschirm löscht ihre Daten, wenn du sie vom Home-Bildschirm entfernst.
+- **HTML-Datei per Doppelklick:** Die Daten gehören zu den lokalen Dateien des jeweiligen Browsers; sie werden beim Löschen aller Browserdaten („Cookies und andere Websitedaten“) entfernt.
+- **Windows-Programm:** Programm schließen und den Ordner `%APPDATA%\Zeitrechner` löschen. Die .exe selbst kannst du einfach löschen.
+
+Exportiere eigene Kalendereinträge vorher als .ics, wenn du sie behalten willst.
+
+## Webseite bei GitHub Pages {#p-github}
+Die Online-Fassung liegt bei **GitHub Pages**. Beim Aufruf verarbeitet GitHub als Anbieter technische Zugriffsdaten, z. B. IP-Adresse, Zeitpunkt, aufgerufene Datei und Browserkennung, etwa für Betrieb und Sicherheit. Darauf hat schelter87 keinen Einfluss. Einzelheiten stehen in der [Datenschutzerklärung von GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) (auf Englisch). schelter87 hat kein Statistik- oder Tracking-Werkzeug eingebunden.
+
+Die Seite ist in der Google Search Console angemeldet, damit sie in der Google-Suche gefunden wird. Dabei läuft auf der Seite kein Code von Google; Google meldet nur zusammengefasste Zahlen aus der eigenen Suche.
+
+Die HTML-Datei per Doppelklick und das Windows-Programm laden nichts aus dem Internet.
+
+## iPhone, iPad und Safari: die 7 Tage {#p-iphone}
+Safari kann Website-Daten löschen, wenn eine Seite 7 Tage nicht geöffnet wurde. Dann sind auch eigene Kalendereinträge weg. Nutze den Zeitrechner deshalb als App auf dem Home-Bildschirm (Teilen ⬆️ → „Zum Home-Bildschirm“), am Mac über Ablage → „Zum Dock hinzufügen“, und exportiere regelmäßig als .ics. Der Kalender weist in Safari selbst darauf hin.
+
+# Lizenzen und Quellen {#licenses}
+## MIT-Lizenz {#l-mit}
+Der Zeitrechner steht unter der [MIT-Lizenz](https://github.com/schelter87/Zeitrechner/blob/main/LICENSE), Copyright © 2026 schelter87. Du darfst ihn nutzen, kopieren, verändern, zusammenführen, veröffentlichen, verbreiten, unterlizenzieren und verkaufen. Bedingung ist nur, dass der Copyright-Hinweis und der Lizenztext in allen Kopien oder wesentlichen Teilen enthalten sind. Die Software wird ohne Gewährleistung bereitgestellt.
+
+## Schulferien und Feiertage {#l-data}
+- **Schulferien:** [OpenHolidays](https://www.openholidaysapi.org/) ([Daten auf GitHub](https://github.com/openpotato/openholidaysapi.data)), Lizenz [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/), Datenstand 13.04.2026. Die Daten wurden aufbereitet (nur Schulferien, kompakt kodiert) und stehen im Block zwischen `CALDATA:BEGIN` und `CALDATA:END` in `Zeitrechner.html` und `TimeConverter.html`. Dieser Block steht **nicht** unter der MIT-Lizenz.
+- **Quelle und Lizenz müssen auch bei Forks und Kopien genannt werden.**
+- **Feiertage:** Die Regeln werden im Code selbst berechnet und nur mit OpenHolidays abgeglichen; es werden dafür keine fremden Daten übernommen.
+
+## Belege für einmalige Feiertage {#l-sources}
+- Reformationstag 31.10.2017: [Bundeszentrale für politische Bildung](https://www.bpb.de/politik/hintergrund-aktuell/258574/reformationsjubilaeum)
+- Berlin 08.05.2020: [umwelt-online, Berliner Feiertagsgesetz](https://umwelt-online.de/recht/arbeitss/arbeitsrecht/laender/bln/z19_0022.htm)
+- Berlin 08.05.2025: [berlin.de](https://www.berlin.de/aktuelles/9188766-958090-einmaliger-feiertag-am-8-mai-2025.html)
+- Berlin 17.06.2028: [Gesetz- und Verordnungsblatt Berlin (PDF)](https://pardok.parlament-berlin.de/starweb/adis/citat/VT/19/gvbl/g24280460.pdf)
+
+## Windows-Programm {#l-exe}
+Die .exe enthält [Electron](https://www.electronjs.org/) 45 (MIT-Lizenz) und damit Chromium (BSD-Lizenz und weitere Lizenzen). Gebaut wird sie mit electron-builder (MIT-Lizenz). Die Lizenztexte `LICENSE.electron.txt` und `LICENSES.chromium.html` werden mit dem Programm ausgeliefert.
+
+## Standards und Formate {#l-standards}
+Der Zeitrechner verwendet keine fremden Bibliotheken und keine fremden Schriften (nur Systemschriften). Folgende offene Standards werden ohne Bibliothek selbst umgesetzt: iCalendar (RFC 5545) für .ics-Dateien, Office Open XML für .xlsx-Dateien und ISO 8601 für Kalenderwochen.
+
+# Forken und Weiterentwickeln {#fork}
+## Ausdrücklich erwünscht {#f-welcome}
+Du darfst den Zeitrechner forken, kopieren, übersetzen, umbauen und eigene Fassungen veröffentlichen – auch kommerziell. Verbesserungen als Pull Request auf GitHub sind willkommen.
+
+## Die Bedingungen {#f-conditions}
+- **MIT-Lizenz:** Gib den Copyright-Hinweis „Copyright (c) 2026 schelter87“ und den Lizenztext (Datei `LICENSE`) mit. Mehr verlangt die Lizenz nicht.
+- **Datenlizenz bleibt bestehen:** Die Schulferien-Daten bleiben unter der ODbL. Nenne OpenHolidays als Quelle und die ODbL als Lizenz. Wer eine veränderte Fassung der Daten öffentlich nutzt, muss sie ebenfalls unter der ODbL anbieten.
+- Eine Bitte, keine Bedingung: Mach deutlich, dass es sich um eine eigene Fassung handelt.
+
+## Aufbau und Werkzeuge {#f-howto}
+- Jede Seite ist eine einzelne HTML-Datei mit eingebettetem CSS und JavaScript, ohne Build-Schritt: `Zeitrechner.html`, `TimeConverter.html`, `index.html`, `about.html`.
+- `manifest.json`, `sw.js` und `icons/` machen die Seite installierbar und offline nutzbar. Bei jeder Änderung `VERSION` in `sw.js` hochzählen.
+- `tools/build-calendar.mjs` aktualisiert die Schulferien aus den OpenHolidays-Daten und prüft die Feiertagsregeln.
+- `desktop/` enthält das Windows-Programm (Electron).
+
+# Versionen {#versions}
+- **Web v17 (03.12.2026):** diese Seite „Über“ mit FAQ, Dokumentation, Datenschutz und Lizenzen in drei Sprachfassungen.
+- **Web v15–v16 (01.12.2026):** Feinschliff für iPhone und Handy, z. B. kein automatisches Hineinzoomen und Kalender-Einstellungen in voller Breite.
+- **Web v14 (01.12.2026):** eigene Kalendereinträge mit Kategorien und Wiederholung, .ics-Export und -Import.
+- **Web v13 (01.12.2026):** Kalender mit Feiertagen für Deutschland, Österreich und die Schweiz, Schulferien und besonderen Tagen.
+- **Web v12 (01.12.2026):** Taschenrechner, einfach und wissenschaftlich.
+- **Web v11 (01.12.2026):** Protokoll-Export als Excel und CSV.
+- **Web v10 (01.12.2026):** Uhr mit Datum und Zeitzone.
+- **Web v6–v9 (30.11.–01.12.2026):** bessere Bedienung am Handy und auf dem iPhone, Versionsanzeige; Exe 1.3.1.
+- **Web v5, Exe 1.3.0 (30.11.2026):** Hell und Dunkel.
+- **Exe 1.2.0 (29.11.2026):** SV-Tage, Monatsstunden, MIT-Lizenz.
+- **Exe 1.0.0–1.1.0 (29.11.2026):** Windows-Programm; Installation als App und Offline-Nutzung; Startseite.
+- **Erste Fassung (29.11.2026):** Zeitrechner mit PDF-Protokoll, englische Fassung, Arbeitszeit / Gleitzeit.
+</script>
+
+<script type="text/plain" id="md-de-einfach">
+# Kurz vorgestellt {#intro}
+Der **Zeitrechner** ist ein Programm. Er rechnet mit Zeiten. Er rechnet zum Beispiel Minuten in Stunden um. Er rechnet auch Arbeitszeiten um.
+
+Der Zeitrechner hat noch mehr Teile: einen Taschenrechner, einen Kalender, eine Uhr und ein Protokoll. Ein Protokoll ist eine Liste mit Ihren Rechnungen.
+
+Der Zeitrechner läuft im Browser. Ein Browser ist das Programm, mit dem Sie Internetseiten ansehen. Sie brauchen kein Konto. Es gibt den Zeitrechner auf Deutsch: [Zeitrechner](Zeitrechner.html). Und es gibt ihn auf Englisch: [Time Converter](TimeConverter.html). Die Internetadresse ist [schelter87.github.io/Zeitrechner](https://schelter87.github.io/Zeitrechner/).
+
+# Häufige Fragen {#faq}
+### Was kann der Zeitrechner? {#q-what}
+Der Zeitrechner rechnet Zeiten um. Zum Beispiel Sekunden in Minuten. Oder Tage in Wochen. Er rechnet auch Arbeitszeiten um. Er hat einen Taschenrechner. Er hat einen Kalender mit Feiertagen und Schulferien. Sie können eigene Termine eintragen. Sie können Ihre Rechnungen speichern. Mehr steht in der [Anleitung](#doc).
+
+### Kostet der Zeitrechner Geld? Brauche ich ein Konto? {#q-cost}
+Nein. Der Zeitrechner ist kostenlos. Sie brauchen kein Konto. Sie müssen sich nicht anmelden. Es gibt keine Werbung.
+
+### Geht der Zeitrechner ohne Internet? {#q-offline}
+Ja. Alle Rechnungen passieren auf Ihrem Gerät. Der Kalender und die Uhr brauchen kein Internet. Nur beim ersten Öffnen der Internetseite brauchen Sie Internet. Sie können den Zeitrechner auch als App installieren. Eine App ist ein Programm mit eigenem Symbol. Dann geht er immer ohne Internet. Wie das geht, steht unter [Als App installieren](#d-app).
+
+### Schickt der Zeitrechner meine Daten weg? {#q-send}
+Nein. Der Zeitrechner schickt keine Daten weg. Es gibt keinen eigenen Server. Ein Server ist ein Computer im Internet, der Daten sammelt. Der Zeitrechner nutzt keine Cookies. Cookies sind kleine Dateien, mit denen Internetseiten Sie wiedererkennen. Der Zeitrechner beobachtet Sie nicht. Mehr dazu steht unter [Datenschutz](#privacy).
+
+### Wo sind meine Daten? Wie lösche ich sie? {#q-storage}
+Ihre Daten sind nur in Ihrem Browser. Sie sind nur auf Ihrem Gerät. Gespeichert werden Ihre Einstellungen und Ihre eigenen Termine. Eine genaue Liste steht unter [Was gespeichert wird](#p-storage). Wie Sie die Daten löschen, steht unter [Daten löschen](#p-delete). Wichtig: Sichern Sie Ihre Termine vorher. Das geht mit dem Knopf „Exportieren“ im Kalender.
+
+### Warum ist mein Protokoll weg? {#q-log}
+Das Protokoll ist die Liste mit Ihren Rechnungen. Der Zeitrechner speichert das Protokoll nicht. Wenn Sie die Seite schließen, ist das Protokoll weg. Wenn Sie die Seite neu laden, ist es auch weg. Speichern Sie das Protokoll deshalb vorher als Datei.
+
+### Wie speichere ich das Protokoll als Datei? {#q-export}
+Es gibt drei Möglichkeiten:
+- **PDF:** Eine PDF-Datei sieht aus wie ein gedrucktes Blatt. Drücken Sie auf „PDF-Protokoll erstellen / Drucken“. Dann öffnet sich ein Fenster zum Drucken. Wählen Sie dort „Als PDF speichern“. Am Windows-Computer heißt es auch „Microsoft Print to PDF“.
+- **Excel:** Excel ist ein Programm für Tabellen. Drücken Sie auf „Excel (.xlsx)“. Dann bekommen Sie eine Tabellen-Datei.
+- **CSV:** Eine CSV-Datei ist eine einfache Tabelle als Text. Drücken Sie auf „CSV“.
+
+### Was ist der Unterschied zwischen 4,25 und 4:15 Stunden? {#q-hours}
+Beides ist gleich viel Zeit. Es sind 4 Stunden und 15 Minuten. „4:15“ heißt: 4 Stunden und 15 Minuten. „4,25“ heißt: 4 und ein Viertel Stunden. Das nennt man Dezimalstunden. Eine Viertelstunde ist dann 0,25. Vorsicht bei „4,15“: Das kann 4 Stunden und 9 Minuten heißen. Es kann aber auch 4 Stunden und 15 Minuten heißen. Der Zeitrechner zeigt deshalb an, wie er Ihre Eingabe versteht. Tipp: Schreiben Sie einen Doppelpunkt, also „4:15“. Dann ist es immer klar.
+
+### Was sind Industrieminuten? {#q-industrial}
+Bei Industrieminuten hat eine Stunde 100 Minuten. Normal hat eine Stunde 60 Minuten. Industrieminuten braucht man nur in manchen Fabriken. Zum Beispiel, wenn man Arbeitszeiten genau misst. Für Ihr Arbeitszeitkonto brauchen Sie das meistens nicht. Deshalb steht dort „Sonderfall“.
+
+### Wie werden SV-Tage berechnet? {#q-sv}
+SV ist die Abkürzung für Sozialversicherung. SV-Tage sind die Tage, an denen jemand versichert ist. Die Regel steht in einem Gesetz. Das Gesetz heißt Beitragsverfahrensverordnung. Die Regel ist so: Ein ganzer Monat zählt immer 30 Tage. Das gilt auch für den Februar. Das gilt auch für Monate mit 31 Tagen. Ein halber Monat zählt die echten Tage. Tage ohne Lohn werden abgezogen. Die Rechnung ist vereinfacht. Sie ist keine Beratung.
+
+### Warum rechnet der Rechner 0,1 + 0,2 genau richtig? {#q-precision}
+Manche Computer-Programme rechnen hier ein kleines bisschen falsch. Sie zeigen dann 0,30000000000000004. Der Rechner im Zeitrechner rechnet genau. Er zeigt 0,3. Er zeigt höchstens 12 Ziffern. Bei Wurzeln und ähnlichen Rechnungen rundet er. Das macht jeder Taschenrechner so.
+
+### Warum sehe ich keine Feiertage für mein Bundesland? {#q-region}
+Der Kalender kennt Deutschland, Österreich und die Schweiz. Sie müssen einmal Ihr Bundesland wählen. In der Schweiz heißt das Kanton. Öffnen Sie dazu im Kalender den Bereich „Region & Anzeige“. Prüfen Sie dort auch: Sind Feiertage und Schulferien eingeschaltet? Der Zeitrechner fragt nicht nach Ihrem Standort. Er sieht nur die Zeitzone von Ihrem Gerät.
+
+### Wie neu sind die Schulferien? Stimmen die Angaben? {#q-school}
+Die Schulferien kommen von OpenHolidays. Das ist eine Sammlung von Ferien-Daten im Internet. Die Daten sind vom **13.04.2026**. Für Deutschland gibt es Schulferien ab 2012. Für Österreich gibt es Schulferien ab 2017. Für die Schweiz gibt es Schulferien ab 2020. Manche Termine sind noch nicht sicher. Diese Termine sind markiert. Alle Angaben sind ohne Gewähr. Das heißt: Es kann Fehler geben. Fragen Sie im Zweifel bei Ihrer Schule oder Gemeinde nach.
+
+### Wie sichere ich meine Termine? {#q-backup}
+Öffnen Sie den Kalender. Drücken Sie auf „Exportieren (.ics)“. Dann bekommen Sie eine Datei mit allen Ihren Terminen. Eine ICS-Datei ist eine Kalender-Datei. Andere Kalender-Programme können sie auch lesen. Bewahren Sie die Datei gut auf. Auf einem anderen Gerät drücken Sie auf „Importieren (.ics)“. Dann sind Ihre Termine auch dort. Der Kalender erinnert Sie nach 30 Tagen an das Sichern.
+
+### Warum sind meine Termine auf dem iPhone weg? {#q-iphone}
+Safari ist der Browser auf dem iPhone. Safari löscht manchmal Daten. Das passiert, wenn Sie die Seite 7 Tage nicht öffnen. Dann sind auch Ihre Termine weg. So vermeiden Sie das: Legen Sie den Zeitrechner auf den Home-Bildschirm. Das geht so: Teilen ⬆️ drücken. Dann „Zum Home-Bildschirm“ wählen. Sichern Sie Ihre Termine außerdem regelmäßig.
+
+### Warum sehe ich an verschiedenen Stellen verschiedene Termine? {#q-separate}
+Jeder Browser hat seinen eigenen Speicher. Das Windows-Programm hat auch einen eigenen Speicher. Die Termine sind deshalb getrennt. Ein Beispiel: Sie tragen einen Termin in Firefox ein. Dann sehen Sie ihn nicht in Edge. So bringen Sie Termine von einem Ort zum anderen: mit „Exportieren“ und „Importieren“.
+
+### Warum warnt Windows beim Programm? {#q-smartscreen}
+Das Windows-Programm hat keine digitale Unterschrift. Windows warnt deshalb. Die Warnung heißt „Der Computer wurde durch Windows geschützt“. Drücken Sie auf „Weitere Informationen“. Drücken Sie dann auf „Trotzdem ausführen“. Starten Sie aber nur Programme aus einer sicheren Quelle.
+
+### Darf ich den Zeitrechner kopieren und ändern? {#q-fork}
+Ja, das ist ausdrücklich erlaubt. Der Zeitrechner hat eine Lizenz. Eine Lizenz sind die Regeln für die Nutzung. Die Lizenz heißt MIT-Lizenz. Sie dürfen fast alles. Sie müssen nur den Lizenz-Text mitgeben. Für die Schulferien gelten eigene Regeln. Mehr steht unter [Kopieren und weiterentwickeln](#fork).
+
+### Wie melde ich einen Fehler oder eine Idee? {#q-issues}
+Schreiben Sie einen Eintrag bei GitHub. Die Adresse ist [github.com/schelter87/Zeitrechner/issues](https://github.com/schelter87/Zeitrechner/issues). Sie brauchen dafür ein Konto bei GitHub. Das Konto ist kostenlos. Wichtig: Alle Menschen können Ihren Eintrag lesen. Schreiben Sie deshalb keine persönlichen Daten hinein. Also keinen Namen, keine Adresse und keine Termine. Schreiben Sie: Was haben Sie gemacht? Was ist passiert? Welches Gerät nutzen Sie?
+
+# Anleitung {#doc}
+## Zeiten umrechnen {#d-convert}
+So rechnen Sie eine Zeit um:
+1. Schreiben Sie eine Zahl in das Feld „Wert“.
+2. Wählen Sie die Einheit. Zum Beispiel Minuten oder Stunden.
+3. Der Zeitrechner zeigt sofort eine Tabelle. Dort steht die Zeit in allen Einheiten.
+4. Drücken Sie auf „+ Ins Protokoll“. Dann kommt die Rechnung in die Liste.
+
+Diese Einheiten gibt es: Millisekunden, Sekunden, Minuten, Stunden, Tage, Wochen, Monate, Jahre, Jahrzehnte und Jahrhunderte. Eine Millisekunde ist der tausendste Teil einer Sekunde. Sie können einstellen, wie lang ein Jahr ist. Sie können auch die Zahl der Stellen nach dem Komma einstellen.
+
+## Arbeitszeit und Gleitzeit {#d-worktime}
+Gleitzeit heißt: Sie können Ihre Arbeitszeit selbst einteilen. Dann gibt es Plusstunden und Minusstunden. Dieser Teil rechnet Stunden in zwei Schreibweisen um.
+- Schreiben Sie die Stunden in das Feld. Zum Beispiel „4:15“. Minusstunden schreiben Sie mit Minus. Zum Beispiel „-1:30“.
+- Mit einem Schalter wählen Sie, was ein Komma bedeutet. Es kann Dezimalstunden bedeuten. Oder es kann Stunden und Minuten bedeuten.
+- Unter dem Feld steht, wie der Zeitrechner Ihre Eingabe versteht. Manchmal steht dort „Meintest du …?“. Dann können Sie das antippen.
+- Das Ergebnis steht in beiden Schreibweisen da.
+- Darunter stehen noch drei Werte: die Minuten, die Arbeitstage und die Industrieminuten. Für die Arbeitstage können Sie Ihre Arbeitszeit pro Tag eintragen.
+
+## Wochenstunden in Monatsstunden {#d-monthly}
+Hier rechnen Sie Ihre Stunden pro Woche in Stunden pro Monat um. Schreiben Sie zum Beispiel „40“ in das Feld. Das Ergebnis ist 173 Stunden und 20 Minuten. Der Zeitrechner rechnet so: Stunden pro Woche mal 13 geteilt durch 3. Denn 13 Wochen sind ungefähr 3 Monate.
+
+## SV-Tage {#d-sv}
+SV ist die Abkürzung für Sozialversicherung. So berechnen Sie die SV-Tage:
+1. Geben Sie ein, von wann bis wann jemand gearbeitet hat.
+2. Gab es Tage ohne Lohn? Zum Beispiel unbezahlten Urlaub? Dann drücken Sie auf „+ Fehlzeit hinzufügen“.
+3. Die Tabelle zeigt die SV-Tage für jeden Monat. Unten steht die Summe.
+
+Ein ganzer Monat zählt immer 30 Tage. Die Rechnung ist vereinfacht. Sie ist keine Beratung.
+
+## Protokoll {#d-log}
+Das Protokoll ist eine Liste mit Ihren Rechnungen. Jede Rechnung bekommt Datum und Uhrzeit. Mit „Protokoll leeren“ löschen Sie die Liste. Wichtig: Der Zeitrechner speichert das Protokoll nicht. Wenn Sie die Seite schließen, ist es weg.
+
+## Protokoll als Datei speichern {#d-export}
+- **PDF:** Drücken Sie auf „PDF-Protokoll erstellen / Drucken“. Wählen Sie „Als PDF speichern“. Eine PDF-Datei sieht aus wie ein Blatt Papier. Sie können es auch auf Papier drucken.
+- **Excel:** Drücken Sie auf „Excel (.xlsx)“. Dann bekommen Sie eine Tabelle für das Programm Excel.
+- **CSV:** Drücken Sie auf „CSV“. Eine CSV-Datei ist eine einfache Tabelle. Viele Programme können sie öffnen.
+
+Die Dateien entstehen direkt auf Ihrem Gerät. Nichts wird ins Internet geschickt.
+
+## Taschenrechner {#d-calc}
+Drücken Sie auf „🧮 Rechner“. Dann öffnet sich ein Taschenrechner. Es gibt zwei Arten:
+- **Einfach:** Plus, Minus, Mal, Geteilt und Prozent.
+- **Wissenschaftlich:** Hier gibt es mehr Tasten. Zum Beispiel Wurzel, Hochzahlen und Klammern.
+
+Der Rechner rechnet Punkt vor Strich. Das heißt: Mal und Geteilt kommen zuerst. Sie können auch Zeiten eingeben. Zum Beispiel „7:48“. Mit „→ In … übernehmen“ kommt das Ergebnis in das Feld im Zeitrechner. Sie schließen den Rechner mit dem Kreuz ×.
+
+## Kalender {#d-calendar}
+Drücken Sie auf „📅 Kalender“. Der Knopf ist oben neben der Uhr. Der Kalender zeigt einen Monat. Mit den Pfeilen ‹ › wechseln Sie den Monat. Mit „Heute“ kommen Sie zum heutigen Tag. Tippen Sie auf einen Tag. Dann sehen Sie, was an dem Tag ist.
+
+Der Kalender zeigt:
+- **Feiertage:** für Deutschland, Österreich und die Schweiz.
+- **Einmalige Feiertage:** Das sind Feiertage, die es nur einmal gibt.
+- **Schulferien:** für jedes Bundesland. In der Schweiz für jeden Kanton.
+- **Besondere Tage:** zum Beispiel Muttertag oder Silvester. An diesen Tagen hat man nicht frei.
+- **Eigene Termine:** Das sind Ihre Termine.
+
+Sie können jede Art ein- und ausschalten. Wählen Sie einmal Ihr Land und Ihr Bundesland. Das geht im Bereich „Region & Anzeige“.
+
+## Eigene Termine {#d-own}
+- Drücken Sie auf „+ Eintrag“. Dann können Sie einen Termin eintragen. Geben Sie einen Titel ein. Wählen Sie den Tag. Sie können auch eine Uhrzeit wählen.
+- Sie können eine Farbe wählen. Zum Beispiel für Arbeit, Privat oder Geburtstag.
+- Ein Termin kann sich wiederholen. Zum Beispiel jede Woche oder jedes Jahr.
+- Mit dem Stift ✎ ändern Sie einen Termin. Mit dem Mülleimer 🗑 löschen Sie einen Termin.
+- **Sichern:** Drücken Sie auf „Exportieren (.ics)“. Dann bekommen Sie eine Kalender-Datei. ICS ist der Name für diese Art von Datei. Outlook, Google Kalender und Apple Kalender können sie lesen.
+- **Laden:** Drücken Sie auf „Importieren (.ics)“. Dann kommen Termine aus einer Datei in den Kalender.
+
+> **Wichtig:** Ihre Termine sind nur auf diesem Gerät. Sie sind nur in diesem Browser. Sichern Sie Ihre Termine deshalb oft.
+
+## Uhr {#d-clock}
+Oben rechts ist eine Uhr. Sie zeigt den Tag, das Datum und die Uhrzeit. Sie zeigt auch die Zeitzone. Die Zeitzone sagt, in welchem Teil der Welt die Uhr gilt. Die Uhr braucht kein Internet. Sie nimmt die Zeit von Ihrem Gerät.
+
+## Hell und Dunkel {#d-theme}
+Oben auf jeder Seite ist ein Schalter. Dort wählen Sie: Automatisch, Hell oder Dunkel. „Automatisch“ heißt: wie bei Ihrem Gerät eingestellt. Ihre Wahl gilt für alle Seiten vom Zeitrechner. Ausdrucke sind immer hell.
+
+## Als App installieren {#d-app}
+Eine App ist ein Programm mit eigenem Symbol. Sie können den Zeitrechner als App installieren. Dann geht er auch ohne Internet.
+- **Am Computer mit Edge:** Klicken Sie oben in der Adressleiste auf „App verfügbar“.
+- **Am Computer mit Chrome:** Klicken Sie oben rechts in der Adressleiste auf das Symbol zum Installieren.
+- **Android-Handy:** Öffnen Sie das Menü ⋮. Wählen Sie „Zum Startbildschirm hinzufügen“.
+- **iPhone:** Drücken Sie auf Teilen ⬆️. Wählen Sie „Zum Home-Bildschirm“.
+
+Neue Versionen kommen von selbst. Ihr Gerät muss dafür kurz im Internet sein.
+
+## Windows-Programm {#d-exe}
+Es gibt den Zeitrechner auch als Programm für Windows. Die Datei endet mit „.exe“. Sie müssen nichts installieren. Klicken Sie zweimal auf die Datei. Dann startet das Programm. Es braucht kein Internet. Beim ersten Start warnt Windows vielleicht. Was Sie dann tun, steht in den [Häufigen Fragen](#q-smartscreen).
+
+## Mit der Tastatur bedienen {#d-keys}
+- Mit der Taste [[Tab]] springen Sie von Knopf zu Knopf.
+- Mit [[Enter]] kommt eine Rechnung ins Protokoll.
+- Mit [[Esc]] schließen Sie den Rechner oder den Kalender.
+- Im Kalender wechseln Sie mit den Pfeiltasten den Tag.
+- Auf dieser Seite: [[Enter]] in der Suche springt zum ersten Treffer. [[Esc]] löscht die Suche.
+
+# Datenschutz {#privacy}
+## Das Wichtigste {#p-summary}
+Datenschutz heißt: Ihre Daten sind geschützt.
+- Der Zeitrechner hat keinen eigenen Server. Ein Server ist ein Computer im Internet, der Daten sammelt.
+- Der Zeitrechner nutzt keine Cookies. Cookies sind kleine Dateien, mit denen Internetseiten Sie wiedererkennen.
+- Der Zeitrechner beobachtet Sie nicht. Das nennt man: kein Tracking.
+- Der Zeitrechner lädt nichts von anderen Internetseiten.
+- Ihre Daten bleiben auf Ihrem Gerät.
+
+## Was gespeichert wird {#p-storage}
+Ihr Browser hat einen kleinen Speicher. Dieser Speicher heißt localStorage. Der Zeitrechner speichert dort diese Dinge:
+
+| Name im Speicher | Was ist das? |
+|---|---|
+| `zeitrechner-theme` | Ihre Wahl: Hell, Dunkel oder Automatisch |
+| `zeitrechner-sollzeit` | Ihre Arbeitszeit pro Tag |
+| `zeitrechner-calc-mode` | welcher Taschenrechner: einfach oder wissenschaftlich |
+| `zeitrechner-calc-angle` | wie der Rechner Winkel misst |
+| `zeitrechner-cal-region` | Ihr Land und Ihr Bundesland |
+| `zeitrechner-cal-variant` | die Art von Schule für die Schulferien |
+| `zeitrechner-cal-kinds` | was der Kalender anzeigen soll |
+| `zeitrechner-cal-events` | Ihre eigenen Termine |
+| `zeitrechner-cal-backup` | wann Sie zuletzt gesichert haben |
+| `zeitrechner-cal-applehint` | ob Sie den Hinweis für das iPhone gelesen haben |
+| `zeitrechner-cal-persist` | ob der Zeitrechner um festen Speicher gebeten hat |
+| `zeitrechner-cal-test` | ein kurzer Test, wird sofort wieder gelöscht |
+| `zeitrechner-about-lang` | Ihre Sprache auf dieser Seite |
+
+Der Browser speichert außerdem die Dateien vom Zeitrechner. Das braucht er für die Nutzung ohne Internet. Darin sind keine Daten von Ihnen. Das Protokoll wird nicht gespeichert.
+
+## Daten löschen {#p-delete}
+- **Termine:** Im Kalender gibt es den Knopf „Alle löschen …“.
+- **Alles im Browser:** Öffnen Sie die Einstellungen von Ihrem Browser. Suchen Sie „Website-Daten“ oder „Cookies und Websitedaten“. Löschen Sie dort die Daten für „schelter87.github.io“.
+- **iPhone:** Öffnen Sie die Einstellungen. Öffnen Sie dann Safari. Wählen Sie „Erweitert“ und dann „Websitedaten“. Bei neuen iPhones finden Sie Safari unter „Apps“.
+- **App auf dem iPhone:** Entfernen Sie die App vom Home-Bildschirm. Dann sind auch die Daten weg.
+- **Windows-Programm:** Schließen Sie das Programm. Löschen Sie dann den Ordner „%APPDATA%\Zeitrechner“. Diesen Ordner finden Sie so: Drücken Sie die Windows-Taste und R. Schreiben Sie „%APPDATA%“. Drücken Sie [[Enter]].
+
+Wichtig: Sichern Sie Ihre Termine vor dem Löschen.
+
+## Die Internetseite liegt bei GitHub {#p-github}
+Die Internetseite vom Zeitrechner liegt bei GitHub. GitHub ist eine Firma. Sie speichert die Seite im Internet. Wenn Sie die Seite öffnen, bekommt GitHub technische Daten. Zum Beispiel Ihre IP-Adresse. Eine IP-Adresse ist die Nummer von Ihrem Internetanschluss. GitHub braucht diese Daten für den Betrieb. schelter87 hat darauf keinen Einfluss. Mehr steht in der [Datenschutzerklärung von GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement). Sie ist auf Englisch.
+
+Die Seite ist bei Google angemeldet. So findet man sie in der Google-Suche. Google bekommt dabei keine Daten von der Seite. Das Windows-Programm lädt nichts aus dem Internet.
+
+## iPhone und die 7 Tage {#p-iphone}
+Safari ist der Browser auf dem iPhone. Safari löscht manchmal Daten. Das passiert, wenn Sie eine Seite 7 Tage nicht öffnen. Dann sind auch Ihre Termine weg. Legen Sie den Zeitrechner deshalb auf den Home-Bildschirm. Sichern Sie Ihre Termine oft mit „Exportieren“. Am Mac geht das so: Ablage, dann „Zum Dock hinzufügen“.
+
+# Lizenzen und Quellen {#licenses}
+## MIT-Lizenz {#l-mit}
+Eine Lizenz sind die Regeln für die Nutzung. Der Zeitrechner hat die MIT-Lizenz. Das Programm gehört schelter87 (© 2026). Sie dürfen das Programm nutzen, kopieren, ändern und weitergeben. Sie dürfen es auch verkaufen. Sie müssen nur den Lizenz-Text mitgeben. Hier ist der [Lizenz-Text](https://github.com/schelter87/Zeitrechner/blob/main/LICENSE). Er ist auf Englisch. Es gibt keine Garantie für das Programm.
+
+## Schulferien und Feiertage {#l-data}
+Die Schulferien kommen von [OpenHolidays](https://www.openholidaysapi.org/). Das ist eine Sammlung von Ferien-Daten. Die Daten sind vom 13.04.2026. Für diese Daten gilt eine eigene Lizenz. Sie heißt ODbL. Das ist die Abkürzung für [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). Wichtig: Wer den Zeitrechner kopiert, muss diese Quelle nennen. Er muss auch die Lizenz nennen. Die Feiertage rechnet der Zeitrechner selbst aus.
+
+## Belege für einmalige Feiertage {#l-sources}
+Diese Seiten zeigen, dass es die einmaligen Feiertage gibt:
+- 31.10.2017: [Bundeszentrale für politische Bildung](https://www.bpb.de/politik/hintergrund-aktuell/258574/reformationsjubilaeum)
+- 08.05.2020 in Berlin: [umwelt-online](https://umwelt-online.de/recht/arbeitss/arbeitsrecht/laender/bln/z19_0022.htm)
+- 08.05.2025 in Berlin: [berlin.de](https://www.berlin.de/aktuelles/9188766-958090-einmaliger-feiertag-am-8-mai-2025.html)
+- 17.06.2028 in Berlin: [Gesetzblatt von Berlin](https://pardok.parlament-berlin.de/starweb/adis/citat/VT/19/gvbl/g24280460.pdf)
+
+## Windows-Programm {#l-exe}
+Das Windows-Programm nutzt ein fremdes Programm. Es heißt [Electron](https://www.electronjs.org/). Electron hat die MIT-Lizenz. In Electron steckt der Browser Chromium. Chromium hat auch eigene Lizenzen. Die Lizenz-Texte liegen dem Programm bei.
+
+## Standards {#l-standards}
+Ein Standard ist eine feste Regel für Dateien. Der Zeitrechner nutzt diese Standards: iCalendar für Kalender-Dateien, Office Open XML für Excel-Dateien und ISO 8601 für Kalenderwochen. Der Zeitrechner nutzt keine fremden Programmteile. Er nutzt keine fremden Schriften.
+
+# Kopieren und weiterentwickeln {#fork}
+## Das ist erwünscht {#f-welcome}
+Sie dürfen den Zeitrechner kopieren. Sie dürfen ihn ändern und verbessern. Eine eigene Kopie nennt man auch Fork. Das ist ausdrücklich erwünscht.
+
+## Die Regeln {#f-conditions}
+- Geben Sie den Lizenz-Text mit. Er steht in der Datei „LICENSE“.
+- Für die Schulferien gilt weiter die ODbL. Nennen Sie OpenHolidays als Quelle. Nennen Sie auch die Lizenz ODbL.
+- Eine Bitte: Schreiben Sie dazu, dass es Ihre eigene Fassung ist.
+
+## So ist der Zeitrechner gebaut {#f-howto}
+Jede Seite ist eine einzelne Datei. Die Dateien heißen zum Beispiel „Zeitrechner.html“ und „about.html“. Sie brauchen keine zusätzlichen Programme zum Ändern. Ein einfacher Text-Editor reicht. Den ganzen Quellcode finden Sie bei [GitHub](https://github.com/schelter87/Zeitrechner).
+
+# Versionen {#versions}
+Eine Version ist ein Stand vom Programm. Das sind die wichtigsten Versionen:
+- **Web v17 (03.12.2026):** Diese Seite mit Fragen und Anleitung ist neu.
+- **Web v14 bis v16 (01.12.2026):** Eigene Termine im Kalender. Besser auf dem iPhone.
+- **Web v13 (01.12.2026):** Kalender mit Feiertagen und Schulferien.
+- **Web v12 (01.12.2026):** Taschenrechner.
+- **Web v11 (01.12.2026):** Speichern als Excel und CSV.
+- **Web v10 (01.12.2026):** Uhr.
+- **Web v5 bis v9 (30.11.2026 bis 01.12.2026):** Hell und Dunkel. Besser auf dem Handy.
+- **Windows-Programm 1.0 bis 1.3 (29.11.2026 bis 30.11.2026):** Das Windows-Programm. SV-Tage und Monatsstunden.
+- **Erste Version (29.11.2026):** Zeitrechner mit Protokoll. Englische Fassung. Arbeitszeit.
+</script>
+
+<script type="text/plain" id="md-en">
+# Overview {#intro}
+The **Time Converter** converts units of time, working hours and German social security days. It also has a calculator, a calendar with public holidays, school holidays and entries of your own, a clock and a report that can be saved as PDF, Excel or CSV.
+
+The program runs entirely in your browser, with no sign-up and no server of its own. There are two language versions: [Time Converter (English)](TimeConverter.html) and [Zeitrechner (German)](Zeitrechner.html). It is online at [schelter87.github.io/Zeitrechner](https://schelter87.github.io/Zeitrechner/), and the source code is at [github.com/schelter87/Zeitrechner](https://github.com/schelter87/Zeitrechner).
+
+# Frequently asked questions (FAQ) {#faq}
+### What can the Time Converter do? {#q-what}
+It converts units of time from milliseconds to centuries, converts working hours between decimal hours and hours:minutes, turns weekly hours into monthly hours and counts German social security days. It also offers a calculator (basic and scientific), a calendar with public holidays, school holidays, special days and entries of your own, a clock and a report that can be saved as PDF, Excel or CSV. All details are in the [documentation](#doc).
+
+### Does it cost anything, and do I need an account? {#q-cost}
+No. The Time Converter is free and open source (MIT License). There is no sign-up, no account, no advertising and no paid extras.
+
+### Does it work without an internet connection? {#q-offline}
+Yes. All calculations, the calendar with holidays and the clock run entirely on your device. The website only needs the internet the first time it is opened. As an installed app (see [Install as an app](#d-app)) or as the [Windows program](#d-exe) it then works with no connection at all. The HTML file opened by double-click also works offline.
+
+### Are my inputs or appointments sent anywhere? {#q-send}
+No. The Time Converter has no server of its own and sends no data anywhere: no cookies, no tracking, no analytics and no requests to third-party addresses. Only when the website itself is loaded does GitHub, as the host, process technical access data – see [Privacy](#privacy).
+
+### Where is my data stored, and how do I delete it? {#q-storage}
+Settings and your own calendar entries are kept only in the browser’s local storage (localStorage) on this device. The full list is under [What is stored](#p-storage), and the steps to delete it are under [Deleting your data](#p-delete). Export your own calendar entries as an .ics file first if you want to keep them.
+
+### Why is my report gone after reloading? {#q-log}
+The report is deliberately not saved. It only exists while the page is open. Save it as PDF, Excel or CSV first (see [Export](#d-export)).
+
+### How do I save the report as PDF, Excel or CSV? {#q-export}
+- **PDF:** choose “📄 Create PDF report / Print” and pick “Save as PDF” or “Microsoft Print to PDF” as the destination in the print dialog.
+- **Excel:** “📊 Excel (.xlsx)” downloads an Excel file.
+- **CSV:** “📄 CSV” downloads a text file with commas as separators and a decimal point.
+
+If the report is empty, the current conversion is added first automatically.
+
+### What is the difference between 4.25 and 4:15 hours? {#q-hours}
+Both are the same amount of time. `4.25` is **decimal hours** (a quarter of an hour = 0.25), `4:15` is **hours:minutes**. The risk of a mix-up comes with `4.15`: as decimal hours that is 4 h 9 min, but as hours.minutes it is 4 h 15 min. The working time section therefore shows how your input was read and offers “Did you mean …?”. Tip: use a colon and it is always clear.
+
+### What are industrial minutes, and do I need them? {#q-industrial}
+With industrial minutes an hour has 100 instead of 60 minutes, so 4:15 h is 425 industrial minutes. They are used in manufacturing, piecework and time studies following the German REFA method. You normally do not need them for flextime accounts or payslips, which is why they are labelled “Special case”.
+
+### How are social security days calculated? {#q-sv}
+Following § 1 of the German Contribution Procedure Ordinance (BVV): a fully insured calendar month without absence counts as 30 days, including February and months with 31 days. Every other month counts the actual insured calendar days. Unpaid absences are subtracted, overlaps only once. Example: 15 Aug – 31 Dec 2026 = 17 + 30 + 30 + 30 + 30 = 137 days. This is a simplified calculation without guarantee and not legal or payroll advice.
+
+### Why does 0.1 + 0.2 give exactly 0.3 in the calculator? {#q-precision}
+Many programs calculate internally with binary numbers and then show 0.30000000000000004. The calculator in the Time Converter does basic arithmetic with exact decimal numbers and shows at most 12 significant digits. Roots, trigonometric functions and logarithms are rounded, as on any calculator.
+
+### Why does the calendar show no holidays or school holidays for my region? {#q-region}
+The calendar covers Germany, Austria and Switzerland. The country is preselected from the device time zone, without asking for your location. Choose your state or canton once under “Region & display”. Also check there that the kinds “Public holidays” and “School holidays” are switched on. Without a matching region the calendar only shows special days.
+
+### How up to date are the school holidays, and how reliable is the information? {#q-school}
+The school holidays come from OpenHolidays, **data as of 13 April 2026**. They cover Germany from 2012, Austria from 2017 and Switzerland from 2020, as far as data is available. Provisional dates are marked. For periods without data the calendar shows a note. Public holidays are calculated from rules from 1990 onwards. All information is without guarantee: in Switzerland and for holidays that only apply in parts of a state, it may differ between municipalities. The official dates of the states and cantons are binding.
+
+### How do I back up my calendar entries or move them to another device? {#q-backup}
+In the calendar, choose “⤓ Export (.ics)”. The file contains all your own entries in the standard iCalendar format. On the other device or in another browser, read it in with “⤒ Import (.ics)”. The file can also be opened in Outlook, Google Calendar or Apple Calendar. The calendar shows “Last backup: …” and reminds you after 30 days without an export if something has changed.
+
+### Why did my entries disappear on my iPhone? {#q-iphone}
+Safari on iPhone, iPad and Mac may delete website data if a page has not been opened for **7 days**. This includes your own calendar entries. To avoid this, use the Time Converter as an app on the Home Screen (Share ⬆️ → “Add to Home Screen”), on a Mac via File → “Add to Dock”, and export regularly as .ics. Deleted entries can only be restored from an export.
+
+### Why do I see different entries in the exe, the browser and the app? {#q-separate}
+Browser storage always belongs to one address and one program. The website, the HTML file opened by double-click and the Windows program therefore each have their own entries and settings, and so does every browser. An app installed from Edge or Chrome shares its storage with the website in that browser; on an iPhone, the Home Screen app has storage of its own. Entries can be moved with .ics export and import.
+
+### Why does Windows show a warning when starting the .exe (SmartScreen)? {#q-smartscreen}
+The .exe is not digitally signed. For unsigned programs, Windows SmartScreen shows “Windows protected your PC”. Click “More info” → “Run anyway” to start the program. Only run an .exe that you got from a trusted source or built yourself.
+
+### May I copy, change or share the Time Converter? {#q-fork}
+Yes, explicitly. The code is licensed under the MIT License. The only condition: the copyright notice and the licence text must be included. The school holiday data is licensed under the ODbL and keeps that licence, so the source and licence must also be named in copies. More under [Forking and further development](#fork).
+
+### How do I report a bug or make a suggestion? {#q-issues}
+Via the [issues on GitHub](https://github.com/schelter87/Zeitrechner/issues). You need a (free) GitHub account. Issues are publicly visible, so do not include any personal data – no names, addresses, calendar entries or salary details. Helpful information: what you did, what you expected, what happened, which browser or device, and the version number (“Web v…” at the bottom of the page).
+
+# Documentation {#doc}
+## Converting units of time {#d-convert}
+1. Enter a **value**. Decimals can use a point or a comma, e.g. `12.5`.
+2. Choose the **unit** of the value: milliseconds, seconds, minutes, hours, days, weeks, months, years, decades or centuries.
+3. The table shows all converted values as you type; the source unit is highlighted. Below it there is a readable breakdown, e.g. “1 year, 5 days, 3 hours”.
+4. Click “+ Add to report” or press [[Enter]] to add the calculation to the report.
+
+Settings: **year length** 365.25 days (average including leap years, default), 365 days or 365.2425 days (Gregorian calendar), and **decimal places** from 0 to 10. A month is calculated as 1/12 of a year, so it depends on the year length.
+
+## Working time / flextime {#d-worktime}
+This section converts hour values between decimal hours and hours:minutes, as used in time tracking and flextime accounts.
+
+- **Input:** e.g. `4.25`, `4:15` or `-1:30`. Negative values mean undertime.
+- **Switch:** sets how input with a decimal separator is meant – **decimal hours** (`4.25` = 4 h 15 min) or **hours.minutes** (`4.15` = 4 h 15 min; two-digit minutes, at most 59). Input with a colon is always hours:minutes.
+- **“Read as: …”** appears directly below the field. If the other notation gives a different value or the input is invalid, a link “Did you mean …?” appears that switches to the other mode.
+- **Result** in both notations, e.g. “4:15 h” and “4.25 decimal hours”, plus overtime, undertime or balanced. Values that do not make whole minutes are rounded to minutes; a note says so.
+- **Extra values:** total minutes; **working days** based on the target time per day (default `8:00`, saved in the browser); **industrial minutes** (hour = 100 minutes, labelled “Special case”, e.g. for REFA time studies).
+- Click “+ Add to report” or press [[Enter]]; the extra values are added to the report too.
+
+## Weekly hours → monthly hours {#d-monthly}
+At the bottom of the working time section, contractual weekly hours can be converted into average monthly hours. Enter e.g. `40`, `38.5` or `38:30`. The factor is **13/3** (13 weeks = 3 months): 40 h/week gives `173.33` or `173:20` h/month. Depending on the collective agreement or payroll software, a factor of 4.35 is sometimes used instead.
+
+## Social security days {#d-sv}
+1. Enter the **employment period** (from–to).
+2. Optionally add **unpaid absences** (e.g. sickness benefit, unpaid leave) with “+ Add absence”; “Remove” deletes an absence.
+3. For each month the table shows the calendar days, the social security days and whether it is a full or partial month, plus the total.
+4. Click “+ Add to report” to add the result.
+
+Rule following § 1 BVV: a fully insured calendar month without absence counts as 30 days; every other month counts the actual insured calendar days. Absences outside the period are ignored; overlaps are only counted once. Simplified calculation without guarantee.
+
+## Report {#d-log}
+Every calculation you add goes into the report with a timestamp – from the Time Converter, working time, monthly hours and social security days. “Clear report” removes all entries. The report is **not saved** and is gone when the page is closed or reloaded.
+
+## Export: PDF, Excel, CSV {#d-export}
+- **“📄 Create PDF report / Print”** opens the print dialog. For a PDF file, choose “Save as PDF” or “Microsoft Print to PDF” as the destination. Only the report is printed, with its creation date and without input fields, calculator or calendar; printouts always stay light.
+- **“📊 Excel (.xlsx)”** downloads the file `Time-Converter-Report-….xlsx`. The number and plain numeric values are real numbers; values such as “173:20” stay text.
+- **“📄 CSV”** downloads a CSV file with commas and a decimal point (UTF-8 with BOM).
+
+The files are created directly in the browser, without any library and without a server. If the report is empty, the current conversion is added first.
+
+## Calculator {#d-calc}
+The **“🧮 Calculator”** button sits next to the headings (on phones only the icon). All buttons open the same calculator – a window on PCs, a bottom sheet on phones. Close it with ×, [[Esc]] or a tap outside.
+
+- **Basic:** digits, decimal point, + − × ÷, %, ±, CE, C, ⌫ and =.
+- **Scientific** adds: parentheses, x², xʸ, √x, ʸ√x, 1/x, n!, |x|, sin, cos, tan, log, ln, π, e, EE (× 10ⁿ), Ans (last result) and DEG/RAD. Via **2nd**: x³, ∛x, sin⁻¹, cos⁻¹, tan⁻¹, 10ˣ and eˣ.
+- **Multiplication and division before addition and subtraction**; basic arithmetic is exact with decimals; at most 12 significant digits.
+- **Percent** as on a pocket calculator: 200 + 10 % = 220, 200 − 10 % = 180, 200 × 10 % = 20.
+- **Time values** with a colon, e.g. `7:48 × 5` = 39, shown with “≙ 39:00 h”.
+- **“→ Use in …”** puts the result into the “Value”, “Hours” or “Weekly working hours” field. **“↓ Get field value”** loads the field value into the calculator.
+- The mode (basic/scientific) and DEG/RAD are saved in the browser. The calculator never appears in printouts.
+
+## Calendar {#d-calendar}
+The **“📅 Calendar”** button sits at the top right next to the clock. It opens a month view with calendar weeks (ISO 8601, weeks start on Monday). Change month and year with ‹ › or the drop-down lists (1900–2100); “Today” jumps to the current day. Clicking a day shows below what is on that day.
+
+Kinds, each with its own marking in the legend and each can be switched on or off:
+- **Public holidays** for Germany (16 states), Austria (9 states) and Switzerland (26 cantons), calculated from 1990 including changes such as the Day of Repentance and Prayer, Reformation Day, International Women’s Day and World Children’s Day. Holidays that only apply in parts are marked “only in parts”, Austrian patron saints’ days as “state holiday, no school”.
+- **One-off holidays** with source: Reformation Day 31 Oct 2017 (nationwide) and in Berlin 8 May 2020, 8 May 2025 and 17 June 2028.
+- **School holidays** per state or canton (Germany from 2012, Austria from 2017, Switzerland from 2020, data as of 13 April 2026). In some cantons and in Mecklenburg-Western Pomerania and Schleswig-Holstein the school type or area can be chosen.
+- **Special days** (not days off): Valentine’s Day, Women’s Carnival Day, Rose Monday, Ash Wednesday, clock changes, Mother’s Day, Father’s Day, Halloween, 1st–4th Sunday of Advent, St Nicholas’ Day, Christmas Eve, New Year’s Eve.
+- **Own entries** (see next section).
+
+**Region:** no location request and no internet. The country is preselected from the device time zone; choose the state or canton once under “Region & display”. Region, variant and the kinds switched on are saved in the browser. No guarantee; the calendar never appears in printouts.
+
+## Own entries and .ics {#d-own}
+- **Add** with “+ Entry” or “+ Entry on this day”: title, a single day or a period, all day or with a time, a note and one of 6 categories (Standard, Work, Private, Birthday, Vacation, Important). Edit with ✎, delete with 🗑.
+- **Repeat:** daily, weekly, monthly or yearly, optionally “every N” and with an end date. Monthly on the 31st is skipped in shorter months, yearly on 29 Feb only appears in leap years. For a series, a single occurrence can be deleted. Birthdays show the age.
+- **“⤓ Export (.ics)”** saves all own entries as an iCalendar file (RFC 5545), readable e.g. in Outlook, Google Calendar and Apple Calendar. Entries with a time are saved with their time zone.
+- **“⤒ Import (.ics)”** reads such files. Entries with the same UID are updated if the imported version is newer, otherwise skipped. Unsupported repeat rules are taken over as single entries; a report is shown at the end.
+- **“Delete all …”** asks first and can be undone until the calendar is closed.
+
+> **Important:** your own entries are only kept in this browser’s storage on this device. Please export regularly. The calendar shows “Last backup: …” and reminds you after 30 days without an export if something has changed. On iPhone and iPad, see [the note about the 7 days](#p-iphone).
+
+## Clock {#d-clock}
+At the top right, a clock shows the weekday, date and time with seconds as well as the time zone (e.g. `Europe/London · GMT (UTC+00:00)`). It only uses the device time, needs no internet and is not read out to screen readers every second. It never appears in printouts.
+
+## Light and dark {#d-theme}
+At the top of every page there is the switch **Auto / Light / Dark**. “Auto” follows the system setting. The choice is saved in the browser and applies to all pages, including this one. The PDF report and printouts always stay light.
+
+## Install as an app and use offline {#d-app}
+The online version can be installed as an app (PWA). It then gets its own window and icon and works **without internet** after the first visit.
+- **Edge (Windows):** click “App available – Install Zeitrechner” in the address bar, or menu “…” → “Apps” → “Install Zeitrechner”.
+- **Chrome (Windows, macOS, Linux):** install icon on the right of the address bar, or menu “⋮” → “Cast, save and share” → “Install page as app…”.
+- **Android (Chrome):** menu “⋮” → “Add to Home screen” or “Install app”.
+- **iPhone/iPad (Safari):** Share ⬆️ → “Add to Home Screen” → “Add”.
+
+Updates are downloaded automatically whenever the device is online and become active the next time you open the app. The version number is at the bottom of every page (“Web v…”). Installation and offline storage only work over `https://`; when you open the HTML file by double-click (`file://`), everything works, but without the app features.
+
+## Windows program (.exe) {#d-exe}
+There is a **portable .exe** for Windows: download, double-click, done – no installation. It runs completely offline in its own window; links to external sites open in your normal browser. For a PDF, choose “Microsoft Print to PDF” in the print dialog. Because the .exe is not signed, a SmartScreen warning may appear on first launch (see [FAQ](#q-smartscreen)).
+
+Build it yourself (requires Node.js): in the `desktop` folder run `npm install` and `npm run dist`. The finished file is then in `desktop/dist/`.
+
+## Keyboard {#d-keys}
+- **Time Converter and working time:** [[Enter]] adds to the report.
+- **Calculator:** digits, `.` or `,`, `+ - * / ^ ( ) % : !`, [[Enter]] or `=` calculates, [[Backspace]] deletes a character, [[Delete]] clears the entry, [[Esc]] closes; arrow keys move within the keypad.
+- **Calendar:** arrow keys (day/week), [[Page Up]]/[[Page Down]] (month, with [[Shift]]: year), [[Home]]/[[End]] (start/end of week), [[Esc]] closes.
+- **This page:** everything can be reached with [[Tab]]. In the search, [[Enter]] jumps to the first result and [[Esc]] clears the search.
+
+# Privacy {#privacy}
+## In short {#p-summary}
+- No server of its own: the Time Converter consists only of files that your browser loads and runs.
+- No cookies, no tracking, no analytics, no advertising.
+- No external requests at runtime: no fonts, scripts or data from third-party addresses. Links to other sites are only opened when you click them.
+- All data stays in the browser on your device.
+
+## What is stored {#p-storage}
+The Time Converter creates these keys in the browser’s local storage (localStorage):
+
+| Key | Purpose |
+|---|---|
+| `zeitrechner-theme` | colour scheme: Auto, Light or Dark |
+| `zeitrechner-sollzeit` | target time per day for “Working days” |
+| `zeitrechner-calc-mode` | basic or scientific calculator |
+| `zeitrechner-calc-angle` | angle unit DEG or RAD |
+| `zeitrechner-cal-region` | country and state or canton in the calendar |
+| `zeitrechner-cal-variant` | school type or area for school holidays |
+| `zeitrechner-cal-kinds` | which kinds are switched on in the calendar |
+| `zeitrechner-cal-events` | your own calendar entries |
+| `zeitrechner-cal-backup` | time of the last backup and number of changes since then |
+| `zeitrechner-cal-applehint` | whether the Safari note was confirmed |
+| `zeitrechner-cal-persist` | whether the browser has already been asked for persistent storage |
+| `zeitrechner-cal-test` | short test whether saving works; removed immediately |
+| `zeitrechner-about-lang` | language choice on this page |
+
+In addition, the service worker of the online version creates a cache `zeitrechner-v…`. It only contains the program files, no data of yours. The report is not saved. There are no cookies, no sessionStorage and no IndexedDB.
+
+## Deleting your data {#p-delete}
+- **Individually in the program:** own entries with “Delete all …” in the calendar, settings by changing them back.
+- **Website and installed app (Edge, Chrome):** delete the site data for `schelter87.github.io`, e.g. via the icon on the left of the address bar → site settings or permissions → delete data. This also removes the offline cache.
+- **Firefox:** padlock icon in the address bar → “Clear cookies and site data…”.
+- **iPhone/iPad:** Settings → Safari (on newer iOS versions: Settings → Apps → Safari) → Advanced → Website Data. A Home Screen app deletes its data when you remove it from the Home Screen.
+- **HTML file opened by double-click:** the data belongs to the browser’s local files; it is removed when you clear all browsing data (“Cookies and other site data”).
+- **Windows program:** close the program and delete the folder `%APPDATA%\Zeitrechner`. You can simply delete the .exe itself.
+
+Export your own calendar entries as .ics first if you want to keep them.
+
+## Website hosted on GitHub Pages {#p-github}
+The online version is hosted on **GitHub Pages**. When the page is opened, GitHub as the host processes technical access data such as IP address, time, requested file and browser identifier, e.g. for operation and security. schelter87 has no influence on this. Details are in the [GitHub privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement). schelter87 has not added any analytics or tracking tool.
+
+The site is registered in Google Search Console so that it can be found in Google search. No Google code runs on the page; Google only reports aggregated figures from its own search.
+
+The HTML file opened by double-click and the Windows program load nothing from the internet.
+
+## iPhone, iPad and Safari: the 7 days {#p-iphone}
+Safari may delete website data if a page has not been opened for 7 days. Your own calendar entries are then gone too. So use the Time Converter as an app on the Home Screen (Share ⬆️ → “Add to Home Screen”), on a Mac via File → “Add to Dock”, and export regularly as .ics. The calendar points this out itself in Safari.
+
+# Licences and sources {#licenses}
+## MIT License {#l-mit}
+The Time Converter is licensed under the [MIT License](https://github.com/schelter87/Zeitrechner/blob/main/LICENSE), copyright © 2026 schelter87. You may use, copy, modify, merge, publish, distribute, sublicense and sell it. The only condition is that the copyright notice and the licence text are included in all copies or substantial portions. The software is provided without warranty.
+
+## School holidays and public holidays {#l-data}
+- **School holidays:** [OpenHolidays](https://www.openholidaysapi.org/) ([data on GitHub](https://github.com/openpotato/openholidaysapi.data)), licensed under the [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/), data as of 13 April 2026. The data has been processed (school holidays only, compactly encoded) and sits in the block between `CALDATA:BEGIN` and `CALDATA:END` in `Zeitrechner.html` and `TimeConverter.html`. This block is **not** covered by the MIT License.
+- **The source and licence must also be named in forks and copies.**
+- **Public holidays:** the rules are calculated in the code itself and only checked against OpenHolidays; no third-party data is taken over for them.
+
+## Sources for one-off holidays {#l-sources}
+- Reformation Day 31 Oct 2017: [Federal Agency for Civic Education (bpb)](https://www.bpb.de/politik/hintergrund-aktuell/258574/reformationsjubilaeum)
+- Berlin 8 May 2020: [umwelt-online, Berlin public holiday law](https://umwelt-online.de/recht/arbeitss/arbeitsrecht/laender/bln/z19_0022.htm)
+- Berlin 8 May 2025: [berlin.de](https://www.berlin.de/aktuelles/9188766-958090-einmaliger-feiertag-am-8-mai-2025.html)
+- Berlin 17 June 2028: [Berlin law gazette (PDF)](https://pardok.parlament-berlin.de/starweb/adis/citat/VT/19/gvbl/g24280460.pdf)
+
+## Windows program {#l-exe}
+The .exe contains [Electron](https://www.electronjs.org/) 45 (MIT License) and therefore Chromium (BSD licence and further licences). It is built with electron-builder (MIT License). The licence texts `LICENSE.electron.txt` and `LICENSES.chromium.html` are shipped with the program.
+
+## Standards and formats {#l-standards}
+The Time Converter uses no third-party libraries and no third-party fonts (system fonts only). These open standards are implemented without any library: iCalendar (RFC 5545) for .ics files, Office Open XML for .xlsx files and ISO 8601 for calendar weeks.
+
+# Forking and further development {#fork}
+## Explicitly welcome {#f-welcome}
+You may fork, copy, translate and rework the Time Converter and publish versions of your own – commercially too. Improvements as pull requests on GitHub are welcome.
+
+## The conditions {#f-conditions}
+- **MIT License:** include the copyright notice “Copyright (c) 2026 schelter87” and the licence text (file `LICENSE`). The licence asks for nothing more.
+- **The data licence remains:** the school holiday data stays under the ODbL. Name OpenHolidays as the source and the ODbL as the licence. Anyone who publicly uses a modified version of the data must also offer it under the ODbL.
+- A request, not a condition: make it clear that it is a version of your own.
+
+## Structure and tools {#f-howto}
+- Every page is a single HTML file with embedded CSS and JavaScript, without a build step: `Zeitrechner.html`, `TimeConverter.html`, `index.html`, `about.html`.
+- `manifest.json`, `sw.js` and `icons/` make the site installable and usable offline. Increase `VERSION` in `sw.js` with every change.
+- `tools/build-calendar.mjs` updates the school holidays from the OpenHolidays data and checks the holiday rules.
+- `desktop/` contains the Windows program (Electron).
+
+# Versions {#versions}
+- **Web v17 (3 Dec 2026):** this “About” page with FAQ, documentation, privacy and licences in three language versions.
+- **Web v15–v16 (1 Dec 2026):** polish for iPhone and phones, e.g. no automatic zooming in and calendar settings at full width.
+- **Web v14 (1 Dec 2026):** own calendar entries with categories and repetition, .ics export and import.
+- **Web v13 (1 Dec 2026):** calendar with public holidays for Germany, Austria and Switzerland, school holidays and special days.
+- **Web v12 (1 Dec 2026):** calculator, basic and scientific.
+- **Web v11 (1 Dec 2026):** report export as Excel and CSV.
+- **Web v10 (1 Dec 2026):** clock with date and time zone.
+- **Web v6–v9 (30 Nov – 1 Dec 2026):** better handling on phones and iPhone, version display; exe 1.3.1.
+- **Web v5, exe 1.3.0 (30 Nov 2026):** light and dark.
+- **Exe 1.2.0 (29 Nov 2026):** social security days, monthly hours, MIT License.
+- **Exe 1.0.0–1.1.0 (29 Nov 2026):** Windows program; installation as an app and offline use; start page.
+- **First version (29 Nov 2026):** Time Converter with PDF report, German version, working time / flextime.
+</script>
+
+<script>
+(function () {
+  'use strict';
+  var LANGS = ['de', 'de-einfach', 'en'];
+  var LANG_KEY = 'zeitrechner-about-lang', THEME_KEY = 'zeitrechner-theme';
+  var UI = {
+    'de': { html: 'de', title: 'Über den Zeitrechner', sub: 'Häufige Fragen, Dokumentation, Datenschutz und Lizenzen',
+      back: '← Zurück zum Zeitrechner', backHref: 'Zeitrechner.html', home: 'Startseite', skip: 'Zum Inhalt springen',
+      search: 'Hilfe durchsuchen', ph: 'z. B. Feiertage, Datenschutz, Excel …', scope: 'Bereich', all: 'Alles', faq: 'FAQ', doc: 'Dokumentation',
+      keys: 'Enter springt zum ersten Treffer, Escape leert die Suche.',
+      hits: function (n) { return n === 1 ? '1 Treffer' : n + ' Treffer'; }, none: 'Keine Treffer. Versuche ein anderes Wort.',
+      toc: 'Inhalt', lang: 'Sprache', langLbl: 'Sprache:', theme: 'Farbschema', auto: 'Automatisch', light: 'Hell', dark: 'Dunkel', autoTitle: 'Folgt der Systemeinstellung',
+      nav: 'Navigation', source: 'Quellcode auf GitHub', lic: 'MIT-Lizenz', newTab: '(öffnet in neuem Tab)', inSec: 'in' },
+    'de-einfach': { html: 'de', title: 'Über den Zeitrechner (Einfache Sprache)', sub: 'Fragen, Anleitung, Datenschutz und Lizenzen in Einfacher Sprache',
+      back: '← Zurück zum Zeitrechner', backHref: 'Zeitrechner.html', home: 'Startseite', skip: 'Zum Inhalt springen',
+      search: 'Suchen', ph: 'Ein Wort eingeben, zum Beispiel Kalender', scope: 'Wo suchen?', all: 'Überall', faq: 'Fragen', doc: 'Anleitung',
+      keys: 'Mit Enter springen Sie zum ersten Treffer. Mit Escape löschen Sie die Suche.',
+      hits: function (n) { return n === 1 ? '1 Treffer gefunden' : n + ' Treffer gefunden'; }, none: 'Nichts gefunden. Probieren Sie ein anderes Wort.',
+      toc: 'Inhalt', lang: 'Sprache', langLbl: 'Sprache:', theme: 'Farbe der Seite', auto: 'Automatisch', light: 'Hell', dark: 'Dunkel', autoTitle: 'Wie bei Ihrem Gerät eingestellt',
+      nav: 'Navigation', source: 'Quellcode bei GitHub', lic: 'MIT-Lizenz', newTab: '(öffnet in neuem Tab)', inSec: 'in' },
+    'en': { html: 'en', title: 'About the Time Converter', sub: 'FAQ, documentation, privacy and licences',
+      back: '← Back to the Time Converter', backHref: 'TimeConverter.html', home: 'Home', skip: 'Skip to content',
+      search: 'Search help', ph: 'e.g. holidays, privacy, Excel …', scope: 'Section', all: 'Everything', faq: 'FAQ', doc: 'Documentation',
+      keys: 'Enter jumps to the first result, Escape clears the search.',
+      hits: function (n) { return n === 1 ? '1 result' : n + ' results'; }, none: 'No results. Try another word.',
+      toc: 'Contents', lang: 'Language', langLbl: 'Language:', theme: 'Colour scheme', auto: 'Auto', light: 'Light', dark: 'Dark', autoTitle: 'Follows the system setting',
+      nav: 'Navigation', source: 'Source code on GitHub', lic: 'MIT License', newTab: '(opens in a new tab)', inSec: 'in' }
+  };
+
+  function $(s, el) { return (el || document).querySelector(s); }
+  function $$(s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); }
+  function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function put(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+  // ---- Suche unabhängig von Groß/klein, Akzenten, Umlaut-Schreibweise (ä = a, ae = ä) und ß = ss ----
+  // fold() liefert den gefalteten Text und je Zeichen Anfang/Ende im Original (für die Markierung).
+  function fold(s) {
+    var t = '', a = [], b = [];
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charAt(i).toLowerCase(), r;
+      if (c === 'ß') r = 'ss';
+      else r = c.normalize ? c.normalize('NFD').replace(/[̀-ͯ]/g, '') : c;
+      for (var k = 0; k < r.length; k++) { t += r.charAt(k); a.push(i); b.push(i + 1); }
+    }
+    return { t: t, a: a, b: b };
+  }
+  // Jedes Suchwort wird zu Varianten: wie getippt und mit ae/oe/ue → a/o/u („fuer“ findet „für“)
+  function tokens(q) {
+    return fold(q.trim()).t.split(/\s+/).filter(function (w) { return w.length > 1; }).map(function (w) {
+      var v = w.replace(/([aou])e/g, '$1');
+      return v !== w && v.length > 1 ? [w, v] : [w];
+    });
+  }
+  function hasTok(text, alts) { return alts.some(function (k) { return text.indexOf(k) >= 0; }); }
+
+  // ---- Mini-Markdown ----
+  function inline(s) {
+    s = esc(s);
+    var codes = [];
+    s = s.replace(/`([^`]+)`/g, function (_, c) { codes.push(c); return '\u0000' + (codes.length - 1) + '\u0000'; });
+    s = s.replace(/\[\[([^\]]+)\]\]/g, '<kbd>$1</kbd>');
+    s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, function (_, t, u) {
+      var ext = /^https?:/.test(u);
+      return '<a href="' + u + '"' + (ext ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' + t +
+        (ext ? '<span class="ext" aria-hidden="true">&nbsp;↗</span><span class="sr-only"> ' + UI[LANG].newTab + '</span>' : '') + '</a>';
+    });
+    return s.replace(/\u0000(\d+)\u0000/g, function (_, i) { return '<code>' + codes[+i] + '</code>'; });
+  }
+  function blocks(lines) {
+    var out = '', i = 0, l, items, ordered, rows, p;
+    function cells(r) { return r.replace(/^\||\|$/g, '').split('|').map(function (c) { return c.trim(); }); }
+    while (i < lines.length) {
+      l = lines[i];
+      if (!l.trim()) { i++; continue; }
+      if (/^\|/.test(l)) {
+        rows = []; while (i < lines.length && /^\|/.test(lines[i])) rows.push(lines[i++]);
+        var head = cells(rows[0]), body = rows.slice(2).map(cells);
+        out += '<table><thead><tr>' + head.map(function (h) { return '<th scope="col">' + inline(h) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+          body.map(function (r) { return '<tr>' + r.map(function (c) { return '<td>' + inline(c) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>';
+        continue;
+      }
+      if (/^- /.test(l) || /^\d+\. /.test(l)) {
+        ordered = /^\d+\. /.test(l); items = [];
+        while (i < lines.length && (ordered ? /^\d+\. /.test(lines[i]) : /^- /.test(lines[i]))) items.push(lines[i++].replace(/^(-|\d+\.) /, ''));
+        out += '<' + (ordered ? 'ol' : 'ul') + '>' + items.map(function (t) { return '<li>' + inline(t) + '</li>'; }).join('') + '</' + (ordered ? 'ol' : 'ul') + '>';
+        continue;
+      }
+      if (/^> /.test(l)) {
+        var q = []; while (i < lines.length && /^> /.test(lines[i])) q.push(lines[i++].slice(2));
+        out += '<div class="note"><p>' + q.map(inline).join(' ') + '</p></div>';
+        continue;
+      }
+      p = []; while (i < lines.length && lines[i].trim() && !/^(\||- |\d+\. |> )/.test(lines[i])) p.push(lines[i++]);
+      out += '<p>' + p.map(inline).join(' ') + '</p>';
+    }
+    return out;
+  }
+  function heading(line, re) {
+    var m = line.match(re); if (!m) return null;
+    var id = m[1].match(/\s*\{#([a-z0-9-]+)\}\s*$/);
+    return { title: m[1].replace(/\s*\{#[a-z0-9-]+\}\s*$/, '').trim(), id: id ? id[1] : null };
+  }
+  // → [{id, title, kind, html, text, subs: [{id, title, faq, html, text}]}]
+  var cache = {};
+  function parse(lang) {
+    if (cache[lang]) return cache[lang];
+    var src = document.getElementById('md-' + lang).textContent.split(/\r?\n/), secs = [], sec = null, sub = null, h;
+    src.forEach(function (line) {
+      if ((h = heading(line, /^# (.+)/))) { sec = { id: h.id, title: h.title, intro: [], subs: [] }; sec.kind = h.id === 'faq' ? 'faq' : h.id === 'doc' ? 'doc' : 'other'; secs.push(sec); sub = null; return; }
+      if (!sec) return;
+      if ((h = heading(line, /^#{2,3} (.+)/))) { sub = { id: h.id, title: h.title, lines: [], faq: /^###/.test(line) }; sec.subs.push(sub); return; }
+      (sub ? sub.lines : sec.intro).push(line);
+    });
+    var tmp = document.createElement('div');
+    function plain(html) { tmp.innerHTML = html; return tmp.textContent.replace(/\s+/g, ' '); }
+    secs.forEach(function (s) {
+      s.html = blocks(s.intro); s.text = fold(s.title + ' ' + plain(s.html)).t;
+      s.subs.forEach(function (b) { b.html = blocks(b.lines); b.text = fold(s.title + ' ' + b.title + ' ' + plain(b.html)).t; });
+    });
+    return (cache[lang] = secs);
+  }
+
+  // ---- Darstellung ----
+  var LANG = pickLang(), currentHits = [];
+  function pickLang() {
+    var q = null; try { q = new URLSearchParams(location.search).get('lang'); } catch (e) {}
+    if (LANGS.indexOf(q) >= 0) return q;
+    var s = get(LANG_KEY); if (LANGS.indexOf(s) >= 0) return s;
+    var nl = (navigator.languages && navigator.languages[0]) || navigator.language || '';
+    return /^de\b/i.test(nl) ? 'de' : 'en';
+  }
+
+  function render() {
+    var u = UI[LANG], secs = parse(LANG), q = $('#aSearch').value, toks = tokens(q), scope = $('#aScope').value, html = '';
+    var match = function (t) { return toks.every(function (alts) { return hasTok(t, alts); }); };
+    currentHits = [];
+    secs.forEach(function (s) {
+      if (toks.length && scope !== 'all' && s.kind !== scope) return;
+      var introHit = toks.length ? match(s.text) : true;
+      var subs = s.subs.filter(function (b) { return !toks.length || match(b.text); });
+      if (toks.length && !introHit && !subs.length) return;
+      html += '<section class="card asec" id="' + s.id + '" aria-labelledby="' + s.id + '-h"><h2 id="' + s.id + '-h" tabindex="-1">' + inline(s.title) + '</h2>';
+      if (s.html && (introHit || !toks.length)) html += '<div class="intro">' + s.html + '</div>';
+      if (toks.length && introHit && s.html) currentHits.push({ id: s.id, title: s.title, sec: '' });
+      subs.forEach(function (b) {
+        if (toks.length) currentHits.push({ id: b.id, title: b.title, sec: s.title });
+        html += b.faq
+          ? '<details class="faq" id="' + b.id + '"' + (toks.length ? ' open' : '') + '><summary><h3>' + inline(b.title) + '</h3></summary>' + b.html + '</details>'
+          : '<div class="ablock" id="' + b.id + '"><h3 tabindex="-1">' + inline(b.title) + '</h3>' + b.html + '</div>';
+      });
+      html += '</section>';
+    });
+    var body = $('#aBody');
+    body.innerHTML = html || '<div class="card"><p>' + esc(u.none) + '</p></div>';
+    if (toks.length) markAll(body, toks);
+    $('#aCount').textContent = toks.length ? (currentHits.length ? u.hits(currentHits.length) : u.none) : '';
+    $('#aHits').innerHTML = toks.length ? currentHits.map(function (h) {
+      return '<li><a href="#' + h.id + '" data-go="' + h.id + '">' + inline(h.title) + '</a>' + (h.sec ? ' <span class="in">– ' + inline(h.sec) + '</span>' : '') + '</li>';
+    }).join('') : '';
+  }
+
+  function renderToc() {
+    $('#toc').innerHTML = parse(LANG).map(function (s) {
+      var subs = s.kind === 'faq' ? '' : s.subs.map(function (b) { return '<li><a href="#' + b.id + '">' + inline(b.title) + '</a></li>'; }).join('');
+      return '<li><a href="#' + s.id + '">' + inline(s.title) + '</a>' + (subs ? '<ul>' + subs + '</ul>' : '') + '</li>';
+    }).join('');
+  }
+
+  function markAll(root, toks) {
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(function (n) {
+      if (n.parentNode.closest('.sr-only')) return;
+      var s = n.nodeValue, f = fold(s), ranges = [];
+      toks.forEach(function (alts) { alts.forEach(function (k) { var i = 0; while ((i = f.t.indexOf(k, i)) >= 0) { ranges.push([f.a[i], f.b[i + k.length - 1]]); i += k.length; } }); });
+      if (!ranges.length) return;
+      ranges.sort(function (x, y) { return x[0] - y[0]; });
+      var frag = document.createDocumentFragment(), pos = 0;
+      ranges.forEach(function (r) {
+        if (r[0] < pos) return;
+        frag.appendChild(document.createTextNode(s.slice(pos, r[0])));
+        var m = document.createElement('mark'); m.textContent = s.slice(r[0], r[1]); frag.appendChild(m);
+        pos = r[1];
+      });
+      frag.appendChild(document.createTextNode(s.slice(pos)));
+      n.parentNode.replaceChild(frag, n);
+    });
+  }
+
+  // Zu einem Abschnitt springen; ist er durch die Suche ausgeblendet, wird die Suche geleert
+  function go(id, keepUrl) {
+    var el = document.getElementById(id);
+    if (!el || !$('#aBody').contains(el)) {
+      if (!parse(LANG).some(function (s) { return s.id === id || s.subs.some(function (b) { return b.id === id; }); })) return false;
+      $('#aSearch').value = ''; render();
+      el = document.getElementById(id); if (!el) return false;
+    }
+    if (el.tagName === 'DETAILS') el.open = true;
+    var f = el.tagName === 'DETAILS' ? el.querySelector('summary') : (el.matches('h2, h3') ? el : el.querySelector('h2, h3')) || el;
+    el.scrollIntoView({ block: 'start' });
+    f.focus({ preventScroll: true });
+    if (!keepUrl) try { history.replaceState(null, '', '#' + id); } catch (e) {}
+    return true;
+  }
+
+  function applyUI() {
+    var u = UI[LANG];
+    document.documentElement.lang = u.html;
+    document.title = u.title;
+    document.body.classList.toggle('lang-simple', LANG === 'de-einfach');
+    $('#aTitle').textContent = u.title; $('#aSub').textContent = u.sub;
+    $('#skipLink').textContent = u.skip;
+    var back = $('#lnkBack'); back.textContent = u.back; back.href = u.backHref;
+    $('#lnkHome').textContent = u.home; $('#topNav').setAttribute('aria-label', u.nav);
+    $('#aSearchLbl').textContent = u.search; $('#aSearch').placeholder = u.ph; $('#aScopeLbl').textContent = u.scope; $('#aKeys').textContent = u.keys;
+    var o = $('#aScope').options; o[0].text = u.all; o[1].text = u.faq; o[2].text = u.doc;
+    $('#tocTitle').textContent = u.toc; $('#langLegend').textContent = u.lang; $('#langLbl').textContent = u.langLbl;
+    $('#themeLegend').textContent = u.theme; $('#thAuto').textContent = u.auto; $('#thLight').textContent = u.light; $('#thDark').textContent = u.dark;
+    $('#thAuto').parentNode.title = u.autoTitle;
+    $('#lnkSource').textContent = u.source; $('#licTxt').textContent = u.lic;
+    $$('input[name=alang]').forEach(function (r) { r.checked = r.value === LANG; });
+  }
+
+  function setLang(lang, first) {
+    LANG = lang;
+    if (!first) put(LANG_KEY, lang);
+    try { var url = new URL(location.href); url.searchParams.set('lang', lang); history.replaceState(null, '', url.pathname + url.search + url.hash); } catch (e) {}
+    applyUI(); renderToc(); render();
+  }
+
+  // ---- Farbschema (gleicher Schlüssel wie im Zeitrechner) ----
+  function storedTheme() { var t = get(THEME_KEY); return t === 'light' || t === 'dark' ? t : 'auto'; }
+  function applyTheme(t) {
+    if (t === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', t);
+    $$('input[name=theme]').forEach(function (r) { r.checked = r.value === t; });
+  }
+  $$('input[name=theme]').forEach(function (r) {
+    r.addEventListener('change', function () { put(THEME_KEY, r.value); applyTheme(r.value); });
+  });
+  window.addEventListener('storage', function (e) { if (e.key === THEME_KEY) applyTheme(storedTheme()); });
+  applyTheme(storedTheme());
+
+  // ---- Ereignisse ----
+  var timer;
+  var search = $('#aSearch');
+  search.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(render, 150); });
+  search.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); clearTimeout(timer); render(); if (currentHits.length) go(currentHits[0].id); }
+    else if (e.key === 'Escape' || e.key === 'Esc') { e.preventDefault(); clearTimeout(timer); search.value = ''; render(); }
+  });
+  $('#aScope').addEventListener('change', render);
+  $$('input[name=alang]').forEach(function (r) { r.addEventListener('change', function () { if (r.checked) setLang(r.value); }); });
+  // Interne Sprunglinks (Inhaltsverzeichnis, Trefferliste, Querverweise)
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (!a || a.id === 'skipLink') return;
+    var id = a.getAttribute('href').slice(1);
+    if (id && go(id)) e.preventDefault();
+  });
+  window.addEventListener('hashchange', function () { var id = location.hash.slice(1); if (id) go(id, true); });
+
+  // Druck: alle Fragen aufklappen, danach wiederherstellen
+  var closed = [];
+  window.addEventListener('beforeprint', function () { var c = $$('details.faq:not([open])'); c.forEach(function (d) { d.open = true; }); closed = closed.concat(c); });
+  window.addEventListener('afterprint', function () { closed.forEach(function (d) { d.open = false; }); closed = []; });
+
+  setLang(LANG, true);
+  // Direktlink (about.html#q-iphone): jetzt öffnen und nach dem Laden noch einmal anspringen,
+  // weil der Browser beim eigenen Sprung zur Textmarke den Fokus zurücksetzt
+  if (location.hash.length > 1) {
+    var startId = decodeURIComponent(location.hash.slice(1));
+    go(startId, true);
+    window.addEventListener('load', function () { setTimeout(function () { if (location.hash === '#' + startId) go(startId, true); }, 0); });
+  }
+})();
+</script>
+</body>
+</html>
