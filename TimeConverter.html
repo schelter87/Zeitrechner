@@ -715,7 +715,7 @@
   </p>
 
   <p class="license no-print">School holidays in the calendar: <a href="https://www.openholidaysapi.org/" target="_blank" rel="noopener">OpenHolidays</a>, licensed under the <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL</a> (not covered by the MIT License)</p>
-  <p class="license no-print"><a href="https://github.com/schelter87/Zeitrechner/blob/main/LICENSE" target="_blank" rel="noopener">MIT License · © 2026 schelter87</a><span class="web-ver" hidden><span class="desk-ver" hidden> · <span class="desk-lbl">Windows program</span> <span class="desk-num"></span></span> · Web v22</span><script>(function (s, d) { if (d && d.version) { s.querySelector('.desk-num').textContent = d.version; s.firstChild.hidden = false; s.hidden = false; } else if (/^https?:$/.test(location.protocol)) s.hidden = false; })(document.currentScript.previousElementSibling, window.zrDesktop); // Exe: Programmversion aus preload.js</script></p>
+  <p class="license no-print"><a href="https://github.com/schelter87/Zeitrechner/blob/main/LICENSE" target="_blank" rel="noopener">MIT License · © 2026 schelter87</a><span class="web-ver" hidden><span class="desk-ver" hidden> · <span class="desk-lbl">Windows program</span> <span class="desk-num"></span></span> · Web v23</span><script>(function (s, d) { if (d && d.version) { s.querySelector('.desk-num').textContent = d.version; s.firstChild.hidden = false; s.hidden = false; } else if (/^https?:$/.test(location.protocol)) s.hidden = false; })(document.currentScript.previousElementSibling, window.zrDesktop); // Exe: Programmversion aus preload.js</script></p>
 </div>
 
 <script>
@@ -2645,6 +2645,16 @@
         add(dn(y, 12, 6), 'Nikolaus', 'St Nicholas’ Day');
         add(dn(y, 12, 24), 'Heiligabend', 'Christmas Eve');
         add(dn(y, 12, 31), 'Silvester', 'New Year’s Eve');
+        // birthdays of our own projects (first commit), from the year of release
+        [['Zeitrechner', 11, 29, '29.11.2026', '29 November 2026'], ['Epochalypse', 11, 29, '29.11.2026', '29 November 2026'],
+         ['repo2social', 12, 2, '02.12.2026', '2 December 2026']].forEach(function (p) {
+          var age = y - 2026, n = dn(y, p[1], p[2]);
+          if (age < 0) return;
+          out.push({ k: 'spec', s: n, e: n,
+            n: age ? ['🎂 ' + p[0] + ' wird ' + age, '🎂 ' + p[0] + ' turns ' + age] : ['🎂 ' + p[0] + ' erscheint', '🎂 ' + p[0] + ' released'],
+            note: ['Geburtstag des Projekts, erster Commit am ' + p[3], 'Project birthday, first commit on ' + p[4]],
+            src: 'https://github.com/schelter87/' + p[0], lk: ['Projekt auf GitHub', 'Project on GitHub'] });
+        });
         return out;
       }
 
@@ -3268,7 +3278,7 @@
         if (e.k === 'hol' && e.note) extra += ' ' + e.note[L];
         return '<li class="lg-' + e.k + '"><span class="sym" aria-hidden="true">' + SYM[e.k] + '</span> <b>' + esc(e.n[L]) + '</b>'
           + (extra ? ' <small>– ' + esc(extra) + '</small>' : '')
-          + (e.src ? ' <a href="' + esc(e.src) + '" target="_blank" rel="noopener noreferrer">' + esc(STR.source) + '</a>' : '') + '</li>';
+          + (e.src ? ' <a href="' + esc(e.src) + '" target="_blank" rel="noopener noreferrer">' + esc(e.lk ? e.lk[L] : STR.source) + '</a>' : '') + '</li>';
       }).join('') + '</ul>';
       q('.cal-detail').innerHTML = html;
     }
