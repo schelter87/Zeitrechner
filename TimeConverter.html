@@ -715,7 +715,7 @@
   </p>
 
   <p class="license no-print">School holidays in the calendar: <a href="https://www.openholidaysapi.org/" target="_blank" rel="noopener">OpenHolidays</a>, licensed under the <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL</a> (not covered by the MIT License)</p>
-  <p class="license no-print"><a href="https://github.com/schelter87/Zeitrechner/blob/main/LICENSE" target="_blank" rel="noopener">MIT License · © 2026 schelter87</a><span class="web-ver" hidden> · Web v21</span><script>if (/^https?:$/.test(location.protocol)) document.currentScript.previousElementSibling.hidden = false;</script></p>
+  <p class="license no-print"><a href="https://github.com/schelter87/Zeitrechner/blob/main/LICENSE" target="_blank" rel="noopener">MIT License · © 2026 schelter87</a><span class="web-ver" hidden><span class="desk-ver" hidden> · <span class="desk-lbl">Windows program</span> <span class="desk-num"></span></span> · Web v22</span><script>(function (s, d) { if (d && d.version) { s.querySelector('.desk-num').textContent = d.version; s.firstChild.hidden = false; s.hidden = false; } else if (/^https?:$/.test(location.protocol)) s.hidden = false; })(document.currentScript.previousElementSibling, window.zrDesktop); // Exe: Programmversion aus preload.js</script></p>
 </div>
 
 <script>
@@ -2383,6 +2383,14 @@
       appleHintMac: 'Important in Safari: Safari may delete your entries if you do not open the page for 7 days. Add the page to the Dock (File → “Add to Dock”) and export regularly.',
       appleShortMac: 'Safari: add the page to the Dock – otherwise Safari may delete entries after 7 days without a visit.',
       gotIt: 'Got it', icsLang: 'EN', calName: 'Time Converter – own entries', fileName: function (d) { return 'timeconverter-entries-' + d + '.ics'; },
+      // Windows program (exe): automatic backup to Documents\Zeitrechner\Sicherung
+      deskInfo: 'Your own entries are stored in this program and automatically backed up as an .ics file to Documents\\Zeitrechner\\Sicherung after every change.',
+      deskErr: 'Automatic backup not possible: the folder Documents\\Zeitrechner\\Sicherung cannot be created or written to (e.g. locked or redirected). Your entries are still stored in the program – please export them as well.',
+      folderBtn: '📂 Open folder', folderTitle: 'Opens Documents\\Zeitrechner\\Sicherung in Explorer',
+      folderErr: 'The folder Documents\\Zeitrechner\\Sicherung could not be opened.',
+      restoreQ: function (n, d) { return 'Backup from ' + d + ' with ' + n + (n === 1 ? ' entry' : ' entries') + ' found. There are currently no own entries stored in the program.'; },
+      restoreYes: 'Restore', restoreNo: 'Not now',
+      restoredBk: function (n) { return n + (n === 1 ? ' entry' : ' entries') + ' restored from the backup.'; },
       countries: { DE: 'Germany', AT: 'Austria', CH: 'Switzerland' },
       subs: {
         DE: { BW: 'Baden-Württemberg', BY: 'Bavaria', BE: 'Berlin', BB: 'Brandenburg', HB: 'Bremen', HH: 'Hamburg', HE: 'Hesse', MV: 'Mecklenburg-Western Pomerania',
@@ -3294,6 +3302,7 @@
       var base = storeOk ? loadOwn() : own.slice(), next = fn(base);
       if (storeOk) { try { localStorage.setItem(KEY_EVENTS, JSON.stringify({ v: 1, events: next })); } catch (e) { own = base; return false; } }
       own = next;
+      deskSave();
       if (count) { var b = backupInfo(); b.changes += count; put(KEY_BACKUP, JSON.stringify(b)); }
       return true;
     }
@@ -3343,8 +3352,11 @@
       var b = backupInfo(), due = own.length && b.changes > 0 && (!b.at || Date.now() - Date.parse(b.at) > 30 * 864e5);
       var h = '<p class="cal-own-stat">' + esc(STR.ownCount(own.length)) + ' · ' + esc(STR.lastBackup(b.at ? fShort.format(new Date(b.at)) : STR.never)) + '</p>';
       if (!storeOk) h += '<p class="cal-warn">' + esc(STR.storeOff) + '</p>';
+      else if (desk && deskErr) h += '<p class="cal-warn">' + esc(STR.deskErr) + '</p>';
       else if (due) h += '<p class="cal-warn">' + esc(STR.backupDue) + '</p>';
+      else if (desk) h += '<p class="cal-own-info">' + esc(STR.deskInfo) + '</p>';
       else h += '<p class="cal-own-info">' + esc(STR.backupInfo) + '</p>';
+      h += deskHtml();
       if (own.length >= ZROwn.MAX_EVENTS) h += '<p class="cal-warn">' + esc(STR.limit) + '</p>';
       if (apple) h += '<p class="cal-own-info cal-apple-short">' + esc(apple === 'mac' ? STR.appleShortMac : STR.appleShort) + '</p>';
       h += '<div class="cal-msg" role="status">' + (ownMsg ? '<p class="' + (ownMsg.err ? 'cal-warn' : 'cal-ok') + '">' + esc(ownMsg.text)
@@ -3352,6 +3364,7 @@
         + (ownMsg.list && ownMsg.list.length ? '<ul class="cal-msg-list">' + ownMsg.list.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') : '') + '</div>';
       h += '<div class="cal-own-btns"><button type="button" class="ghost" data-act="export">' + esc(STR.exportBtn) + '</button>'
         + '<button type="button" class="ghost" data-act="import">' + esc(STR.importBtn) + '</button>'
+        + (desk ? '<button type="button" class="ghost" data-act="bkfolder" title="' + esc(STR.folderTitle) + '">' + esc(STR.folderBtn) + '</button>' : '')
         + '<button type="button" class="danger" data-act="delall"' + (own.length ? '' : ' disabled') + '>' + esc(STR.delAllBtn) + '</button>'
         + '<input type="file" accept=".ics,text/calendar" data-f="icsFile" hidden tabindex="-1" aria-hidden="true"></div>';
       if (delAllAsk) h += '<div class="cal-confirm" role="group" aria-label="' + esc(STR.delAllBtn) + '"><p>' + esc(STR.delAllQ(own.length)) + '</p>'
@@ -3497,6 +3510,52 @@
       render(false);
       var btn = q('[data-act="export"]'); if (btn) btn.focus();
     }
+    // ---- Windows-Programm (Exe): automatische Sicherung nach Dokumente\Zeitrechner\Sicherung ----
+    // window.zrDesktop gibt es nur in der Exe (desktop/preload.js). Im Browser, als App und auf GitHub Pages bleibt alles wie bisher.
+    // localStorage bleibt die Hauptablage; die .ics-Datei ist nur eine zusätzliche Sicherung (gleiches Format wie der Export).
+    var desk = window.zrDesktop && window.zrDesktop.backup ? window.zrDesktop : null, deskErr = false, deskTimer = null, deskOffer = null;
+    function deskSave(now) {
+      if (!desk || !storeOk) return;
+      clearTimeout(deskTimer);
+      deskTimer = setTimeout(function () {
+        var before = backupInfo().at, wasErr = deskErr;
+        desk.backup.write(ZROwn.toIcs(own, { lang: STR.icsLang, name: STR.calName })).then(function (r) {
+          deskErr = !(r && r.ok);
+          if (!deskErr) put(KEY_BACKUP, JSON.stringify({ at: r.at || new Date().toISOString(), changes: 0 }));
+          var after = backupInfo().at;
+          if (dlg.open && form.hidden && (wasErr !== deskErr || String(before).slice(0, 10) !== String(after).slice(0, 10))) render(false);
+        }, function () { deskErr = true; if (dlg.open && form.hidden && !wasErr) render(false); });
+      }, now ? 0 : 800);
+    }
+    // Sind keine eigenen Einträge gespeichert, aber eine Sicherung vorhanden: Wiederherstellen anbieten (nie automatisch)
+    function deskCheck() {
+      if (!desk || !storeOk) return;
+      if (own.length) { deskSave(true); return; } // erster Start mit vorhandenen Einträgen: einmal sichern (unverändert = nichts geschrieben)
+      desk.backup.read().then(function (r) {
+        if (!r || !r.ok || !r.text || own.length) return;
+        var p = ZROwn.fromIcs(r.text, zone, newUid);
+        if (p.fatal || !p.events.length) return;
+        deskOffer = { events: p.events, at: r.at };
+        if (dlg.open && form.hidden) render(false);
+      }, function () {});
+    }
+    function deskRestore() {
+      var offer = deskOffer, res = null; deskOffer = null;
+      if (!offer) return;
+      var ok = change(function (list) { res = ZROwn.merge(list, offer.events); return res.events; }, 0);
+      ownMsg = ok ? { text: STR.restoredBk(res.added + res.updated) } : { text: STR.full, err: true };
+      if (ok && res.added && own.length === res.added) firstEntry();
+      render(false);
+    }
+    function deskHtml() {
+      if (!desk) return '';
+      var h = '';
+      if (deskOffer && !own.length) h += '<div class="cal-confirm" role="group" aria-label="' + esc(STR.restoreYes) + '"><p>'
+        + esc(STR.restoreQ(deskOffer.events.length, deskOffer.at ? fShort.format(new Date(deskOffer.at)) : '?')) + '</p>'
+        + '<button type="button" data-act="bkrestore">' + esc(STR.restoreYes) + '</button><button type="button" class="ghost" data-act="bkno">' + esc(STR.restoreNo) + '</button></div>';
+      return h;
+    }
+    deskCheck();
     function doImport(file) {
       if (!file) return;
       if (file.size > ZROwn.MAX_BYTES) { ownMsg = { text: STR.fatalSize, err: true }; render(false); return; }
@@ -3544,6 +3603,9 @@
         change(function (list) { return list.concat(back.filter(function (x) { return !list.some(function (y) { return y.uid === x.uid; }); })); }, back.length);
         ownMsg = { text: STR.restored(back.length) }; render(false);
       }
+      if (act === 'bkrestore') deskRestore();
+      if (act === 'bkno') { deskOffer = null; render(false); var nb2 = q('[data-act="new"]'); if (nb2) nb2.focus(); }
+      if (act === 'bkfolder' && desk) desk.backup.openFolder().then(function (r) { if (!r || !r.ok) { ownMsg = { text: STR.folderErr, err: true }; render(false); } }, function () { ownMsg = { text: STR.folderErr, err: true }; render(false); });
       if (act === 'appleok') { put(KEY_APPLE, '1'); render(false); var nb = q('[data-act="new"]'); if (nb) nb.focus(); }
     });
     dlg.addEventListener('change', function (e) { if (e.target.dataset.f === 'icsFile') { doImport(e.target.files[0]); e.target.value = ''; } });

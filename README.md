@@ -169,6 +169,12 @@ Hinweis: Die Installation und der Offline-Speicher funktionieren nur, wenn die S
 
 Zusätzlich gibt es eine Desktop-Version als **portable .exe** für Windows. Sie muss nicht installiert werden: Datei herunterladen, doppelklicken, fertig. Sie läuft komplett offline in einem eigenen Fenster. Links zu externen Seiten (z. B. GitHub) öffnen sich im normalen Browser. Für ein PDF-Protokoll im Druckdialog **„Microsoft Print to PDF“** wählen.
 
+Ab Version **1.4.0** zusätzlich:
+- **Automatische Sicherung** der eigenen Kalendereinträge bei jeder Änderung als `.ics` nach `Dokumente\Zeitrechner\Sicherung\zeitrechner-eintraege.ics` (der vorige Stand bleibt als `zeitrechner-eintraege-vorher.ics`). Hauptablage bleibt der Speicher im Programm; sind dort keine Einträge, bietet der Kalender **„Wiederherstellen“** aus der Sicherung an. **„📂 Ordner öffnen“** zeigt den Ordner im Explorer.
+- **„Speichern unter“** für Excel, CSV und .ics startet in `Dokumente\Zeitrechner`.
+- **Zoom** mit Strg+Plus / Strg+Minus / Strg+0 und Strg+Mausrad, die Stufe wird gemerkt.
+- Seite **„Über“** und **💬 Feedback** (öffnet GitHub im Standardbrowser); unten steht „Windows-Programm 1.4.0 · Web v…“.
+
 **SmartScreen-Warnung:** Da die .exe nicht digital signiert ist, zeigt Windows beim ersten Start eventuell **„Der Computer wurde durch Windows geschützt“** an. Dann auf **„Weitere Informationen“** → **„Trotzdem ausführen“** klicken. Das ist bei unsignierten Programmen normal. Führe nur eine .exe aus, die du aus einer vertrauenswürdigen Quelle hast oder selbst gebaut hast.
 
 **Selbst bauen** (benötigt [Node.js](https://nodejs.org/)):
@@ -361,6 +367,12 @@ Note: installation and offline storage only work when the page is served over `h
 ### Windows Program (.exe)
 
 There is also a desktop version as a **portable .exe** for Windows. No installation needed: download the file, double-click it, done. It runs completely offline in its own window. Links to external sites (e.g. GitHub) open in your normal browser. To get a PDF report, choose **“Microsoft Print to PDF”** in the print dialog.
+
+New in version **1.4.0**:
+- **Automatic backup** of your own calendar entries after every change as `.ics` to `Documents\Zeitrechner\Sicherung\zeitrechner-eintraege.ics` (the previous state is kept as `zeitrechner-eintraege-vorher.ics`). The program's own storage remains the main store; if it has no entries, the calendar offers **“Restore”** from the backup. **“📂 Open folder”** shows the folder in Explorer.
+- **“Save as”** for Excel, CSV and .ics starts in `Documents\Zeitrechner`.
+- **Zoom** with Ctrl+Plus / Ctrl+Minus / Ctrl+0 and Ctrl+mouse wheel; the level is remembered.
+- The **“About”** page and **💬 Feedback** (opens GitHub in your default browser); the bottom of the page shows “Windows program 1.4.0 · Web v…”.
 
 **SmartScreen warning:** Because the .exe is not digitally signed, Windows may show **“Windows protected your PC”** on first launch. Click **“More info”** → **“Run anyway”**. This is normal for unsigned programs. Only run an .exe that you got from a trusted source or built yourself.
 

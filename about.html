@@ -312,7 +312,7 @@
 
   <footer>
     <a href="https://github.com/schelter87/Zeitrechner" target="_blank" rel="noopener" id="lnkSource">Quellcode auf GitHub</a>
-    <p class="license"><a href="https://github.com/schelter87/Zeitrechner/blob/main/LICENSE" target="_blank" rel="noopener"><span id="licTxt">MIT-Lizenz</span> · © 2026 schelter87</a><span class="web-ver" hidden> · Web v21</span><script>if (/^https?:$/.test(location.protocol)) document.currentScript.previousElementSibling.hidden = false;</script></p>
+    <p class="license"><a href="https://github.com/schelter87/Zeitrechner/blob/main/LICENSE" target="_blank" rel="noopener"><span id="licTxt">MIT-Lizenz</span> · © 2026 schelter87</a><span class="web-ver" hidden><span class="desk-ver" hidden> · <span class="desk-lbl">Windows-Programm</span> <span class="desk-num"></span></span> · Web v22</span><script>(function (s, d) { if (d && d.version) { s.querySelector('.desk-num').textContent = d.version; s.firstChild.hidden = false; s.hidden = false; } else if (/^https?:$/.test(location.protocol)) s.hidden = false; })(document.currentScript.previousElementSibling, window.zrDesktop); // Exe: Programmversion aus preload.js</script></p>
   </footer>
 </div>
 
@@ -375,13 +375,13 @@ Der Kalender kennt Deutschland, Österreich und die Schweiz. Die Vorauswahl des 
 Die Schulferien stammen von OpenHolidays, **Datenstand 13.04.2026**. Sie reichen in Deutschland ab 2012, in Österreich ab 2017 und in der Schweiz ab 2020, jeweils so weit Daten vorliegen. Vorläufige Termine sind gekennzeichnet. Für Zeiträume ohne Daten zeigt der Kalender einen Hinweis. Die Feiertage werden ab 1990 aus Regeln berechnet. Alle Angaben sind ohne Gewähr: In der Schweiz und bei Feiertagen, die nur in Teilen eines Landes gelten, kann es je nach Gemeinde Abweichungen geben. Verbindlich sind die Angaben der Länder und Kantone.
 
 ### Wie sichere ich meine eigenen Kalendereinträge oder übertrage sie auf ein anderes Gerät? {#q-backup}
-Im Kalender „⤓ Exportieren (.ics)“ wählen. Die Datei enthält alle eigenen Einträge im Standardformat iCalendar. Auf dem anderen Gerät oder in einem anderen Browser liest du sie mit „⤒ Importieren (.ics)“ ein. Die Datei lässt sich auch in Outlook, Google Kalender oder Apple Kalender öffnen. Der Kalender zeigt „Letzte Sicherung: …“ und erinnert nach 30 Tagen ohne Export, wenn sich etwas geändert hat.
+Im Kalender „⤓ Exportieren (.ics)“ wählen. Die Datei enthält alle eigenen Einträge im Standardformat iCalendar. Auf dem anderen Gerät oder in einem anderen Browser liest du sie mit „⤒ Importieren (.ics)“ ein. Die Datei lässt sich auch in Outlook, Google Kalender oder Apple Kalender öffnen. Der Kalender zeigt „Letzte Sicherung: …“ und erinnert nach 30 Tagen ohne Export, wenn sich etwas geändert hat. Im **Windows-Programm** (ab 1.4.0) wird zusätzlich bei jeder Änderung automatisch eine .ics-Sicherung in `Dokumente\Zeitrechner\Sicherung` geschrieben (siehe [Windows-Programm](#d-exe)).
 
 ### Warum sind meine Einträge auf dem iPhone verschwunden? {#q-iphone}
 Safari auf iPhone, iPad und Mac kann Website-Daten löschen, wenn eine Seite **7 Tage** nicht geöffnet wurde. Das betrifft auch die eigenen Kalendereinträge. Abhilfe: den Zeitrechner als App auf dem Home-Bildschirm nutzen (Teilen ⬆️ → „Zum Home-Bildschirm“), am Mac über Ablage → „Zum Dock hinzufügen“, und regelmäßig als .ics exportieren. Gelöschte Einträge lassen sich nur aus einem Export wiederherstellen.
 
 ### Warum sehe ich in der Exe, im Browser und in der App verschiedene Einträge? {#q-separate}
-Der Speicher eines Browsers gehört immer zu einer Adresse und zu einem Programm. Die Webseite, die HTML-Datei per Doppelklick und das Windows-Programm haben deshalb jeweils eigene Einträge und Einstellungen, ebenso jeder Browser für sich. Eine aus Edge oder Chrome installierte App teilt sich den Speicher mit der Webseite in diesem Browser; auf dem iPhone hat die App auf dem Home-Bildschirm einen eigenen Speicher. Übertragen lassen sich Einträge per .ics-Export und -Import.
+Der Speicher eines Browsers gehört immer zu einer Adresse und zu einem Programm. Die Webseite, die HTML-Datei per Doppelklick und das Windows-Programm haben deshalb jeweils eigene Einträge und Einstellungen, ebenso jeder Browser für sich. Eine aus Edge oder Chrome installierte App teilt sich den Speicher mit der Webseite in diesem Browser; auf dem iPhone hat die App auf dem Home-Bildschirm einen eigenen Speicher. Übertragen lassen sich Einträge per .ics-Export und -Import. Das Windows-Programm sichert seine Einträge zusätzlich automatisch in `Dokumente\Zeitrechner\Sicherung`; sind im Programm keine Einträge gespeichert (z. B. auf einem neuen PC), bietet der Kalender an, sie aus dieser Sicherung wiederherzustellen.
 
 ### Warum warnt Windows beim Start der .exe (SmartScreen)? {#q-smartscreen}
 Die .exe ist nicht digital signiert. Windows SmartScreen zeigt bei unsignierten Programmen „Der Computer wurde durch Windows geschützt“. Über „Weitere Informationen“ → „Trotzdem ausführen“ startet das Programm. Führe nur eine .exe aus, die du aus einer vertrauenswürdigen Quelle hast oder selbst gebaut hast.
@@ -482,7 +482,16 @@ Die Online-Fassung lässt sich als App installieren (PWA). Sie bekommt ein eigen
 Updates werden automatisch geladen, sobald das Gerät online ist, und sind ab dem nächsten Öffnen aktiv. Die Versionsnummer steht unten auf jeder Seite („Web v…“). Installation und Offline-Speicher gibt es nur über `https://`; beim Öffnen der HTML-Datei per Doppelklick (`file://`) läuft alles, aber ohne App-Funktionen.
 
 ## Windows-Programm (.exe) {#d-exe}
-Es gibt eine **portable .exe** für Windows: herunterladen, doppelklicken, fertig – ohne Installation. Sie läuft komplett offline in einem eigenen Fenster; Links zu externen Seiten öffnen sich im normalen Browser. Für ein PDF im Druckdialog „Microsoft Print to PDF“ wählen. Weil die .exe nicht signiert ist, kann beim ersten Start eine SmartScreen-Warnung erscheinen (siehe [FAQ](#q-smartscreen)).
+Es gibt eine **portable .exe** für Windows: herunterladen, doppelklicken, fertig – ohne Installation. Sie läuft komplett offline in einem eigenen Fenster; Links zu externen Seiten (auch „Auf GitHub öffnen“ im Feedback) öffnen sich im normalen Browser. Weil die .exe nicht signiert ist, kann beim ersten Start eine SmartScreen-Warnung erscheinen (siehe [FAQ](#q-smartscreen)).
+
+Was im Windows-Programm anders ist (ab Version 1.4.0):
+- **Automatische Sicherung der eigenen Kalendereinträge:** Bei jeder Änderung schreibt das Programm die Einträge zusätzlich als .ics-Datei nach `Dokumente\Zeitrechner\Sicherung\zeitrechner-eintraege.ics` (gleiches Format wie „Exportieren“). Der vorige Stand bleibt als `zeitrechner-eintraege-vorher.ics` erhalten. Gespeichert wird weiterhin im Programm selbst; die Datei ist eine zusätzliche Sicherung.
+- **Wiederherstellen:** Sind im Programm keine eigenen Einträge gespeichert, aber eine Sicherung ist vorhanden, bietet der Kalender „Wiederherstellen“ an. Es wird nie automatisch überschrieben.
+- **📂 Ordner öffnen** im Kalender öffnet den Sicherungsordner im Explorer.
+- Kann der Ordner nicht angelegt oder beschrieben werden (z. B. gesperrt oder umgeleitet), zeigt der Kalender einen Hinweis; die Einträge bleiben im Programm gespeichert.
+- **Speichern:** Excel, CSV und .ics fragen mit „Speichern unter“ nach dem Ort; der Dialog startet in `Dokumente\Zeitrechner`. Für ein PDF im Druckdialog „Microsoft Print to PDF“ wählen.
+- **Zoom:** [[Strg]]+[[+]] vergrößert, [[Strg]]+[[-]] verkleinert, [[Strg]]+[[0]] setzt auf 100 % zurück; [[Strg]]+Mausrad geht auch. Die Stufe wird gemerkt.
+- **Version:** Unten auf jeder Seite steht „Windows-Programm 1.4.0 · Web v…“.
 
 Selbst bauen (benötigt Node.js): im Ordner `desktop` die Befehle `npm install` und `npm run dist` ausführen. Die fertige Datei liegt dann unter `desktop/dist/`.
 
@@ -491,6 +500,7 @@ Selbst bauen (benötigt Node.js): im Ordner `desktop` die Befehle `npm install` 
 - **Rechner:** Ziffern, `,` bzw. `.`, `+ - * / ^ ( ) % : !`, [[Enter]] oder `=` rechnet, [[Rücktaste]] löscht ein Zeichen, [[Entf]] die Eingabe, [[Esc]] schließt; Pfeiltasten bewegen im Tastenfeld.
 - **Kalender:** Pfeiltasten (Tag/Woche), [[Bild↑]]/[[Bild↓]] (Monat, mit [[Umschalt]]: Jahr), [[Pos1]]/[[Ende]] (Wochenanfang/-ende), [[Esc]] schließt.
 - **Diese Seite:** Alles ist mit [[Tab]] erreichbar. In der Suche springt [[Enter]] zum ersten Treffer, [[Esc]] leert die Suche.
+- **Windows-Programm:** [[Strg]]+[[+]] / [[Strg]]+[[-]] / [[Strg]]+[[0]] und [[Strg]]+Mausrad zoomen.
 - **Feedback:** [[Tab]] wechselt zwischen den Feldern, [[Esc]] schließt das Fenster; danach steht der Fokus wieder auf dem Knopf „💬 Feedback“.
 
 ## Feedback geben {#d-feedback}
@@ -540,9 +550,23 @@ Außerdem legt der Service Worker bei der Online-Fassung einen Cache `zeitrechne
 - **Firefox:** Schloss-Symbol in der Adressleiste → „Cookies und Website-Daten löschen …“.
 - **iPhone/iPad:** Einstellungen → Safari (bei neueren iOS-Versionen: Einstellungen → Apps → Safari) → Erweitert → Websitedaten. Eine App auf dem Home-Bildschirm löscht ihre Daten, wenn du sie vom Home-Bildschirm entfernst.
 - **HTML-Datei per Doppelklick:** Die Daten gehören zu den lokalen Dateien des jeweiligen Browsers; sie werden beim Löschen aller Browserdaten („Cookies und andere Websitedaten“) entfernt.
-- **Windows-Programm:** Programm schließen und den Ordner `%APPDATA%\Zeitrechner` löschen. Die .exe selbst kannst du einfach löschen.
+- **Windows-Programm:** Programm schließen und den Ordner `%APPDATA%\Zeitrechner` löschen, ab 1.4.0 außerdem `Dokumente\Zeitrechner` (Sicherungen und dort gespeicherte Exporte). Die .exe selbst kannst du einfach löschen.
 
 Exportiere eigene Kalendereinträge vorher als .ics, wenn du sie behalten willst.
+
+## Windows-Programm: Dateien auf dem PC {#p-exe}
+Das Windows-Programm (ab 1.4.0) legt zusätzlich zum Speicher in `%APPDATA%\Zeitrechner` diese Dateien an:
+
+| Datei | Inhalt |
+|---|---|
+| `Dokumente\Zeitrechner\Sicherung\zeitrechner-eintraege.ics` | automatische Sicherung deiner eigenen Kalendereinträge (wie der .ics-Export) |
+| `Dokumente\Zeitrechner\Sicherung\zeitrechner-eintraege-vorher.ics` | der Stand vor der letzten Änderung |
+| `Dokumente\Zeitrechner\Sicherung\zeitrechner-eintraege-<Datum>.ics` | nur wenn alle Einträge gelöscht oder ersetzt wurden: der Stand davor, dauerhaft aufbewahrt |
+| `%APPDATA%\Zeitrechner\settings.json` | nur die Zoomstufe |
+
+Exporte (Excel, CSV, .ics) landen nur dort, wo du sie im Dialog „Speichern unter“ ablegst. Nichts davon wird ins Internet gesendet.
+
+> Wird dein Ordner „Dokumente“ mit OneDrive oder einem anderen Cloud-Dienst abgeglichen, landet die Sicherung auch dort. Wer das nicht möchte, schließt den Ordner `Dokumente\Zeitrechner` vom Abgleich aus.
 
 ## Webseite bei GitHub Pages {#p-github}
 Die Online-Fassung liegt bei **GitHub Pages**. Beim Aufruf verarbeitet GitHub als Anbieter technische Zugriffsdaten, z. B. IP-Adresse, Zeitpunkt, aufgerufene Datei und Browserkennung, etwa für Betrieb und Sicherheit. Darauf hat schelter87 keinen Einfluss. Einzelheiten stehen in der [Datenschutzerklärung von GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) (auf Englisch). schelter87 hat kein Statistik- oder Tracking-Werkzeug eingebunden.
@@ -591,6 +615,7 @@ Du darfst den Zeitrechner forken, kopieren, übersetzen, umbauen und eigene Fass
 - `desktop/` enthält das Windows-Programm (Electron).
 
 # Versionen {#versions}
+- **Web v22, Exe 1.4.0 (03.12.2026):** Windows-Programm mit Seite „Über“, Feedback, automatischer Sicherung der eigenen Kalendereinträge in Dokumente\Zeitrechner\Sicherung, „Speichern unter“ in Dokumente\Zeitrechner, Zoom und Versionsanzeige.
 - **Web v20 (03.12.2026):** Knopf „💬 Feedback“: Fehler, Ideen, Hinweise zur Barrierefreiheit, Fragen und Lob als vorausgefülltes Formular auf GitHub öffnen oder als Text kopieren.
 - **Web v17 (03.12.2026):** diese Seite „Über“ mit FAQ, Dokumentation, Datenschutz und Lizenzen in drei Sprachfassungen.
 - **Web v15–v16 (01.12.2026):** Feinschliff für iPhone und Handy, z. B. kein automatisches Hineinzoomen und Kalender-Einstellungen in voller Breite.
@@ -658,13 +683,13 @@ Der Kalender kennt Deutschland, Österreich und die Schweiz. Sie müssen einmal 
 Die Schulferien kommen von OpenHolidays. Das ist eine Sammlung von Ferien-Daten im Internet. Die Daten sind vom **13.04.2026**. Für Deutschland gibt es Schulferien ab 2012. Für Österreich gibt es Schulferien ab 2017. Für die Schweiz gibt es Schulferien ab 2020. Manche Termine sind noch nicht sicher. Diese Termine sind markiert. Alle Angaben sind ohne Gewähr. Das heißt: Es kann Fehler geben. Fragen Sie im Zweifel bei Ihrer Schule oder Gemeinde nach.
 
 ### Wie sichere ich meine Termine? {#q-backup}
-Öffnen Sie den Kalender. Drücken Sie auf „Exportieren (.ics)“. Dann bekommen Sie eine Datei mit allen Ihren Terminen. Eine ICS-Datei ist eine Kalender-Datei. Andere Kalender-Programme können sie auch lesen. Bewahren Sie die Datei gut auf. Auf einem anderen Gerät drücken Sie auf „Importieren (.ics)“. Dann sind Ihre Termine auch dort. Der Kalender erinnert Sie nach 30 Tagen an das Sichern.
+Öffnen Sie den Kalender. Drücken Sie auf „Exportieren (.ics)“. Dann bekommen Sie eine Datei mit allen Ihren Terminen. Eine ICS-Datei ist eine Kalender-Datei. Andere Kalender-Programme können sie auch lesen. Bewahren Sie die Datei gut auf. Auf einem anderen Gerät drücken Sie auf „Importieren (.ics)“. Dann sind Ihre Termine auch dort. Der Kalender erinnert Sie nach 30 Tagen an das Sichern. Das Windows-Programm sichert Ihre Termine außerdem von allein. Mehr dazu steht unter [Windows-Programm](#d-exe).
 
 ### Warum sind meine Termine auf dem iPhone weg? {#q-iphone}
 Safari ist der Browser auf dem iPhone. Safari löscht manchmal Daten. Das passiert, wenn Sie die Seite 7 Tage nicht öffnen. Dann sind auch Ihre Termine weg. So vermeiden Sie das: Legen Sie den Zeitrechner auf den Home-Bildschirm. Das geht so: Teilen ⬆️ drücken. Dann „Zum Home-Bildschirm“ wählen. Sichern Sie Ihre Termine außerdem regelmäßig.
 
 ### Warum sehe ich an verschiedenen Stellen verschiedene Termine? {#q-separate}
-Jeder Browser hat seinen eigenen Speicher. Das Windows-Programm hat auch einen eigenen Speicher. Die Termine sind deshalb getrennt. Ein Beispiel: Sie tragen einen Termin in Firefox ein. Dann sehen Sie ihn nicht in Edge. So bringen Sie Termine von einem Ort zum anderen: mit „Exportieren“ und „Importieren“.
+Jeder Browser hat seinen eigenen Speicher. Das Windows-Programm hat auch einen eigenen Speicher. Die Termine sind deshalb getrennt. Ein Beispiel: Sie tragen einen Termin in Firefox ein. Dann sehen Sie ihn nicht in Edge. So bringen Sie Termine von einem Ort zum anderen: mit „Exportieren“ und „Importieren“. Das Windows-Programm sichert Ihre Termine von allein in einer Datei. Sind im Programm keine Termine, fragt der Kalender: Wollen Sie die Termine aus der Sicherung zurückholen?
 
 ### Warum warnt Windows beim Programm? {#q-smartscreen}
 Das Windows-Programm hat keine digitale Unterschrift. Windows warnt deshalb. Die Warnung heißt „Der Computer wurde durch Windows geschützt“. Drücken Sie auf „Weitere Informationen“. Drücken Sie dann auf „Trotzdem ausführen“. Starten Sie aber nur Programme aus einer sicheren Quelle.
@@ -763,6 +788,13 @@ Neue Versionen kommen von selbst. Ihr Gerät muss dafür kurz im Internet sein.
 ## Windows-Programm {#d-exe}
 Es gibt den Zeitrechner auch als Programm für Windows. Die Datei endet mit „.exe“. Sie müssen nichts installieren. Klicken Sie zweimal auf die Datei. Dann startet das Programm. Es braucht kein Internet. Beim ersten Start warnt Windows vielleicht. Was Sie dann tun, steht in den [Häufigen Fragen](#q-smartscreen).
 
+Das kann das Windows-Programm zusätzlich (ab Version 1.4.0):
+- Es sichert Ihre Termine von allein. Nach jeder Änderung schreibt es eine Datei. Die Datei ist im Ordner „Dokumente“, dann „Zeitrechner“, dann „Sicherung“.
+- Sind im Programm keine Termine, fragt der Kalender: Wollen Sie die Termine aus der Sicherung zurückholen? Dann drücken Sie auf „Wiederherstellen“.
+- Mit „📂 Ordner öffnen“ sehen Sie den Ordner mit der Sicherung.
+- Wenn Sie etwas speichern, fragt das Programm: Wohin? Es schlägt den Ordner „Dokumente“, dann „Zeitrechner“ vor.
+- Mit [[Strg]] und [[+]] wird alles größer. Mit [[Strg]] und [[-]] wird alles kleiner. Mit [[Strg]] und [[0]] ist alles wieder normal.
+
 ## Mit der Tastatur bedienen {#d-keys}
 - Mit der Taste [[Tab]] springen Sie von Knopf zu Knopf.
 - Mit [[Enter]] kommt eine Rechnung ins Protokoll.
@@ -820,9 +852,14 @@ Der Browser speichert außerdem die Dateien vom Zeitrechner. Das braucht er für
 - **Alles im Browser:** Öffnen Sie die Einstellungen von Ihrem Browser. Suchen Sie „Website-Daten“ oder „Cookies und Websitedaten“. Löschen Sie dort die Daten für „schelter87.github.io“.
 - **iPhone:** Öffnen Sie die Einstellungen. Öffnen Sie dann Safari. Wählen Sie „Erweitert“ und dann „Websitedaten“. Bei neuen iPhones finden Sie Safari unter „Apps“.
 - **App auf dem iPhone:** Entfernen Sie die App vom Home-Bildschirm. Dann sind auch die Daten weg.
-- **Windows-Programm:** Schließen Sie das Programm. Löschen Sie dann den Ordner „%APPDATA%\Zeitrechner“. Diesen Ordner finden Sie so: Drücken Sie die Windows-Taste und R. Schreiben Sie „%APPDATA%“. Drücken Sie [[Enter]].
+- **Windows-Programm:** Schließen Sie das Programm. Löschen Sie dann den Ordner „%APPDATA%\Zeitrechner“. Diesen Ordner finden Sie so: Drücken Sie die Windows-Taste und R. Schreiben Sie „%APPDATA%“. Drücken Sie [[Enter]]. Löschen Sie auch den Ordner „Zeitrechner“ in „Dokumente“. Dort sind die Sicherungen.
 
 Wichtig: Sichern Sie Ihre Termine vor dem Löschen.
+
+## Windows-Programm: Dateien auf dem PC {#p-exe}
+Das Windows-Programm speichert eine Sicherung von Ihren Terminen. Die Sicherung ist eine Datei im Ordner „Dokumente“, dann „Zeitrechner“, dann „Sicherung“. Dort ist auch der Stand vor der letzten Änderung. Außerdem merkt sich das Programm, wie groß Sie die Schrift eingestellt haben. Nichts davon wird ins Internet geschickt.
+
+> Vielleicht nutzen Sie OneDrive. OneDrive kopiert den Ordner „Dokumente“ ins Internet. Dann ist auch die Sicherung bei OneDrive.
 
 ## Die Internetseite liegt bei GitHub {#p-github}
 Die Internetseite vom Zeitrechner liegt bei GitHub. GitHub ist eine Firma. Sie speichert die Seite im Internet. Wenn Sie die Seite öffnen, bekommt GitHub technische Daten. Zum Beispiel Ihre IP-Adresse. Eine IP-Adresse ist die Nummer von Ihrem Internetanschluss. GitHub braucht diese Daten für den Betrieb. schelter87 hat darauf keinen Einfluss. Mehr steht in der [Datenschutzerklärung von GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement). Sie ist auf Englisch.
@@ -866,6 +903,7 @@ Jede Seite ist eine einzelne Datei. Die Dateien heißen zum Beispiel „Zeitrech
 
 # Versionen {#versions}
 Eine Version ist ein Stand vom Programm. Das sind die wichtigsten Versionen:
+- **Web v22 und Windows-Programm 1.4.0 (03.12.2026):** Das Windows-Programm sichert Termine von allein. Neu im Programm: Hilfe-Seite, Feedback und Zoom.
 - **Web v20 (03.12.2026):** Neuer Knopf „💬 Feedback“. Damit melden Sie Fehler, Ideen, Fragen und Lob.
 - **Web v17 (03.12.2026):** Diese Seite mit Fragen und Anleitung ist neu.
 - **Web v14 bis v16 (01.12.2026):** Eigene Termine im Kalender. Besser auf dem iPhone.
@@ -929,13 +967,13 @@ The calendar covers Germany, Austria and Switzerland. The country is preselected
 The school holidays come from OpenHolidays, **data as of 13 April 2026**. They cover Germany from 2012, Austria from 2017 and Switzerland from 2020, as far as data is available. Provisional dates are marked. For periods without data the calendar shows a note. Public holidays are calculated from rules from 1990 onwards. All information is without guarantee: in Switzerland and for holidays that only apply in parts of a state, it may differ between municipalities. The official dates of the states and cantons are binding.
 
 ### How do I back up my calendar entries or move them to another device? {#q-backup}
-In the calendar, choose “⤓ Export (.ics)”. The file contains all your own entries in the standard iCalendar format. On the other device or in another browser, read it in with “⤒ Import (.ics)”. The file can also be opened in Outlook, Google Calendar or Apple Calendar. The calendar shows “Last backup: …” and reminds you after 30 days without an export if something has changed.
+In the calendar, choose “⤓ Export (.ics)”. The file contains all your own entries in the standard iCalendar format. On the other device or in another browser, read it in with “⤒ Import (.ics)”. The file can also be opened in Outlook, Google Calendar or Apple Calendar. The calendar shows “Last backup: …” and reminds you after 30 days without an export if something has changed. In the **Windows program** (1.4.0 and later), an .ics backup is also written automatically to `Documents\Zeitrechner\Sicherung` after every change (see [Windows program](#d-exe)).
 
 ### Why did my entries disappear on my iPhone? {#q-iphone}
 Safari on iPhone, iPad and Mac may delete website data if a page has not been opened for **7 days**. This includes your own calendar entries. To avoid this, use the Time Converter as an app on the Home Screen (Share ⬆️ → “Add to Home Screen”), on a Mac via File → “Add to Dock”, and export regularly as .ics. Deleted entries can only be restored from an export.
 
 ### Why do I see different entries in the exe, the browser and the app? {#q-separate}
-Browser storage always belongs to one address and one program. The website, the HTML file opened by double-click and the Windows program therefore each have their own entries and settings, and so does every browser. An app installed from Edge or Chrome shares its storage with the website in that browser; on an iPhone, the Home Screen app has storage of its own. Entries can be moved with .ics export and import.
+Browser storage always belongs to one address and one program. The website, the HTML file opened by double-click and the Windows program therefore each have their own entries and settings, and so does every browser. An app installed from Edge or Chrome shares its storage with the website in that browser; on an iPhone, the Home Screen app has storage of its own. Entries can be moved with .ics export and import. The Windows program also backs up its entries automatically to `Documents\Zeitrechner\Sicherung`; if no entries are stored in the program (e.g. on a new PC), the calendar offers to restore them from that backup.
 
 ### Why does Windows show a warning when starting the .exe (SmartScreen)? {#q-smartscreen}
 The .exe is not digitally signed. For unsigned programs, Windows SmartScreen shows “Windows protected your PC”. Click “More info” → “Run anyway” to start the program. Only run an .exe that you got from a trusted source or built yourself.
@@ -1036,7 +1074,16 @@ The online version can be installed as an app (PWA). It then gets its own window
 Updates are downloaded automatically whenever the device is online and become active the next time you open the app. The version number is at the bottom of every page (“Web v…”). Installation and offline storage only work over `https://`; when you open the HTML file by double-click (`file://`), everything works, but without the app features.
 
 ## Windows program (.exe) {#d-exe}
-There is a **portable .exe** for Windows: download, double-click, done – no installation. It runs completely offline in its own window; links to external sites open in your normal browser. For a PDF, choose “Microsoft Print to PDF” in the print dialog. Because the .exe is not signed, a SmartScreen warning may appear on first launch (see [FAQ](#q-smartscreen)).
+There is a **portable .exe** for Windows: download, double-click, done – no installation. It runs completely offline in its own window; links to external sites (including “Open on GitHub” in the feedback window) open in your normal browser. Because the .exe is not signed, a SmartScreen warning may appear on first launch (see [FAQ](#q-smartscreen)).
+
+What is different in the Windows program (version 1.4.0 and later):
+- **Automatic backup of your own calendar entries:** after every change the program also writes the entries as an .ics file to `Documents\Zeitrechner\Sicherung\zeitrechner-eintraege.ics` (same format as “Export”). The previous state is kept as `zeitrechner-eintraege-vorher.ics`. Entries are still stored in the program itself; the file is an additional backup.
+- **Restore:** if no own entries are stored in the program but a backup exists, the calendar offers “Restore”. Nothing is ever overwritten automatically.
+- **📂 Open folder** in the calendar opens the backup folder in Explorer.
+- If the folder cannot be created or written to (e.g. locked or redirected), the calendar shows a notice; your entries remain stored in the program.
+- **Saving:** Excel, CSV and .ics ask where to save with “Save as”; the dialog starts in `Documents\Zeitrechner`. For a PDF, choose “Microsoft Print to PDF” in the print dialog.
+- **Zoom:** [[Ctrl]]+[[+]] zooms in, [[Ctrl]]+[[-]] zooms out, [[Ctrl]]+[[0]] resets to 100 %; [[Ctrl]]+mouse wheel works too. The level is remembered.
+- **Version:** the bottom of every page shows “Windows program 1.4.0 · Web v…”.
 
 Build it yourself (requires Node.js): in the `desktop` folder run `npm install` and `npm run dist`. The finished file is then in `desktop/dist/`.
 
@@ -1045,6 +1092,7 @@ Build it yourself (requires Node.js): in the `desktop` folder run `npm install` 
 - **Calculator:** digits, `.` or `,`, `+ - * / ^ ( ) % : !`, [[Enter]] or `=` calculates, [[Backspace]] deletes a character, [[Delete]] clears the entry, [[Esc]] closes; arrow keys move within the keypad.
 - **Calendar:** arrow keys (day/week), [[Page Up]]/[[Page Down]] (month, with [[Shift]]: year), [[Home]]/[[End]] (start/end of week), [[Esc]] closes.
 - **This page:** everything can be reached with [[Tab]]. In the search, [[Enter]] jumps to the first result and [[Esc]] clears the search.
+- **Windows program:** [[Ctrl]]+[[+]] / [[Ctrl]]+[[-]] / [[Ctrl]]+[[0]] and [[Ctrl]]+mouse wheel zoom.
 - **Feedback:** [[Tab]] moves between the fields, [[Esc]] closes the window; focus then returns to the “💬 Feedback” button.
 
 ## Sending feedback {#d-feedback}
@@ -1094,9 +1142,23 @@ In addition, the service worker of the online version creates a cache `zeitrechn
 - **Firefox:** padlock icon in the address bar → “Clear cookies and site data…”.
 - **iPhone/iPad:** Settings → Safari (on newer iOS versions: Settings → Apps → Safari) → Advanced → Website Data. A Home Screen app deletes its data when you remove it from the Home Screen.
 - **HTML file opened by double-click:** the data belongs to the browser’s local files; it is removed when you clear all browsing data (“Cookies and other site data”).
-- **Windows program:** close the program and delete the folder `%APPDATA%\Zeitrechner`. You can simply delete the .exe itself.
+- **Windows program:** close the program and delete the folder `%APPDATA%\Zeitrechner`, and from 1.4.0 also `Documents\Zeitrechner` (backups and any exports saved there). You can simply delete the .exe itself.
 
 Export your own calendar entries as .ics first if you want to keep them.
+
+## Windows program: files on your PC {#p-exe}
+In addition to its storage in `%APPDATA%\Zeitrechner`, the Windows program (1.4.0 and later) creates these files:
+
+| File | Content |
+|---|---|
+| `Documents\Zeitrechner\Sicherung\zeitrechner-eintraege.ics` | automatic backup of your own calendar entries (like the .ics export) |
+| `Documents\Zeitrechner\Sicherung\zeitrechner-eintraege-vorher.ics` | the state before the last change |
+| `Documents\Zeitrechner\Sicherung\zeitrechner-eintraege-<date>.ics` | only if all entries were deleted or replaced: the state before, kept permanently |
+| `%APPDATA%\Zeitrechner\settings.json` | only the zoom level |
+
+Exports (Excel, CSV, .ics) are only saved where you put them in the “Save as” dialog. None of this is sent to the internet.
+
+> If your “Documents” folder is synced with OneDrive or another cloud service, the backup ends up there too. If you do not want that, exclude the folder `Documents\Zeitrechner` from syncing.
 
 ## Website hosted on GitHub Pages {#p-github}
 The online version is hosted on **GitHub Pages**. When the page is opened, GitHub as the host processes technical access data such as IP address, time, requested file and browser identifier, e.g. for operation and security. schelter87 has no influence on this. Details are in the [GitHub privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement). schelter87 has not added any analytics or tracking tool.
@@ -1145,6 +1207,7 @@ You may fork, copy, translate and rework the Time Converter and publish versions
 - `desktop/` contains the Windows program (Electron).
 
 # Versions {#versions}
+- **Web v22, exe 1.4.0 (3 Dec 2026):** Windows program with the “About” page, feedback, automatic backup of your own calendar entries to Documents\Zeitrechner\Sicherung, “Save as” starting in Documents\Zeitrechner, zoom and version display.
 - **Web v20 (3 Dec 2026):** “💬 Feedback” button: open bugs, ideas, accessibility issues, questions and praise as a pre-filled form on GitHub or copy them as text.
 - **Web v17 (3 Dec 2026):** this “About” page with FAQ, documentation, privacy and licences in three language versions.
 - **Web v15–v16 (1 Dec 2026):** polish for iPhone and phones, e.g. no automatic zooming in and calendar settings at full width.
@@ -1172,21 +1235,21 @@ You may fork, copy, translate and rework the Time Converter and publish versions
       keys: 'Enter springt zum ersten Treffer, Escape leert die Suche.',
       hits: function (n) { return n === 1 ? '1 Treffer' : n + ' Treffer'; }, none: 'Keine Treffer. Versuche ein anderes Wort.',
       toc: 'Inhalt', lang: 'Sprache', theme: 'Farbmodus', auto: 'Automatisch', light: 'Hell', dark: 'Dunkel', autoTitle: 'Folgt der Systemeinstellung',
-      nav: 'Navigation', source: 'Quellcode auf GitHub', lic: 'MIT-Lizenz', newTab: '(öffnet in neuem Tab)', inSec: 'in' },
+      nav: 'Navigation', source: 'Quellcode auf GitHub', lic: 'MIT-Lizenz', newTab: '(öffnet in neuem Tab)', inSec: 'in', desk: 'Windows-Programm' },
     'de-einfach': { html: 'de', title: 'Über den Zeitrechner (Einfache Sprache)', sub: 'Fragen, Anleitung, Datenschutz und Lizenzen in Einfacher Sprache',
       back: '← Zurück zum Zeitrechner', backHref: 'Zeitrechner.html', home: 'Startseite', skip: 'Zum Inhalt springen',
       search: 'Suchen', ph: 'Ein Wort eingeben, zum Beispiel Kalender', scope: 'Wo suchen?', all: 'Überall', faq: 'Fragen', doc: 'Anleitung',
       keys: 'Mit Enter springen Sie zum ersten Treffer. Mit Escape löschen Sie die Suche.',
       hits: function (n) { return n === 1 ? '1 Treffer gefunden' : n + ' Treffer gefunden'; }, none: 'Nichts gefunden. Probieren Sie ein anderes Wort.',
       toc: 'Inhalt', lang: 'Sprache', theme: 'Farbmodus', auto: 'Automatisch', light: 'Hell', dark: 'Dunkel', autoTitle: 'Wie bei Ihrem Gerät eingestellt',
-      nav: 'Navigation', source: 'Quellcode bei GitHub', lic: 'MIT-Lizenz', newTab: '(öffnet in neuem Tab)', inSec: 'in' },
+      nav: 'Navigation', source: 'Quellcode bei GitHub', lic: 'MIT-Lizenz', newTab: '(öffnet in neuem Tab)', inSec: 'in', desk: 'Windows-Programm' },
     'en': { html: 'en', title: 'About the Time Converter', sub: 'FAQ, documentation, privacy and licences',
       back: '← Back to the Time Converter', backHref: 'TimeConverter.html', home: 'Home', skip: 'Skip to content',
       search: 'Search help', ph: 'e.g. holidays, privacy, Excel …', scope: 'Section', all: 'Everything', faq: 'FAQ', doc: 'Documentation',
       keys: 'Enter jumps to the first result, Escape clears the search.',
       hits: function (n) { return n === 1 ? '1 result' : n + ' results'; }, none: 'No results. Try another word.',
       toc: 'Contents', lang: 'Language', theme: 'Theme', auto: 'Auto', light: 'Light', dark: 'Dark', autoTitle: 'Follows the system setting',
-      nav: 'Navigation', source: 'Source code on GitHub', lic: 'MIT License', newTab: '(opens in a new tab)', inSec: 'in' }
+      nav: 'Navigation', source: 'Source code on GitHub', lic: 'MIT License', newTab: '(opens in a new tab)', inSec: 'in', desk: 'Windows program' }
   };
 
   function $(s, el) { return (el || document).querySelector(s); }
@@ -1381,6 +1444,7 @@ You may fork, copy, translate and rework the Time Converter and publish versions
     $('#tocTitle').textContent = u.toc; $('#langLegend').textContent = u.lang;
     $('#themeLegend').textContent = u.theme; $('#thAuto').textContent = u.auto; $('#thLight').textContent = u.light; $('#thDark').textContent = u.dark;
     $('#thAuto').parentNode.title = u.autoTitle;
+    $('.desk-lbl').textContent = u.desk; // Fußzeile in der Exe
     $('#lnkSource').textContent = u.source; $('#licTxt').textContent = u.lic;
     $$('input[name=alang]').forEach(function (r) { r.checked = r.value === LANG; });
     fitSwitches();
