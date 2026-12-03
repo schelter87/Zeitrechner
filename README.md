@@ -188,6 +188,12 @@ Die fertige Datei liegt danach unter `desktop/dist/Zeitrechner-<Version>-portabl
 - Das Protokoll wird **nicht dauerhaft gespeichert**. Beim Schließen oder Neuladen der Seite geht es verloren. Speichere es deshalb vorher als PDF.
 - Unterstützt werden alle aktuellen Browser, z. B. Edge, Chrome und Firefox.
 
+### Fehler melden und Feedback
+
+Über den Knopf **💬 Feedback** oben im Zeitrechner, im Time Converter und auf der Seite „Über“: Art wählen (Fehler, Idee, Barrierefreiheit, Frage oder Lob), Titel und Beschreibung eingeben und dann **„Auf GitHub öffnen“** (öffnet das passende Formular mit vorausgefüllten Feldern) oder **„Text kopieren“**. Es wird nichts automatisch gesendet. Technische Infos (Web-Version, Seite, Browser/Gerät, Fenstergröße, Farbmodus) kommen nur dazu, wenn das Häkchen gesetzt ist – nie Eingaben, Protokollwerte, Kalendereinträge oder die Region.
+
+Alternativ direkt über die [Issues](https://github.com/schelter87/Zeitrechner/issues/new/choose). Dafür ist ein (kostenloses) GitHub-Konto nötig. Issues sind öffentlich sichtbar – bitte keine persönlichen Daten hineinschreiben.
+
 ### Lizenz / License
 
 Dieses Projekt steht unter der [MIT-Lizenz](LICENSE).<br>
@@ -374,6 +380,12 @@ The finished file is then located at `desktop/dist/Zeitrechner-<version>-portabl
 - A **month** is calculated as 1/12 of a year, so it depends on the selected year length.
 - The report is **not saved permanently**. It is lost when the page is closed or reloaded, so save it as a PDF first.
 - Works in all current browsers, e.g. Edge, Chrome and Firefox.
+
+### Reporting bugs and feedback
+
+Use the **💬 Feedback** button at the top of the Time Converter, the Zeitrechner and the “About” page: choose the type (bug, idea, accessibility, question or praise), enter a title and description, then click **“Open on GitHub”** (opens the matching form with the fields pre-filled) or **“Copy text”**. Nothing is sent automatically. Technical info (web version, page, browser/device, window size, theme) is only added if you tick the box – never your inputs, report values, calendar entries or region.
+
+Alternatively, go directly to the [issues](https://github.com/schelter87/Zeitrechner/issues/new/choose). You need a (free) GitHub account. Issues are publicly visible – please do not include personal data.
 
 ### License
 

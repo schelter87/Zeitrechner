@@ -188,6 +188,63 @@
     h3 { break-after: avoid; }
     mark { background: none; color: inherit; }
   }
+  /* Feedback: Knopf in der Kopfzeile (sieht aus wie die Links daneben) und Dialog.
+     Gleicher Block in Zeitrechner.html, TimeConverter.html und about.html. */
+  button.fb-open { font: inherit; font-weight: 400; line-height: inherit; padding: 0; margin: 0; border: 0; border-radius: 3px; background: none; color: var(--muted); cursor: pointer; }
+  button.fb-open:hover { background: none; color: var(--accent); text-decoration: underline; }
+  button.fb-open:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  html.fb-lock { overflow: hidden; }
+  dialog.fb {
+    padding: 0; border: 1px solid var(--border); border-radius: 14px; background: var(--card); color: var(--text);
+    box-shadow: 0 12px 40px rgba(0,0,0,.35); width: 560px; max-width: calc(100vw - 24px);
+    max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); overflow: hidden; overscroll-behavior: contain;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif; font-size: 15px; line-height: 1.45; text-align: left;
+  }
+  dialog.fb::backdrop { background: rgba(0,0,0,.45); }
+  .fb-box { display: flex; flex-direction: column; max-height: calc(100vh - 26px); max-height: calc(100dvh - 26px); }
+  .fb-head { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 16px; border-bottom: 1px solid var(--border); flex: none; }
+  .fb-head h2 { flex: 1 1 auto; min-width: 0; margin: 0; font-size: 17px; line-height: 1.3; }
+  dialog.fb button.fb-x { flex: none; min-width: 44px; min-height: 44px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font: inherit; font-size: 26px; font-weight: 400; line-height: 1; cursor: pointer; }
+  dialog.fb button.fb-x:hover { background: var(--hl); color: var(--text); }
+  .fb-body { padding: 12px 16px 4px; overflow-y: auto; overscroll-behavior: contain; min-height: 0; }
+  .fb-f { margin: 0 0 12px; }
+  dialog.fb .fb-lb { display: block; margin: 0 0 4px; font-size: 14px; font-weight: 600; color: var(--text); }
+  .fb-hint { margin: 0 0 6px; font-size: 13px; color: var(--muted); }
+  dialog.fb select, dialog.fb input.fb-in, dialog.fb textarea {
+    display: block; width: 100%; max-width: 100%; height: auto; margin: 0; box-sizing: border-box;
+    font: inherit; font-size: 16px; line-height: 1.4; /* mind. 16 px: kein Hineinzoomen auf dem iPhone */
+    padding: 8px 10px; border: 1px solid var(--input-border); border-radius: 8px; background: var(--input-bg); color: var(--text);
+  }
+  dialog.fb textarea { resize: vertical; min-height: 7.5em; }
+  dialog.fb select:focus, dialog.fb input.fb-in:focus, dialog.fb textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: transparent; }
+  dialog.fb [aria-invalid="true"] { border-color: var(--warn); }
+  dialog.fb label.fb-chk { display: flex; align-items: flex-start; gap: 8px; margin: 0; font-size: 15px; font-weight: 600; color: var(--text); cursor: pointer; }
+  dialog.fb .fb-chk input { width: 20px; height: 20px; flex: none; margin: 1px 0 0; padding: 0; accent-color: var(--accent); }
+  .fb-chk + .fb-hint { margin: 4px 0 0 28px; }
+  .fb-note { margin: 0 0 12px; padding: 8px 12px; border-left: 4px solid var(--warn-border); background: var(--warn-bg); border-radius: 0 8px 8px 0; font-size: 14px; }
+  .fb-pre { margin: 0; padding: 8px 10px; max-height: 12em; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-family: Consolas, "Cascadia Mono", monospace; font-size: 13px; line-height: 1.4; background: var(--hl); color: var(--text); border-radius: 8px; }
+  .fb-long { margin: 6px 0 0; font-size: 13px; color: var(--warn); }
+  .fb-act { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 16px 2px; border-top: 1px solid var(--border); flex: none; }
+  dialog.fb .fb-act button { flex: 1 1 180px; min-height: 44px; margin: 0; padding: 8px 14px; border: 1px solid var(--accent); border-radius: 8px; font: inherit; font-size: 15px; font-weight: 600; line-height: 1.3; cursor: pointer; }
+  dialog.fb button.fb-gh { background: var(--accent); color: var(--on-accent); }
+  dialog.fb button.fb-gh:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+  dialog.fb button.fb-cp { background: var(--card); color: var(--accent); }
+  dialog.fb button.fb-cp:hover { background: var(--hl); }
+  dialog.fb button:focus-visible, .fb-pre:focus-visible, .fb-chk input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .fb-status { margin: 0; padding: 2px 16px 10px; min-height: 1.6em; font-size: 14px; font-weight: 600; flex: none; }
+  .fb-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 600px) {
+    dialog.fb {
+      width: 100%; max-width: 100%; margin: auto 0 0; border-radius: 16px 16px 0 0; border-bottom: none;
+      max-height: calc(100vh - 12px); max-height: calc(100dvh - 12px);
+      padding-bottom: env(safe-area-inset-bottom); padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right);
+    }
+    .fb-box { max-height: calc(100vh - 14px); max-height: calc(100dvh - 14px); }
+    .fb-body { padding: 10px 12px 2px; }
+    .fb-act { padding: 8px 12px 2px; }
+    .fb-status { padding: 2px 12px 8px; }
+  }
+  @media print { dialog.fb, button.fb-open { display: none !important; } }
 </style>
 </head>
 <body>
@@ -212,6 +269,7 @@
     <nav class="top-nav" id="topNav" aria-label="Navigation">
       <a href="Zeitrechner.html" id="lnkBack">← Zurück zum Zeitrechner</a>
       <a href="index.html" id="lnkHome">Startseite</a>
+      <button type="button" class="fb-open no-print" id="fbOpen" aria-haspopup="dialog"><span aria-hidden="true">💬 </span>Feedback</button>
     </nav>
   </div>
 
@@ -251,7 +309,7 @@
 
   <footer>
     <a href="https://github.com/schelter87/Zeitrechner" target="_blank" rel="noopener" id="lnkSource">Quellcode auf GitHub</a>
-    <p class="license"><a href="https://github.com/schelter87/Zeitrechner/blob/main/LICENSE" target="_blank" rel="noopener"><span id="licTxt">MIT-Lizenz</span> · © 2026 schelter87</a><span class="web-ver" hidden> · Web v19</span><script>if (/^https?:$/.test(location.protocol)) document.currentScript.previousElementSibling.hidden = false;</script></p>
+    <p class="license"><a href="https://github.com/schelter87/Zeitrechner/blob/main/LICENSE" target="_blank" rel="noopener"><span id="licTxt">MIT-Lizenz</span> · © 2026 schelter87</a><span class="web-ver" hidden> · Web v20</span><script>if (/^https?:$/.test(location.protocol)) document.currentScript.previousElementSibling.hidden = false;</script></p>
   </footer>
 </div>
 
@@ -280,7 +338,7 @@ Nein. Der Zeitrechner ist kostenlos und quelloffen (MIT-Lizenz). Es gibt keine A
 Ja. Alle Berechnungen, der Kalender mit Feiertagen und Schulferien und die Uhr laufen vollständig auf deinem Gerät. Die Webseite braucht das Internet nur beim ersten Aufruf. Als installierte App (siehe [Als App installieren](#d-app)) oder als [Windows-Programm](#d-exe) läuft sie danach ganz ohne Verbindung. Auch die HTML-Datei per Doppelklick funktioniert offline.
 
 ### Werden meine Eingaben oder Termine irgendwohin gesendet? {#q-send}
-Nein. Der Zeitrechner hat keinen eigenen Server und schickt keine Daten weg: keine Cookies, kein Tracking, keine Statistik und keine Anfragen an fremde Adressen. Nur beim Laden der Webseite selbst verarbeitet GitHub als Anbieter technische Zugriffsdaten – mehr dazu unter [Datenschutz](#privacy).
+Nein. Der Zeitrechner hat keinen eigenen Server und schickt keine Daten weg: keine Cookies, kein Tracking, keine Statistik und keine Anfragen an fremde Adressen. Nur beim Laden der Webseite selbst verarbeitet GitHub als Anbieter technische Zugriffsdaten – mehr dazu unter [Datenschutz](#privacy). Auch über **💬 Feedback** wird nichts automatisch gesendet: GitHub öffnet sich erst, wenn du „Auf GitHub öffnen“ anklickst, und abgeschickt wird erst, wenn du es dort selbst tust.
 
 ### Wo werden meine Daten gespeichert, und wie lösche ich sie? {#q-storage}
 Einstellungen und eigene Kalendereinträge liegen nur im lokalen Speicher (localStorage) des Browsers auf diesem Gerät. Die vollständige Liste steht unter [Was gespeichert wird](#p-storage), die Schritte zum Löschen unter [Daten löschen](#p-delete). Exportiere eigene Kalendereinträge vorher als .ics-Datei, wenn du sie behalten willst.
@@ -329,7 +387,9 @@ Die .exe ist nicht digital signiert. Windows SmartScreen zeigt bei unsignierten 
 Ja, ausdrücklich. Der Code steht unter der MIT-Lizenz. Die einzige Bedingung: Copyright-Hinweis und Lizenztext müssen mitgegeben werden. Die Schulferien-Daten stehen unter der ODbL und behalten diese Lizenz; Quelle und Lizenz müssen also auch in Kopien genannt werden. Mehr dazu unter [Forken und Weiterentwickeln](#fork).
 
 ### Wie melde ich einen Fehler oder mache einen Vorschlag? {#q-issues}
-Über die [Issues auf GitHub](https://github.com/schelter87/Zeitrechner/issues). Dafür ist ein (kostenloses) GitHub-Konto nötig. Issues sind öffentlich sichtbar – schreibe deshalb keine persönlichen Daten hinein, also keine Namen, Adressen, Kalendereinträge oder Gehaltsangaben. Hilfreich sind: Was hast du gemacht, was hast du erwartet, was ist passiert, welcher Browser bzw. welches Gerät, und die Versionsnummer („Web v…“ unten auf der Seite).
+Am einfachsten über den Knopf **💬 Feedback** oben auf der Seite (im Zeitrechner und hier). Dort wählst du die Art (Fehler, Idee, Barrierefreiheit, Frage oder Lob), gibst Titel und Beschreibung ein und öffnest mit „Auf GitHub öffnen“ das passende Formular auf GitHub – oder kopierst den Text mit „Text kopieren“. Mehr dazu unter [Feedback geben](#d-feedback).
+
+Du kannst auch direkt über die [Issues auf GitHub](https://github.com/schelter87/Zeitrechner/issues) schreiben. In beiden Fällen ist ein (kostenloses) GitHub-Konto nötig. Issues sind öffentlich sichtbar – schreibe deshalb keine persönlichen Daten hinein, also keine Namen, Adressen, Kalendereinträge oder Gehaltsangaben. Hilfreich sind: Was hast du gemacht, was hast du erwartet, was ist passiert, welcher Browser bzw. welches Gerät, und die Versionsnummer („Web v…“ unten auf der Seite). Das Häkchen „Technische Infos anhängen“ im Feedback-Fenster fügt Version, Browser und Gerät auf Wunsch selbst hinzu.
 
 # Dokumentation {#doc}
 ## Zeiteinheiten umrechnen {#d-convert}
@@ -428,6 +488,19 @@ Selbst bauen (benötigt Node.js): im Ordner `desktop` die Befehle `npm install` 
 - **Rechner:** Ziffern, `,` bzw. `.`, `+ - * / ^ ( ) % : !`, [[Enter]] oder `=` rechnet, [[Rücktaste]] löscht ein Zeichen, [[Entf]] die Eingabe, [[Esc]] schließt; Pfeiltasten bewegen im Tastenfeld.
 - **Kalender:** Pfeiltasten (Tag/Woche), [[Bild↑]]/[[Bild↓]] (Monat, mit [[Umschalt]]: Jahr), [[Pos1]]/[[Ende]] (Wochenanfang/-ende), [[Esc]] schließt.
 - **Diese Seite:** Alles ist mit [[Tab]] erreichbar. In der Suche springt [[Enter]] zum ersten Treffer, [[Esc]] leert die Suche.
+- **Feedback:** [[Tab]] wechselt zwischen den Feldern, [[Esc]] schließt das Fenster; danach steht der Fokus wieder auf dem Knopf „💬 Feedback“.
+
+## Feedback geben {#d-feedback}
+Der Knopf **💬 Feedback** steht oben im Zeitrechner, im englischen Time Converter und auf dieser Seite. Er öffnet ein Fenster:
+1. Die **Art** wählen: Fehler, Idee, Barrierefreiheit, Frage oder Lob.
+2. **Titel** und **Beschreibung** eingeben. Über dem Feld steht, was bei der gewählten Art hilfreich ist.
+3. Auf Wunsch **„Technische Infos anhängen“** ankreuzen (standardmäßig aus). Dann kommen genau fünf Angaben dazu: Web-Version, Seite (z. B. „Zeitrechner (DE)“), Browser/Gerät (User-Agent), Fenstergröße und Farbmodus. Nie dabei: deine Eingaben, Protokollwerte, Kalendereinträge, die Region oder andere gespeicherte Daten.
+4. Die **Vorschau** zeigt den fertigen Text.
+5. **„Auf GitHub öffnen“** öffnet in einem neuen Tab das passende Formular mit vorausgefülltem Titel, Beschreibung und ggf. technischen Infos. Abgeschickt wird erst, wenn du es dort selbst abschickst; dafür brauchst du ein (kostenloses) GitHub-Konto. **„Text kopieren“** legt denselben Text in die Zwischenablage.
+
+> Issues sind öffentlich sichtbar. Schreib keine persönlichen Daten hinein – keine Namen, Adressen, Termine oder Gehaltsangaben.
+
+Sehr lange Beschreibungen passen nicht in die Adresse, mit der GitHub geöffnet wird. Dann wird die Beschreibung auf GitHub gekürzt und mit „[gekürzt …]“ markiert; den vollständigen Text bekommst du über „Text kopieren“. Was du im Fenster eingibst, bleibt erhalten, solange die Seite offen ist, und wird nirgends gespeichert. [[Esc]], × oder ein Tipp neben das Fenster schließen es.
 
 # Datenschutz {#privacy}
 ## Kurz gesagt {#p-summary}
@@ -435,6 +508,7 @@ Selbst bauen (benötigt Node.js): im Ordner `desktop` die Befehle `npm install` 
 - Keine Cookies, kein Tracking, keine Statistik, keine Werbung.
 - Keine externen Anfragen zur Laufzeit: keine Schriften, Skripte oder Daten von fremden Adressen. Links zu anderen Seiten werden nur geöffnet, wenn du sie anklickst.
 - Alle Daten bleiben im Browser auf deinem Gerät.
+- Feedback nur auf deinen Wunsch: **💬 Feedback** öffnet GitHub erst beim Klick, technische Infos kommen nur mit Häkchen dazu, und abgeschickt wird erst, wenn du es auf GitHub selbst tust (siehe [Feedback geben](#d-feedback)).
 
 ## Was gespeichert wird {#p-storage}
 Diese Schlüssel legt der Zeitrechner im lokalen Speicher (localStorage) des Browsers an:
@@ -514,6 +588,7 @@ Du darfst den Zeitrechner forken, kopieren, übersetzen, umbauen und eigene Fass
 - `desktop/` enthält das Windows-Programm (Electron).
 
 # Versionen {#versions}
+- **Web v20 (03.12.2026):** Knopf „💬 Feedback“: Fehler, Ideen, Hinweise zur Barrierefreiheit, Fragen und Lob als vorausgefülltes Formular auf GitHub öffnen oder als Text kopieren.
 - **Web v17 (03.12.2026):** diese Seite „Über“ mit FAQ, Dokumentation, Datenschutz und Lizenzen in drei Sprachfassungen.
 - **Web v15–v16 (01.12.2026):** Feinschliff für iPhone und Handy, z. B. kein automatisches Hineinzoomen und Kalender-Einstellungen in voller Breite.
 - **Web v14 (01.12.2026):** eigene Kalendereinträge mit Kategorien und Wiederholung, .ics-Export und -Import.
@@ -547,7 +622,7 @@ Nein. Der Zeitrechner ist kostenlos. Sie brauchen kein Konto. Sie müssen sich n
 Ja. Alle Rechnungen passieren auf Ihrem Gerät. Der Kalender und die Uhr brauchen kein Internet. Nur beim ersten Öffnen der Internetseite brauchen Sie Internet. Sie können den Zeitrechner auch als App installieren. Eine App ist ein Programm mit eigenem Symbol. Dann geht er immer ohne Internet. Wie das geht, steht unter [Als App installieren](#d-app).
 
 ### Schickt der Zeitrechner meine Daten weg? {#q-send}
-Nein. Der Zeitrechner schickt keine Daten weg. Es gibt keinen eigenen Server. Ein Server ist ein Computer im Internet, der Daten sammelt. Der Zeitrechner nutzt keine Cookies. Cookies sind kleine Dateien, mit denen Internetseiten Sie wiedererkennen. Der Zeitrechner beobachtet Sie nicht. Mehr dazu steht unter [Datenschutz](#privacy).
+Nein. Der Zeitrechner schickt keine Daten weg. Es gibt keinen eigenen Server. Ein Server ist ein Computer im Internet, der Daten sammelt. Der Zeitrechner nutzt keine Cookies. Cookies sind kleine Dateien, mit denen Internetseiten Sie wiedererkennen. Der Zeitrechner beobachtet Sie nicht. Mehr dazu steht unter [Datenschutz](#privacy). Auch der Knopf **💬 Feedback** schickt nichts von allein. Ihr Text kommt nur zu GitHub, wenn Sie ihn dort selbst abschicken.
 
 ### Wo sind meine Daten? Wie lösche ich sie? {#q-storage}
 Ihre Daten sind nur in Ihrem Browser. Sie sind nur auf Ihrem Gerät. Gespeichert werden Ihre Einstellungen und Ihre eigenen Termine. Eine genaue Liste steht unter [Was gespeichert wird](#p-storage). Wie Sie die Daten löschen, steht unter [Daten löschen](#p-delete). Wichtig: Sichern Sie Ihre Termine vorher. Das geht mit dem Knopf „Exportieren“ im Kalender.
@@ -595,7 +670,9 @@ Das Windows-Programm hat keine digitale Unterschrift. Windows warnt deshalb. Die
 Ja, das ist ausdrücklich erlaubt. Der Zeitrechner hat eine Lizenz. Eine Lizenz sind die Regeln für die Nutzung. Die Lizenz heißt MIT-Lizenz. Sie dürfen fast alles. Sie müssen nur den Lizenz-Text mitgeben. Für die Schulferien gelten eigene Regeln. Mehr steht unter [Kopieren und weiterentwickeln](#fork).
 
 ### Wie melde ich einen Fehler oder eine Idee? {#q-issues}
-Schreiben Sie einen Eintrag bei GitHub. Die Adresse ist [github.com/schelter87/Zeitrechner/issues](https://github.com/schelter87/Zeitrechner/issues). Sie brauchen dafür ein Konto bei GitHub. Das Konto ist kostenlos. Wichtig: Alle Menschen können Ihren Eintrag lesen. Schreiben Sie deshalb keine persönlichen Daten hinein. Also keinen Namen, keine Adresse und keine Termine. Schreiben Sie: Was haben Sie gemacht? Was ist passiert? Welches Gerät nutzen Sie?
+Am einfachsten geht das mit dem Knopf **💬 Feedback**. Feedback heißt: Rückmeldung. Der Knopf ist oben auf der Seite. Sie wählen: Fehler, Idee, Frage oder Lob. Dann schreiben Sie Ihre Nachricht. Mit „Bei GitHub öffnen“ kommt Ihr Text zu GitHub. Mehr dazu steht unter [Rückmeldung geben](#d-feedback).
+
+Sie können auch selbst einen Eintrag bei GitHub schreiben. Die Adresse ist [github.com/schelter87/Zeitrechner/issues](https://github.com/schelter87/Zeitrechner/issues). Sie brauchen dafür ein Konto bei GitHub. Das Konto ist kostenlos. Wichtig: Alle Menschen können Ihren Eintrag lesen. Schreiben Sie deshalb keine persönlichen Daten hinein. Also keinen Namen, keine Adresse und keine Termine. Schreiben Sie: Was haben Sie gemacht? Was ist passiert? Welches Gerät nutzen Sie?
 
 # Anleitung {#doc}
 ## Zeiten umrechnen {#d-convert}
@@ -686,9 +763,23 @@ Es gibt den Zeitrechner auch als Programm für Windows. Die Datei endet mit „.
 ## Mit der Tastatur bedienen {#d-keys}
 - Mit der Taste [[Tab]] springen Sie von Knopf zu Knopf.
 - Mit [[Enter]] kommt eine Rechnung ins Protokoll.
-- Mit [[Esc]] schließen Sie den Rechner oder den Kalender.
+- Mit [[Esc]] schließen Sie den Rechner, den Kalender oder das Fenster „Feedback“.
 - Im Kalender wechseln Sie mit den Pfeiltasten den Tag.
 - Auf dieser Seite: [[Enter]] in der Suche springt zum ersten Treffer. [[Esc]] löscht die Suche.
+
+## Rückmeldung geben {#d-feedback}
+Oben auf der Seite ist der Knopf **💬 Feedback**. Feedback heißt: Rückmeldung. So geht es:
+1. Drücken Sie auf „💬 Feedback“. Ein Fenster geht auf.
+2. Wählen Sie, was Sie melden möchten. Zum Beispiel einen Fehler oder eine Idee.
+3. Schreiben Sie eine Überschrift und Ihre Nachricht.
+4. Wenn Sie möchten: Setzen Sie ein Häkchen bei „Technische Angaben mitschicken“. Dann kommen 5 Angaben dazu: die Version, die Seite, Ihr Browser und Gerät, die Größe vom Fenster und der Farbmodus. Ihre Zahlen, Ihre Termine und Ihr Bundesland kommen nie dazu.
+5. Unten im Fenster sehen Sie Ihren Text.
+6. Drücken Sie auf „Bei GitHub öffnen“. GitHub öffnet sich in einem neuen Tab. Ihr Text steht schon dort. Abgeschickt ist er erst, wenn Sie bei GitHub selbst auf den Knopf zum Abschicken drücken.
+7. Oder drücken Sie auf „Text kopieren“. Dann können Sie den Text woanders einfügen.
+
+> Alle Menschen können Ihren Eintrag bei GitHub lesen. Schreiben Sie keine persönlichen Daten hinein. Sie brauchen ein Konto bei GitHub. Das Konto ist kostenlos.
+
+Ein sehr langer Text passt nicht ganz zu GitHub. Dann wird er dort gekürzt. Den ganzen Text bekommen Sie mit „Text kopieren“. Mit [[Esc]] schließen Sie das Fenster.
 
 # Datenschutz {#privacy}
 ## Das Wichtigste {#p-summary}
@@ -698,6 +789,7 @@ Datenschutz heißt: Ihre Daten sind geschützt.
 - Der Zeitrechner beobachtet Sie nicht. Das nennt man: kein Tracking.
 - Der Zeitrechner lädt nichts von anderen Internetseiten.
 - Ihre Daten bleiben auf Ihrem Gerät.
+- Der Knopf „💬 Feedback“ schickt nichts von allein. Ihr Text kommt nur zu GitHub, wenn Sie ihn dort selbst abschicken.
 
 ## Was gespeichert wird {#p-storage}
 Ihr Browser hat einen kleinen Speicher. Dieser Speicher heißt localStorage. Der Zeitrechner speichert dort diese Dinge:
@@ -771,6 +863,7 @@ Jede Seite ist eine einzelne Datei. Die Dateien heißen zum Beispiel „Zeitrech
 
 # Versionen {#versions}
 Eine Version ist ein Stand vom Programm. Das sind die wichtigsten Versionen:
+- **Web v20 (03.12.2026):** Neuer Knopf „💬 Feedback“. Damit melden Sie Fehler, Ideen, Fragen und Lob.
 - **Web v17 (03.12.2026):** Diese Seite mit Fragen und Anleitung ist neu.
 - **Web v14 bis v16 (01.12.2026):** Eigene Termine im Kalender. Besser auf dem iPhone.
 - **Web v13 (01.12.2026):** Kalender mit Feiertagen und Schulferien.
@@ -799,7 +892,7 @@ No. The Time Converter is free and open source (MIT License). There is no sign-u
 Yes. All calculations, the calendar with holidays and the clock run entirely on your device. The website only needs the internet the first time it is opened. As an installed app (see [Install as an app](#d-app)) or as the [Windows program](#d-exe) it then works with no connection at all. The HTML file opened by double-click also works offline.
 
 ### Are my inputs or appointments sent anywhere? {#q-send}
-No. The Time Converter has no server of its own and sends no data anywhere: no cookies, no tracking, no analytics and no requests to third-party addresses. Only when the website itself is loaded does GitHub, as the host, process technical access data – see [Privacy](#privacy).
+No. The Time Converter has no server of its own and sends no data anywhere: no cookies, no tracking, no analytics and no requests to third-party addresses. Only when the website itself is loaded does GitHub, as the host, process technical access data – see [Privacy](#privacy). The **💬 Feedback** button does not send anything by itself either: GitHub only opens when you click “Open on GitHub”, and nothing is submitted until you do so yourself on GitHub.
 
 ### Where is my data stored, and how do I delete it? {#q-storage}
 Settings and your own calendar entries are kept only in the browser’s local storage (localStorage) on this device. The full list is under [What is stored](#p-storage), and the steps to delete it are under [Deleting your data](#p-delete). Export your own calendar entries as an .ics file first if you want to keep them.
@@ -848,7 +941,9 @@ The .exe is not digitally signed. For unsigned programs, Windows SmartScreen sho
 Yes, explicitly. The code is licensed under the MIT License. The only condition: the copyright notice and the licence text must be included. The school holiday data is licensed under the ODbL and keeps that licence, so the source and licence must also be named in copies. More under [Forking and further development](#fork).
 
 ### How do I report a bug or make a suggestion? {#q-issues}
-Via the [issues on GitHub](https://github.com/schelter87/Zeitrechner/issues). You need a (free) GitHub account. Issues are publicly visible, so do not include any personal data – no names, addresses, calendar entries or salary details. Helpful information: what you did, what you expected, what happened, which browser or device, and the version number (“Web v…” at the bottom of the page).
+The easiest way is the **💬 Feedback** button at the top of the page (in the Time Converter and here). Choose the type (bug, idea, accessibility, question or praise), enter a title and description, then open the matching form on GitHub with “Open on GitHub” – or copy the text with “Copy text”. See [Sending feedback](#d-feedback).
+
+You can also write directly via the [issues on GitHub](https://github.com/schelter87/Zeitrechner/issues). Either way you need a (free) GitHub account. Issues are publicly visible, so do not include any personal data – no names, addresses, calendar entries or salary details. Helpful information: what you did, what you expected, what happened, which browser or device, and the version number (“Web v…” at the bottom of the page). The “Attach technical info” checkbox in the feedback window adds version, browser and device for you if you like.
 
 # Documentation {#doc}
 ## Converting units of time {#d-convert}
@@ -947,6 +1042,19 @@ Build it yourself (requires Node.js): in the `desktop` folder run `npm install` 
 - **Calculator:** digits, `.` or `,`, `+ - * / ^ ( ) % : !`, [[Enter]] or `=` calculates, [[Backspace]] deletes a character, [[Delete]] clears the entry, [[Esc]] closes; arrow keys move within the keypad.
 - **Calendar:** arrow keys (day/week), [[Page Up]]/[[Page Down]] (month, with [[Shift]]: year), [[Home]]/[[End]] (start/end of week), [[Esc]] closes.
 - **This page:** everything can be reached with [[Tab]]. In the search, [[Enter]] jumps to the first result and [[Esc]] clears the search.
+- **Feedback:** [[Tab]] moves between the fields, [[Esc]] closes the window; focus then returns to the “💬 Feedback” button.
+
+## Sending feedback {#d-feedback}
+The **💬 Feedback** button is at the top of the Time Converter, the German Zeitrechner and this page. It opens a window:
+1. Choose the **type**: bug, idea, accessibility, question or praise.
+2. Enter a **title** and **description**. Above the field you will find what is helpful for the chosen type.
+3. If you like, tick **“Attach technical info”** (off by default). Exactly five details are then added: web version, page (e.g. “TimeConverter (EN)”), browser/device (user agent), window size and theme. Never included: your inputs, report values, calendar entries, your region or any other stored data.
+4. The **preview** shows the finished text.
+5. **“Open on GitHub”** opens the matching form in a new tab with the title, description and, if ticked, technical info already filled in. Nothing is submitted until you submit it there yourself; you need a (free) GitHub account for that. **“Copy text”** puts the same text on the clipboard.
+
+> Issues are publicly visible. Do not include personal data – no names, addresses, appointments or salary details.
+
+Very long descriptions do not fit into the link that opens GitHub. In that case the description is shortened on GitHub and marked “[shortened …]”; use “Copy text” to get the full text. What you type in the window is kept while the page is open and is never stored. [[Esc]], × or a tap next to the window closes it.
 
 # Privacy {#privacy}
 ## In short {#p-summary}
@@ -954,6 +1062,7 @@ Build it yourself (requires Node.js): in the `desktop` folder run `npm install` 
 - No cookies, no tracking, no analytics, no advertising.
 - No external requests at runtime: no fonts, scripts or data from third-party addresses. Links to other sites are only opened when you click them.
 - All data stays in the browser on your device.
+- Feedback only if you want: **💬 Feedback** opens GitHub only when you click, technical info is only added if you tick the box, and nothing is submitted until you do so yourself on GitHub (see [Sending feedback](#d-feedback)).
 
 ## What is stored {#p-storage}
 The Time Converter creates these keys in the browser’s local storage (localStorage):
@@ -1033,6 +1142,7 @@ You may fork, copy, translate and rework the Time Converter and publish versions
 - `desktop/` contains the Windows program (Electron).
 
 # Versions {#versions}
+- **Web v20 (3 Dec 2026):** “💬 Feedback” button: open bugs, ideas, accessibility issues, questions and praise as a pre-filled form on GitHub or copy them as text.
 - **Web v17 (3 Dec 2026):** this “About” page with FAQ, documentation, privacy and licences in three language versions.
 - **Web v15–v16 (1 Dec 2026):** polish for iPhone and phones, e.g. no automatic zooming in and calendar settings at full width.
 - **Web v14 (1 Dec 2026):** own calendar entries with categories and repetition, .ics export and import.
@@ -1354,6 +1464,271 @@ You may fork, copy, translate and rework the Time Converter and publish versions
     window.addEventListener('load', function () { setTimeout(function () { if (location.hash === '#' + startId) go(startId, true); }, 0); });
   }
 })();
+</script>
+<script>
+  // Feedback-Dialog (gleicher Code in Zeitrechner.html, TimeConverter.html und about.html).
+  // Sendet nichts von selbst: „Auf GitHub öffnen“ öffnet nur auf Klick das Issue-Formular mit vorausgefüllten Feldern,
+  // „Text kopieren“ legt den Text in die Zwischenablage. Technische Infos nur mit Häkchen und nur diese fünf:
+  // Web-Version, Seite, User-Agent, Fenstergröße, Farbmodus. Keine Eingaben, kein Protokoll, keine Termine, keine Region.
+  (function () {
+    'use strict';
+    var btn = document.querySelector('.fb-open');
+    if (!btn) return;
+    if (typeof HTMLDialogElement !== 'function') { btn.hidden = true; return; }
+
+    var NEW_ISSUE = 'https://github.com/schelter87/Zeitrechner/issues/new';
+    var MAX_URL = 7000, MAX_TITLE = 256;
+    var TYPES = ['bug', 'idea', 'a11y', 'question', 'praise'];
+    var T = {
+      'de': {
+        html: 'de', head: 'Feedback geben', close: 'Schließen',
+        note: 'Zum Absenden brauchst du ein kostenloses GitHub-Konto. Issues sind öffentlich sichtbar – schreib keine persönlichen Daten hinein (keine Namen, Adressen, Termine oder Gehaltsangaben). Es wird nichts automatisch gesendet.',
+        type: 'Art', types: { bug: '🐞 Fehler', idea: '💡 Idee', a11y: '♿ Barrierefreiheit', question: '❓ Frage', praise: '🎉 Lob' },
+        title: 'Titel', titleHint: 'Kurz, worum es geht.',
+        text: 'Beschreibung', hints: {
+          bug: 'Was hast du gemacht, was ist passiert, was hättest du erwartet?',
+          idea: 'Was soll der Zeitrechner können? Wofür brauchst du es?',
+          a11y: 'Was ist schwierig? Wo genau? Welches Hilfsmittel (Screenreader, Tastatur, Zoom, Kontrast …)?',
+          question: 'Was möchtest du wissen?', praise: 'Was gefällt dir?' },
+        sys: 'Technische Infos anhängen',
+        sysHint: 'Nur: Web-Version, Seite, Browser/Gerät, Fenstergröße und Farbmodus. Nie deine Eingaben, Protokollwerte, Termine oder die Region.',
+        preview: 'Vorschau', gh: 'Auf GitHub öffnen', newTab: '(öffnet in neuem Tab)', copy: 'Text kopieren', copied: '✓ Kopiert',
+        copiedMsg: 'Text in die Zwischenablage kopiert.',
+        copyFail: 'Kopieren hat nicht geklappt. Der Text in der Vorschau ist markiert – bitte mit Strg+C (Mac: ⌘+C) kopieren.',
+        needTitle: 'Bitte einen kurzen Titel eingeben.', opened: 'GitHub wurde in einem neuen Tab geöffnet.',
+        long: 'Der Text ist für die GitHub-Adresse zu lang. Auf GitHub wird die Beschreibung gekürzt – den vollständigen Text bekommst du über „Text kopieren“.',
+        openedCut: 'GitHub wurde in einem neuen Tab geöffnet. Die Beschreibung wurde gekürzt; den vollständigen Text bekommst du über „Text kopieren“.',
+        cut: '… [gekürzt – vollständiger Text über „Text kopieren“]',
+        art: 'Art', noText: '(keine Beschreibung)', tech: 'Technische Infos',
+        ver: 'Web-Version', page: 'Seite', ua: 'Browser/Gerät', win: 'Fenster', theme: 'Farbmodus',
+        themes: { auto: 'Automatisch', light: 'Hell', dark: 'Dunkel' }, now: 'aktuell'
+      },
+      'de-einfach': {
+        html: 'de', head: 'Rückmeldung geben', close: 'Schließen',
+        note: 'Sie brauchen ein Konto bei GitHub. Das Konto ist kostenlos. Alle Menschen können Ihren Eintrag lesen. Schreiben Sie deshalb keine persönlichen Daten hinein. Also keinen Namen, keine Adresse und keine Termine. Es wird nichts von allein verschickt.',
+        type: 'Was möchten Sie melden?', types: { bug: '🐞 Fehler', idea: '💡 Idee', a11y: '♿ Etwas ist schwer zu benutzen', question: '❓ Frage', praise: '🎉 Lob' },
+        title: 'Überschrift', titleHint: 'Ein kurzer Satz.',
+        text: 'Ihre Nachricht', hints: {
+          bug: 'Was haben Sie gemacht? Was ist passiert? Was haben Sie erwartet?',
+          idea: 'Was soll der Zeitrechner können? Wofür brauchen Sie das?',
+          a11y: 'Was ist schwer? Wo genau? Welches Hilfsmittel nutzen Sie? Zum Beispiel: Vorlese-Programm, Tastatur, Vergrößerung.',
+          question: 'Was möchten Sie wissen?', praise: 'Was gefällt Ihnen?' },
+        sys: 'Technische Angaben mitschicken',
+        sysHint: 'Das sind nur: Version, Seite, Browser und Gerät, Größe vom Fenster und Farbmodus. Ihre Zahlen, Termine und Ihr Bundesland werden nie mitgeschickt.',
+        preview: 'So sieht Ihr Text aus', gh: 'Bei GitHub öffnen', newTab: '(öffnet in neuem Tab)', copy: 'Text kopieren', copied: '✓ Kopiert',
+        copiedMsg: 'Der Text ist kopiert.',
+        copyFail: 'Das Kopieren hat nicht geklappt. Der Text ist jetzt markiert. Drücken Sie Strg und C (am Mac: ⌘ und C).',
+        needTitle: 'Bitte schreiben Sie eine kurze Überschrift.', opened: 'GitHub ist jetzt in einem neuen Tab offen.',
+        long: 'Ihr Text ist sehr lang. Bei GitHub wird er gekürzt. Den ganzen Text bekommen Sie mit „Text kopieren“.',
+        openedCut: 'GitHub ist jetzt in einem neuen Tab offen. Ihr Text wurde gekürzt. Den ganzen Text bekommen Sie mit „Text kopieren“.',
+        cut: '… [gekürzt – vollständiger Text über „Text kopieren“]',
+        art: 'Art', noText: '(keine Beschreibung)', tech: 'Technische Infos',
+        ver: 'Web-Version', page: 'Seite', ua: 'Browser/Gerät', win: 'Fenster', theme: 'Farbmodus',
+        themes: { auto: 'Automatisch', light: 'Hell', dark: 'Dunkel' }, now: 'aktuell'
+      },
+      'en': {
+        html: 'en', head: 'Send feedback', close: 'Close',
+        note: 'You need a free GitHub account to submit. Issues are publicly visible – do not include personal data (no names, addresses, appointments or salary details). Nothing is sent automatically.',
+        type: 'Type', types: { bug: '🐞 Bug', idea: '💡 Idea', a11y: '♿ Accessibility', question: '❓ Question', praise: '🎉 Praise' },
+        title: 'Title', titleHint: 'In a few words, what is it about?',
+        text: 'Description', hints: {
+          bug: 'What did you do, what happened, what did you expect?',
+          idea: 'What should the Time Converter be able to do? What do you need it for?',
+          a11y: 'What is difficult? Where exactly? Which assistive technology (screen reader, keyboard, zoom, contrast …)?',
+          question: 'What would you like to know?', praise: 'What do you like?' },
+        sys: 'Attach technical info',
+        sysHint: 'Only: web version, page, browser/device, window size and theme. Never your inputs, report values, appointments or region.',
+        preview: 'Preview', gh: 'Open on GitHub', newTab: '(opens in a new tab)', copy: 'Copy text', copied: '✓ Copied',
+        copiedMsg: 'Text copied to the clipboard.',
+        copyFail: 'Copying did not work. The text in the preview is selected – please press Ctrl+C (Mac: ⌘+C).',
+        needTitle: 'Please enter a short title.', opened: 'GitHub was opened in a new tab.',
+        long: 'The text is too long for the GitHub link. On GitHub the description will be shortened – use “Copy text” to get the full text.',
+        openedCut: 'GitHub was opened in a new tab. The description was shortened; use “Copy text” to get the full text.',
+        cut: '… [shortened – full text via “Copy text”]',
+        art: 'Type', noText: '(no description)', tech: 'Technical info',
+        ver: 'Web version', page: 'Page', ua: 'Browser/device', win: 'Window', theme: 'Theme',
+        themes: { auto: 'Auto', light: 'Light', dark: 'Dark' }, now: 'currently'
+      }
+    };
+    var state = { type: 'bug', title: '', text: '', sys: false };
+    var dlg = null, el = {}, builtLang = null, opener = null, downOutside = false, copyTimer = null, msgTimer = null;
+
+    // Sprache: Zeitrechner = de, TimeConverter = en, about.html = gewählte Sprachfassung
+    function lang() {
+      var l = document.documentElement.lang;
+      if (l === 'en') return 'en';
+      return document.body.classList.contains('lang-simple') ? 'de-einfach' : 'de';
+    }
+    function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+    // In Zeichen zerlegen, ohne Emoji oder Umlaut-Kombinationen zu zerschneiden
+    function chars(s) {
+      if (window.Intl && Intl.Segmenter) {
+        var out = [], it = new Intl.Segmenter().segment(s)[Symbol.iterator](), r;
+        while (!(r = it.next()).done) out.push(r.value.segment);
+        return out;
+      }
+      return Array.from(s);
+    }
+
+    function build() {
+      var L = lang(), s = T[L];
+      if (dlg && builtLang === L) return;
+      if (dlg) dlg.parentNode.removeChild(dlg);
+      builtLang = L;
+      dlg = document.createElement('dialog');
+      dlg.className = 'fb no-print';
+      dlg.lang = s.html;
+      dlg.setAttribute('aria-labelledby', 'fbHead');
+      dlg.setAttribute('aria-describedby', 'fbNote');
+      dlg.innerHTML =
+        '<div class="fb-box">' +
+          '<div class="fb-head"><h2 id="fbHead">' + esc(s.head) + '</h2>' +
+            '<button type="button" class="fb-x" id="fbX" aria-label="' + esc(s.close) + '" title="' + esc(s.close) + '"><span aria-hidden="true">×</span></button></div>' +
+          '<div class="fb-body">' +
+            '<p class="fb-note" id="fbNote">' + esc(s.note) + '</p>' +
+            '<div class="fb-f"><label class="fb-lb" for="fbType">' + esc(s.type) + '</label><select id="fbType">' +
+              TYPES.map(function (t) { return '<option value="' + t + '">' + esc(s.types[t]) + '</option>'; }).join('') + '</select></div>' +
+            '<div class="fb-f"><label class="fb-lb" for="fbTitle">' + esc(s.title) + '</label><p class="fb-hint" id="fbTitleHint">' + esc(s.titleHint) + '</p>' +
+              '<input type="text" class="fb-in" id="fbTitle" maxlength="' + MAX_TITLE + '" autocomplete="off" aria-describedby="fbTitleHint"></div>' +
+            '<div class="fb-f"><label class="fb-lb" for="fbText">' + esc(s.text) + '</label><p class="fb-hint" id="fbTextHint"></p>' +
+              '<textarea id="fbText" rows="6" aria-describedby="fbTextHint"></textarea></div>' +
+            '<div class="fb-f"><label class="fb-chk"><input type="checkbox" id="fbSys" aria-describedby="fbSysHint"><span>' + esc(s.sys) + '</span></label>' +
+              '<p class="fb-hint" id="fbSysHint">' + esc(s.sysHint) + '</p></div>' +
+            '<div class="fb-f"><p class="fb-lb" id="fbPreHead">' + esc(s.preview) + '</p>' +
+              '<pre class="fb-pre" id="fbPre" tabindex="0" role="region" aria-labelledby="fbPreHead"></pre>' +
+              '<p class="fb-long" id="fbLong" hidden>' + esc(s.long) + '</p></div>' +
+          '</div>' +
+          '<div class="fb-act">' +
+            '<button type="button" class="fb-gh" id="fbGh">' + esc(s.gh) + '<span aria-hidden="true"> ↗</span><span class="fb-sr"> ' + esc(s.newTab) + '</span></button>' +
+            '<button type="button" class="fb-cp" id="fbCp">' + esc(s.copy) + '</button>' +
+          '</div>' +
+          '<p class="fb-status" id="fbStatus" role="status" aria-live="polite" aria-atomic="true"></p>' +
+        '</div>';
+      document.body.appendChild(dlg);
+      ['Type', 'Title', 'Text', 'Sys', 'Pre', 'Long', 'Gh', 'Cp', 'Status', 'TextHint', 'X'].forEach(function (k) { el[k] = dlg.querySelector('#fb' + k); });
+      el.Type.value = state.type; el.Title.value = state.title; el.Text.value = state.text; el.Sys.checked = state.sys;
+
+      el.Type.addEventListener('change', function () { state.type = el.Type.value; update(); });
+      el.Title.addEventListener('input', function () { state.title = el.Title.value; el.Title.removeAttribute('aria-invalid'); update(); });
+      el.Text.addEventListener('input', function () { state.text = el.Text.value; update(); });
+      el.Sys.addEventListener('change', function () { state.sys = el.Sys.checked; update(); });
+      el.X.addEventListener('click', function () { dlg.close(); });
+      el.Gh.addEventListener('click', openGitHub);
+      el.Cp.addEventListener('click', copy);
+      // Tipp auf den abgedunkelten Hintergrund schließt (nur wenn Drücken und Loslassen dort waren)
+      dlg.addEventListener('pointerdown', function (e) { downOutside = e.target === dlg; });
+      dlg.addEventListener('click', function (e) { if (e.target === dlg && downOutside) dlg.close(); downOutside = false; });
+      dlg.addEventListener('close', function () {
+        document.documentElement.classList.remove('fb-lock');
+        if (opener && document.contains(opener)) opener.focus();
+      });
+    }
+
+    // ---- Texte ----
+    function techLines(s) {
+      var r = document.querySelector('input[name="theme"]:checked'), th = r && s.themes[r.value] ? r.value : 'auto';
+      var attr = document.documentElement.getAttribute('data-theme');
+      var dark = attr === 'dark' || (attr !== 'light' && !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches));
+      var v = document.querySelector('.web-ver'), m = v && v.textContent.match(/v\d+/);
+      return [
+        '- ' + s.ver + ': ' + (m ? m[0] : '?'),
+        '- ' + s.page + ': ' + (btn.getAttribute('data-fb-page') || 'about.html (' + lang() + ')'),
+        '- ' + s.ua + ': ' + navigator.userAgent,
+        '- ' + s.win + ': ' + window.innerWidth + ' × ' + window.innerHeight,
+        '- ' + s.theme + ': ' + s.themes[th] + (th === 'auto' ? ' (' + s.now + ' ' + s.themes[dark ? 'dark' : 'light'].toLowerCase() + ')' : '')
+      ].join('\n');
+    }
+    function fullText() {
+      var s = T[builtLang], t = state.text.trim();
+      var out = state.title.trim() + '\n\n' + s.art + ': ' + s.types[state.type] + '\n\n' + (t || s.noText) + '\n';
+      if (state.sys) out += '\n---\n' + s.tech + ':\n' + techLines(s) + '\n';
+      return out;
+    }
+    // GitHub-Adresse: template=<art>.yml, title, description, technical (Feld-ids der Vorlagen).
+    // Bei Lob gibt es kein Feld „technical“, dort hängen die Infos an der Beschreibung.
+    // Ist die Adresse länger als MAX_URL Zeichen, wird nur die Beschreibung gekürzt (gemessen an der kodierten Länge).
+    function gitHubUrl() {
+      var s = T[builtLang], text = state.text.trim();
+      var title = chars(state.title.trim()).slice(0, MAX_TITLE).join('');
+      var tech = state.sys ? techLines(s) : '', inDesc = state.type === 'praise';
+      function url(d) {
+        var q = new URLSearchParams();
+        q.set('template', state.type + '.yml');
+        q.set('title', title);
+        q.set('description', inDesc && tech ? (d ? d + '\n\n' : '') + s.tech + ':\n' + tech : d);
+        if (tech && !inDesc) q.set('technical', tech);
+        return NEW_ISSUE + '?' + q.toString();
+      }
+      var u = url(text);
+      if (u.length <= MAX_URL) return { url: u, cut: false };
+      var c = chars(text), lo = 0, hi = c.length, mid;
+      while (lo < hi) { mid = (lo + hi + 1) >> 1; if (url(c.slice(0, mid).join('') + s.cut).length <= MAX_URL) lo = mid; else hi = mid - 1; }
+      return { url: url(c.slice(0, lo).join('').replace(/\s+$/, '') + s.cut), cut: true };
+    }
+
+    function update() {
+      var s = T[builtLang];
+      el.TextHint.textContent = s.hints[state.type];
+      el.Pre.textContent = fullText();
+      el.Long.hidden = !gitHubUrl().cut;
+    }
+    function say(msg) {
+      clearTimeout(msgTimer);
+      el.Status.textContent = '';
+      if (msg) msgTimer = setTimeout(function () { el.Status.textContent = msg; }, 60); // leeren und neu setzen: wird jedes Mal angesagt
+    }
+
+    // ---- Die zwei Wege ----
+    function openGitHub() {
+      var s = T[builtLang];
+      if (!state.title.trim()) { el.Title.setAttribute('aria-invalid', 'true'); el.Title.focus(); say(s.needTitle); return; }
+      var r = gitHubUrl();
+      window.open(r.url, '_blank', 'noopener,noreferrer');
+      say(r.cut ? s.openedCut : s.opened);
+    }
+    function copy() {
+      var s = T[builtLang], txt = fullText();
+      function done(ok) {
+        if (ok) {
+          el.Cp.textContent = s.copied;
+          clearTimeout(copyTimer);
+          copyTimer = setTimeout(function () { if (el.Cp) el.Cp.textContent = T[builtLang].copy; }, 2500);
+          say(s.copiedMsg);
+        } else {
+          var range = document.createRange(), sel = window.getSelection();
+          range.selectNodeContents(el.Pre); sel.removeAllRanges(); sel.addRange(range);
+          el.Pre.focus();
+          say(s.copyFail);
+        }
+      }
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(txt).then(function () { done(true); }, function () { done(fallback(txt)); });
+      else done(fallback(txt));
+    }
+    // Ersatz für file:// und ältere Browser: verstecktes Textfeld markieren und kopieren
+    function fallback(txt) {
+      var ta = document.createElement('textarea'), ok = false;
+      ta.value = txt; ta.setAttribute('readonly', ''); ta.setAttribute('aria-hidden', 'true'); ta.tabIndex = -1;
+      ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px;';
+      dlg.appendChild(ta); ta.select();
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      dlg.removeChild(ta); el.Cp.focus();
+      return ok;
+    }
+
+    // ---- Öffnen ----
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('.fb-open');
+      if (!b) return;
+      opener = b;
+      build();
+      clearTimeout(copyTimer); el.Cp.textContent = T[builtLang].copy;
+      say('');
+      update();
+      document.documentElement.classList.add('fb-lock');
+      dlg.showModal();
+      el.Type.focus();
+    });
+  })();
 </script>
 </body>
 </html>

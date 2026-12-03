@@ -470,6 +470,63 @@
     .cal-set > label { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
     .cal-set > label select { width: 100%; }
   }
+  /* Feedback: Knopf in der Kopfzeile (sieht aus wie die Links daneben) und Dialog.
+     Gleicher Block in Zeitrechner.html, TimeConverter.html und about.html. */
+  button.fb-open { font: inherit; font-weight: 400; line-height: inherit; padding: 0; margin: 0; border: 0; border-radius: 3px; background: none; color: var(--muted); cursor: pointer; }
+  button.fb-open:hover { background: none; color: var(--accent); text-decoration: underline; }
+  button.fb-open:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  html.fb-lock { overflow: hidden; }
+  dialog.fb {
+    padding: 0; border: 1px solid var(--border); border-radius: 14px; background: var(--card); color: var(--text);
+    box-shadow: 0 12px 40px rgba(0,0,0,.35); width: 560px; max-width: calc(100vw - 24px);
+    max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); overflow: hidden; overscroll-behavior: contain;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif; font-size: 15px; line-height: 1.45; text-align: left;
+  }
+  dialog.fb::backdrop { background: rgba(0,0,0,.45); }
+  .fb-box { display: flex; flex-direction: column; max-height: calc(100vh - 26px); max-height: calc(100dvh - 26px); }
+  .fb-head { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 16px; border-bottom: 1px solid var(--border); flex: none; }
+  .fb-head h2 { flex: 1 1 auto; min-width: 0; margin: 0; font-size: 17px; line-height: 1.3; }
+  dialog.fb button.fb-x { flex: none; min-width: 44px; min-height: 44px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font: inherit; font-size: 26px; font-weight: 400; line-height: 1; cursor: pointer; }
+  dialog.fb button.fb-x:hover { background: var(--hl); color: var(--text); }
+  .fb-body { padding: 12px 16px 4px; overflow-y: auto; overscroll-behavior: contain; min-height: 0; }
+  .fb-f { margin: 0 0 12px; }
+  dialog.fb .fb-lb { display: block; margin: 0 0 4px; font-size: 14px; font-weight: 600; color: var(--text); }
+  .fb-hint { margin: 0 0 6px; font-size: 13px; color: var(--muted); }
+  dialog.fb select, dialog.fb input.fb-in, dialog.fb textarea {
+    display: block; width: 100%; max-width: 100%; height: auto; margin: 0; box-sizing: border-box;
+    font: inherit; font-size: 16px; line-height: 1.4; /* mind. 16 px: kein Hineinzoomen auf dem iPhone */
+    padding: 8px 10px; border: 1px solid var(--input-border); border-radius: 8px; background: var(--input-bg); color: var(--text);
+  }
+  dialog.fb textarea { resize: vertical; min-height: 7.5em; }
+  dialog.fb select:focus, dialog.fb input.fb-in:focus, dialog.fb textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: transparent; }
+  dialog.fb [aria-invalid="true"] { border-color: var(--warn); }
+  dialog.fb label.fb-chk { display: flex; align-items: flex-start; gap: 8px; margin: 0; font-size: 15px; font-weight: 600; color: var(--text); cursor: pointer; }
+  dialog.fb .fb-chk input { width: 20px; height: 20px; flex: none; margin: 1px 0 0; padding: 0; accent-color: var(--accent); }
+  .fb-chk + .fb-hint { margin: 4px 0 0 28px; }
+  .fb-note { margin: 0 0 12px; padding: 8px 12px; border-left: 4px solid var(--warn-border); background: var(--warn-bg); border-radius: 0 8px 8px 0; font-size: 14px; }
+  .fb-pre { margin: 0; padding: 8px 10px; max-height: 12em; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-family: Consolas, "Cascadia Mono", monospace; font-size: 13px; line-height: 1.4; background: var(--hl); color: var(--text); border-radius: 8px; }
+  .fb-long { margin: 6px 0 0; font-size: 13px; color: var(--warn); }
+  .fb-act { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 16px 2px; border-top: 1px solid var(--border); flex: none; }
+  dialog.fb .fb-act button { flex: 1 1 180px; min-height: 44px; margin: 0; padding: 8px 14px; border: 1px solid var(--accent); border-radius: 8px; font: inherit; font-size: 15px; font-weight: 600; line-height: 1.3; cursor: pointer; }
+  dialog.fb button.fb-gh { background: var(--accent); color: var(--on-accent); }
+  dialog.fb button.fb-gh:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+  dialog.fb button.fb-cp { background: var(--card); color: var(--accent); }
+  dialog.fb button.fb-cp:hover { background: var(--hl); }
+  dialog.fb button:focus-visible, .fb-pre:focus-visible, .fb-chk input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .fb-status { margin: 0; padding: 2px 16px 10px; min-height: 1.6em; font-size: 14px; font-weight: 600; flex: none; }
+  .fb-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 600px) {
+    dialog.fb {
+      width: 100%; max-width: 100%; margin: auto 0 0; border-radius: 16px 16px 0 0; border-bottom: none;
+      max-height: calc(100vh - 12px); max-height: calc(100dvh - 12px);
+      padding-bottom: env(safe-area-inset-bottom); padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right);
+    }
+    .fb-box { max-height: calc(100vh - 14px); max-height: calc(100dvh - 14px); }
+    .fb-body { padding: 10px 12px 2px; }
+    .fb-act { padding: 8px 12px 2px; }
+    .fb-status { padding: 2px 12px 8px; }
+  }
+  @media print { dialog.fb, button.fb-open { display: none !important; } }
 </style>
 </head>
 <body>
@@ -485,6 +542,7 @@
       <a href="index.html">← Startseite</a>
       <a href="TimeConverter.html" lang="en">🇬🇧 English</a>
       <a href="about.html?lang=de">ℹ️ Über</a>
+      <button type="button" class="fb-open no-print" data-fb-page="Zeitrechner (DE)" aria-haspopup="dialog"><span aria-hidden="true">💬 </span>Feedback</button>
     </nav>
   </div>
 
@@ -654,7 +712,7 @@
   </p>
 
   <p class="license no-print">Schulferien im Kalender: <a href="https://www.openholidaysapi.org/" target="_blank" rel="noopener">OpenHolidays</a>, Lizenz <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL</a> (nicht unter der MIT-Lizenz)</p>
-  <p class="license no-print"><a href="https://github.com/schelter87/Zeitrechner/blob/main/LICENSE" target="_blank" rel="noopener">MIT-Lizenz · © 2026 schelter87</a><span class="web-ver" hidden> · Web v19</span><script>if (/^https?:$/.test(location.protocol)) document.currentScript.previousElementSibling.hidden = false;</script></p>
+  <p class="license no-print"><a href="https://github.com/schelter87/Zeitrechner/blob/main/LICENSE" target="_blank" rel="noopener">MIT-Lizenz · © 2026 schelter87</a><span class="web-ver" hidden> · Web v20</span><script>if (/^https?:$/.test(location.protocol)) document.currentScript.previousElementSibling.hidden = false;</script></p>
 </div>
 
 <script>
@@ -3557,6 +3615,271 @@
       document.documentElement.classList.add('calc-lock');
       dlg.showModal();
       render(true);
+    });
+  })();
+</script>
+<script>
+  // Feedback-Dialog (gleicher Code in Zeitrechner.html, TimeConverter.html und about.html).
+  // Sendet nichts von selbst: „Auf GitHub öffnen“ öffnet nur auf Klick das Issue-Formular mit vorausgefüllten Feldern,
+  // „Text kopieren“ legt den Text in die Zwischenablage. Technische Infos nur mit Häkchen und nur diese fünf:
+  // Web-Version, Seite, User-Agent, Fenstergröße, Farbmodus. Keine Eingaben, kein Protokoll, keine Termine, keine Region.
+  (function () {
+    'use strict';
+    var btn = document.querySelector('.fb-open');
+    if (!btn) return;
+    if (typeof HTMLDialogElement !== 'function') { btn.hidden = true; return; }
+
+    var NEW_ISSUE = 'https://github.com/schelter87/Zeitrechner/issues/new';
+    var MAX_URL = 7000, MAX_TITLE = 256;
+    var TYPES = ['bug', 'idea', 'a11y', 'question', 'praise'];
+    var T = {
+      'de': {
+        html: 'de', head: 'Feedback geben', close: 'Schließen',
+        note: 'Zum Absenden brauchst du ein kostenloses GitHub-Konto. Issues sind öffentlich sichtbar – schreib keine persönlichen Daten hinein (keine Namen, Adressen, Termine oder Gehaltsangaben). Es wird nichts automatisch gesendet.',
+        type: 'Art', types: { bug: '🐞 Fehler', idea: '💡 Idee', a11y: '♿ Barrierefreiheit', question: '❓ Frage', praise: '🎉 Lob' },
+        title: 'Titel', titleHint: 'Kurz, worum es geht.',
+        text: 'Beschreibung', hints: {
+          bug: 'Was hast du gemacht, was ist passiert, was hättest du erwartet?',
+          idea: 'Was soll der Zeitrechner können? Wofür brauchst du es?',
+          a11y: 'Was ist schwierig? Wo genau? Welches Hilfsmittel (Screenreader, Tastatur, Zoom, Kontrast …)?',
+          question: 'Was möchtest du wissen?', praise: 'Was gefällt dir?' },
+        sys: 'Technische Infos anhängen',
+        sysHint: 'Nur: Web-Version, Seite, Browser/Gerät, Fenstergröße und Farbmodus. Nie deine Eingaben, Protokollwerte, Termine oder die Region.',
+        preview: 'Vorschau', gh: 'Auf GitHub öffnen', newTab: '(öffnet in neuem Tab)', copy: 'Text kopieren', copied: '✓ Kopiert',
+        copiedMsg: 'Text in die Zwischenablage kopiert.',
+        copyFail: 'Kopieren hat nicht geklappt. Der Text in der Vorschau ist markiert – bitte mit Strg+C (Mac: ⌘+C) kopieren.',
+        needTitle: 'Bitte einen kurzen Titel eingeben.', opened: 'GitHub wurde in einem neuen Tab geöffnet.',
+        long: 'Der Text ist für die GitHub-Adresse zu lang. Auf GitHub wird die Beschreibung gekürzt – den vollständigen Text bekommst du über „Text kopieren“.',
+        openedCut: 'GitHub wurde in einem neuen Tab geöffnet. Die Beschreibung wurde gekürzt; den vollständigen Text bekommst du über „Text kopieren“.',
+        cut: '… [gekürzt – vollständiger Text über „Text kopieren“]',
+        art: 'Art', noText: '(keine Beschreibung)', tech: 'Technische Infos',
+        ver: 'Web-Version', page: 'Seite', ua: 'Browser/Gerät', win: 'Fenster', theme: 'Farbmodus',
+        themes: { auto: 'Automatisch', light: 'Hell', dark: 'Dunkel' }, now: 'aktuell'
+      },
+      'de-einfach': {
+        html: 'de', head: 'Rückmeldung geben', close: 'Schließen',
+        note: 'Sie brauchen ein Konto bei GitHub. Das Konto ist kostenlos. Alle Menschen können Ihren Eintrag lesen. Schreiben Sie deshalb keine persönlichen Daten hinein. Also keinen Namen, keine Adresse und keine Termine. Es wird nichts von allein verschickt.',
+        type: 'Was möchten Sie melden?', types: { bug: '🐞 Fehler', idea: '💡 Idee', a11y: '♿ Etwas ist schwer zu benutzen', question: '❓ Frage', praise: '🎉 Lob' },
+        title: 'Überschrift', titleHint: 'Ein kurzer Satz.',
+        text: 'Ihre Nachricht', hints: {
+          bug: 'Was haben Sie gemacht? Was ist passiert? Was haben Sie erwartet?',
+          idea: 'Was soll der Zeitrechner können? Wofür brauchen Sie das?',
+          a11y: 'Was ist schwer? Wo genau? Welches Hilfsmittel nutzen Sie? Zum Beispiel: Vorlese-Programm, Tastatur, Vergrößerung.',
+          question: 'Was möchten Sie wissen?', praise: 'Was gefällt Ihnen?' },
+        sys: 'Technische Angaben mitschicken',
+        sysHint: 'Das sind nur: Version, Seite, Browser und Gerät, Größe vom Fenster und Farbmodus. Ihre Zahlen, Termine und Ihr Bundesland werden nie mitgeschickt.',
+        preview: 'So sieht Ihr Text aus', gh: 'Bei GitHub öffnen', newTab: '(öffnet in neuem Tab)', copy: 'Text kopieren', copied: '✓ Kopiert',
+        copiedMsg: 'Der Text ist kopiert.',
+        copyFail: 'Das Kopieren hat nicht geklappt. Der Text ist jetzt markiert. Drücken Sie Strg und C (am Mac: ⌘ und C).',
+        needTitle: 'Bitte schreiben Sie eine kurze Überschrift.', opened: 'GitHub ist jetzt in einem neuen Tab offen.',
+        long: 'Ihr Text ist sehr lang. Bei GitHub wird er gekürzt. Den ganzen Text bekommen Sie mit „Text kopieren“.',
+        openedCut: 'GitHub ist jetzt in einem neuen Tab offen. Ihr Text wurde gekürzt. Den ganzen Text bekommen Sie mit „Text kopieren“.',
+        cut: '… [gekürzt – vollständiger Text über „Text kopieren“]',
+        art: 'Art', noText: '(keine Beschreibung)', tech: 'Technische Infos',
+        ver: 'Web-Version', page: 'Seite', ua: 'Browser/Gerät', win: 'Fenster', theme: 'Farbmodus',
+        themes: { auto: 'Automatisch', light: 'Hell', dark: 'Dunkel' }, now: 'aktuell'
+      },
+      'en': {
+        html: 'en', head: 'Send feedback', close: 'Close',
+        note: 'You need a free GitHub account to submit. Issues are publicly visible – do not include personal data (no names, addresses, appointments or salary details). Nothing is sent automatically.',
+        type: 'Type', types: { bug: '🐞 Bug', idea: '💡 Idea', a11y: '♿ Accessibility', question: '❓ Question', praise: '🎉 Praise' },
+        title: 'Title', titleHint: 'In a few words, what is it about?',
+        text: 'Description', hints: {
+          bug: 'What did you do, what happened, what did you expect?',
+          idea: 'What should the Time Converter be able to do? What do you need it for?',
+          a11y: 'What is difficult? Where exactly? Which assistive technology (screen reader, keyboard, zoom, contrast …)?',
+          question: 'What would you like to know?', praise: 'What do you like?' },
+        sys: 'Attach technical info',
+        sysHint: 'Only: web version, page, browser/device, window size and theme. Never your inputs, report values, appointments or region.',
+        preview: 'Preview', gh: 'Open on GitHub', newTab: '(opens in a new tab)', copy: 'Copy text', copied: '✓ Copied',
+        copiedMsg: 'Text copied to the clipboard.',
+        copyFail: 'Copying did not work. The text in the preview is selected – please press Ctrl+C (Mac: ⌘+C).',
+        needTitle: 'Please enter a short title.', opened: 'GitHub was opened in a new tab.',
+        long: 'The text is too long for the GitHub link. On GitHub the description will be shortened – use “Copy text” to get the full text.',
+        openedCut: 'GitHub was opened in a new tab. The description was shortened; use “Copy text” to get the full text.',
+        cut: '… [shortened – full text via “Copy text”]',
+        art: 'Type', noText: '(no description)', tech: 'Technical info',
+        ver: 'Web version', page: 'Page', ua: 'Browser/device', win: 'Window', theme: 'Theme',
+        themes: { auto: 'Auto', light: 'Light', dark: 'Dark' }, now: 'currently'
+      }
+    };
+    var state = { type: 'bug', title: '', text: '', sys: false };
+    var dlg = null, el = {}, builtLang = null, opener = null, downOutside = false, copyTimer = null, msgTimer = null;
+
+    // Sprache: Zeitrechner = de, TimeConverter = en, about.html = gewählte Sprachfassung
+    function lang() {
+      var l = document.documentElement.lang;
+      if (l === 'en') return 'en';
+      return document.body.classList.contains('lang-simple') ? 'de-einfach' : 'de';
+    }
+    function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+    // In Zeichen zerlegen, ohne Emoji oder Umlaut-Kombinationen zu zerschneiden
+    function chars(s) {
+      if (window.Intl && Intl.Segmenter) {
+        var out = [], it = new Intl.Segmenter().segment(s)[Symbol.iterator](), r;
+        while (!(r = it.next()).done) out.push(r.value.segment);
+        return out;
+      }
+      return Array.from(s);
+    }
+
+    function build() {
+      var L = lang(), s = T[L];
+      if (dlg && builtLang === L) return;
+      if (dlg) dlg.parentNode.removeChild(dlg);
+      builtLang = L;
+      dlg = document.createElement('dialog');
+      dlg.className = 'fb no-print';
+      dlg.lang = s.html;
+      dlg.setAttribute('aria-labelledby', 'fbHead');
+      dlg.setAttribute('aria-describedby', 'fbNote');
+      dlg.innerHTML =
+        '<div class="fb-box">' +
+          '<div class="fb-head"><h2 id="fbHead">' + esc(s.head) + '</h2>' +
+            '<button type="button" class="fb-x" id="fbX" aria-label="' + esc(s.close) + '" title="' + esc(s.close) + '"><span aria-hidden="true">×</span></button></div>' +
+          '<div class="fb-body">' +
+            '<p class="fb-note" id="fbNote">' + esc(s.note) + '</p>' +
+            '<div class="fb-f"><label class="fb-lb" for="fbType">' + esc(s.type) + '</label><select id="fbType">' +
+              TYPES.map(function (t) { return '<option value="' + t + '">' + esc(s.types[t]) + '</option>'; }).join('') + '</select></div>' +
+            '<div class="fb-f"><label class="fb-lb" for="fbTitle">' + esc(s.title) + '</label><p class="fb-hint" id="fbTitleHint">' + esc(s.titleHint) + '</p>' +
+              '<input type="text" class="fb-in" id="fbTitle" maxlength="' + MAX_TITLE + '" autocomplete="off" aria-describedby="fbTitleHint"></div>' +
+            '<div class="fb-f"><label class="fb-lb" for="fbText">' + esc(s.text) + '</label><p class="fb-hint" id="fbTextHint"></p>' +
+              '<textarea id="fbText" rows="6" aria-describedby="fbTextHint"></textarea></div>' +
+            '<div class="fb-f"><label class="fb-chk"><input type="checkbox" id="fbSys" aria-describedby="fbSysHint"><span>' + esc(s.sys) + '</span></label>' +
+              '<p class="fb-hint" id="fbSysHint">' + esc(s.sysHint) + '</p></div>' +
+            '<div class="fb-f"><p class="fb-lb" id="fbPreHead">' + esc(s.preview) + '</p>' +
+              '<pre class="fb-pre" id="fbPre" tabindex="0" role="region" aria-labelledby="fbPreHead"></pre>' +
+              '<p class="fb-long" id="fbLong" hidden>' + esc(s.long) + '</p></div>' +
+          '</div>' +
+          '<div class="fb-act">' +
+            '<button type="button" class="fb-gh" id="fbGh">' + esc(s.gh) + '<span aria-hidden="true"> ↗</span><span class="fb-sr"> ' + esc(s.newTab) + '</span></button>' +
+            '<button type="button" class="fb-cp" id="fbCp">' + esc(s.copy) + '</button>' +
+          '</div>' +
+          '<p class="fb-status" id="fbStatus" role="status" aria-live="polite" aria-atomic="true"></p>' +
+        '</div>';
+      document.body.appendChild(dlg);
+      ['Type', 'Title', 'Text', 'Sys', 'Pre', 'Long', 'Gh', 'Cp', 'Status', 'TextHint', 'X'].forEach(function (k) { el[k] = dlg.querySelector('#fb' + k); });
+      el.Type.value = state.type; el.Title.value = state.title; el.Text.value = state.text; el.Sys.checked = state.sys;
+
+      el.Type.addEventListener('change', function () { state.type = el.Type.value; update(); });
+      el.Title.addEventListener('input', function () { state.title = el.Title.value; el.Title.removeAttribute('aria-invalid'); update(); });
+      el.Text.addEventListener('input', function () { state.text = el.Text.value; update(); });
+      el.Sys.addEventListener('change', function () { state.sys = el.Sys.checked; update(); });
+      el.X.addEventListener('click', function () { dlg.close(); });
+      el.Gh.addEventListener('click', openGitHub);
+      el.Cp.addEventListener('click', copy);
+      // Tipp auf den abgedunkelten Hintergrund schließt (nur wenn Drücken und Loslassen dort waren)
+      dlg.addEventListener('pointerdown', function (e) { downOutside = e.target === dlg; });
+      dlg.addEventListener('click', function (e) { if (e.target === dlg && downOutside) dlg.close(); downOutside = false; });
+      dlg.addEventListener('close', function () {
+        document.documentElement.classList.remove('fb-lock');
+        if (opener && document.contains(opener)) opener.focus();
+      });
+    }
+
+    // ---- Texte ----
+    function techLines(s) {
+      var r = document.querySelector('input[name="theme"]:checked'), th = r && s.themes[r.value] ? r.value : 'auto';
+      var attr = document.documentElement.getAttribute('data-theme');
+      var dark = attr === 'dark' || (attr !== 'light' && !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches));
+      var v = document.querySelector('.web-ver'), m = v && v.textContent.match(/v\d+/);
+      return [
+        '- ' + s.ver + ': ' + (m ? m[0] : '?'),
+        '- ' + s.page + ': ' + (btn.getAttribute('data-fb-page') || 'about.html (' + lang() + ')'),
+        '- ' + s.ua + ': ' + navigator.userAgent,
+        '- ' + s.win + ': ' + window.innerWidth + ' × ' + window.innerHeight,
+        '- ' + s.theme + ': ' + s.themes[th] + (th === 'auto' ? ' (' + s.now + ' ' + s.themes[dark ? 'dark' : 'light'].toLowerCase() + ')' : '')
+      ].join('\n');
+    }
+    function fullText() {
+      var s = T[builtLang], t = state.text.trim();
+      var out = state.title.trim() + '\n\n' + s.art + ': ' + s.types[state.type] + '\n\n' + (t || s.noText) + '\n';
+      if (state.sys) out += '\n---\n' + s.tech + ':\n' + techLines(s) + '\n';
+      return out;
+    }
+    // GitHub-Adresse: template=<art>.yml, title, description, technical (Feld-ids der Vorlagen).
+    // Bei Lob gibt es kein Feld „technical“, dort hängen die Infos an der Beschreibung.
+    // Ist die Adresse länger als MAX_URL Zeichen, wird nur die Beschreibung gekürzt (gemessen an der kodierten Länge).
+    function gitHubUrl() {
+      var s = T[builtLang], text = state.text.trim();
+      var title = chars(state.title.trim()).slice(0, MAX_TITLE).join('');
+      var tech = state.sys ? techLines(s) : '', inDesc = state.type === 'praise';
+      function url(d) {
+        var q = new URLSearchParams();
+        q.set('template', state.type + '.yml');
+        q.set('title', title);
+        q.set('description', inDesc && tech ? (d ? d + '\n\n' : '') + s.tech + ':\n' + tech : d);
+        if (tech && !inDesc) q.set('technical', tech);
+        return NEW_ISSUE + '?' + q.toString();
+      }
+      var u = url(text);
+      if (u.length <= MAX_URL) return { url: u, cut: false };
+      var c = chars(text), lo = 0, hi = c.length, mid;
+      while (lo < hi) { mid = (lo + hi + 1) >> 1; if (url(c.slice(0, mid).join('') + s.cut).length <= MAX_URL) lo = mid; else hi = mid - 1; }
+      return { url: url(c.slice(0, lo).join('').replace(/\s+$/, '') + s.cut), cut: true };
+    }
+
+    function update() {
+      var s = T[builtLang];
+      el.TextHint.textContent = s.hints[state.type];
+      el.Pre.textContent = fullText();
+      el.Long.hidden = !gitHubUrl().cut;
+    }
+    function say(msg) {
+      clearTimeout(msgTimer);
+      el.Status.textContent = '';
+      if (msg) msgTimer = setTimeout(function () { el.Status.textContent = msg; }, 60); // leeren und neu setzen: wird jedes Mal angesagt
+    }
+
+    // ---- Die zwei Wege ----
+    function openGitHub() {
+      var s = T[builtLang];
+      if (!state.title.trim()) { el.Title.setAttribute('aria-invalid', 'true'); el.Title.focus(); say(s.needTitle); return; }
+      var r = gitHubUrl();
+      window.open(r.url, '_blank', 'noopener,noreferrer');
+      say(r.cut ? s.openedCut : s.opened);
+    }
+    function copy() {
+      var s = T[builtLang], txt = fullText();
+      function done(ok) {
+        if (ok) {
+          el.Cp.textContent = s.copied;
+          clearTimeout(copyTimer);
+          copyTimer = setTimeout(function () { if (el.Cp) el.Cp.textContent = T[builtLang].copy; }, 2500);
+          say(s.copiedMsg);
+        } else {
+          var range = document.createRange(), sel = window.getSelection();
+          range.selectNodeContents(el.Pre); sel.removeAllRanges(); sel.addRange(range);
+          el.Pre.focus();
+          say(s.copyFail);
+        }
+      }
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(txt).then(function () { done(true); }, function () { done(fallback(txt)); });
+      else done(fallback(txt));
+    }
+    // Ersatz für file:// und ältere Browser: verstecktes Textfeld markieren und kopieren
+    function fallback(txt) {
+      var ta = document.createElement('textarea'), ok = false;
+      ta.value = txt; ta.setAttribute('readonly', ''); ta.setAttribute('aria-hidden', 'true'); ta.tabIndex = -1;
+      ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px;';
+      dlg.appendChild(ta); ta.select();
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      dlg.removeChild(ta); el.Cp.focus();
+      return ok;
+    }
+
+    // ---- Öffnen ----
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('.fb-open');
+      if (!b) return;
+      opener = b;
+      build();
+      clearTimeout(copyTimer); el.Cp.textContent = T[builtLang].copy;
+      say('');
+      update();
+      document.documentElement.classList.add('fb-lock');
+      dlg.showModal();
+      el.Type.focus();
     });
   })();
 </script>
