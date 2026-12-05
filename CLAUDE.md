@@ -1,14 +1,14 @@
 # Regeln für dieses Projekt
 
 ## Service-Worker-Version
-Bei jeder Änderung an einer HTML-Datei (`index.html`, `Zeitrechner.html`, `TimeConverter.html`, `about.html`), an `manifest.json` oder an den Icons in `icons/` die Konstante `VERSION` in `sw.js` hochzählen (z. B. `'v1'` → `'v2'`). Sonst bekommen installierte Apps die Änderung nicht, weil die Dateien aus dem Cache geladen werden.
+Bei jeder Änderung an einer HTML-Datei (`index.html`, `Zeitrechner.html`, `TimeConverter.html`, `about.html`, `kalender.html`), an `manifest.json` oder an den Icons in `icons/` die Konstante `VERSION` in `sw.js` hochzählen (z. B. `'v1'` → `'v2'`). Sonst bekommen installierte Apps die Änderung nicht, weil die Dateien aus dem Cache geladen werden.
 
-Die Versionsanzeige in der Fußzeile („Web v…“ in `index.html`, `Zeitrechner.html`, `TimeConverter.html`, `about.html`) jedes Mal auf dieselbe Zahl wie `VERSION` setzen.
+Die Versionsanzeige in der Fußzeile („Web v…“ in `index.html`, `Zeitrechner.html`, `TimeConverter.html`, `about.html`, `kalender.html`) jedes Mal auf dieselbe Zahl wie `VERSION` setzen.
 
 Neue Dateien, die offline verfügbar sein sollen, zusätzlich in die Liste `FILES` in `sw.js` eintragen.
 
 ## Kalender (calendar.js, caldata.js)
-Der Kalender-Code steht nur in `calendar.js` (gemeinsam für `Zeitrechner.html` und `TimeConverter.html`, Texte DE und EN, Sprache aus `<html lang>`). Die Schulferien-Daten stehen in `caldata.js` (ODbL) und werden nur mit `tools/build-calendar.mjs` erzeugt, nie von Hand bearbeitet. `caldata.js` muss vor `calendar.js` geladen werden. Beide Dateien gehören in `FILES` in `sw.js`; bei Änderungen daran ebenfalls `VERSION` in `sw.js` und „Web v…“ hochzählen. Beim nächsten Bau der Exe (1.5.0) `calendar.js` und `caldata.js` in `FILES` in `desktop/copy-web.js` eintragen.
+Der Kalender-Code steht nur in `calendar.js` (gemeinsam für `Zeitrechner.html`, `TimeConverter.html` und die Kalender-Seite `kalender.html?lang=de|en`, Texte DE und EN, Sprache aus `<html lang>`). Das Kalender-CSS steht in jeder dieser Seiten; der Block „Kalender groß“ (`.cal-wide`, `.ci-*`) ist in allen drei gleich und muss gleich bleiben. Die Schulferien-Daten stehen in `caldata.js` (ODbL) und werden nur mit `tools/build-calendar.mjs` erzeugt, nie von Hand bearbeitet. `caldata.js` muss vor `calendar.js` geladen werden. Beide Dateien gehören in `FILES` in `sw.js`; bei Änderungen daran ebenfalls `VERSION` in `sw.js` und „Web v…“ hochzählen. Beim nächsten Bau der Exe (1.5.0) `calendar.js`, `caldata.js` und `kalender.html` in `FILES` in `desktop/copy-web.js` eintragen. Geplant für 1.5.0: Die Kalender-Seite öffnet sich in der Exe in einem eigenen Fenster (Größe/Position merken, gemeinsame Zoomstufe, Fenster unabhängig, Programmende mit dem letzten Fenster).
 
 Änderungen am Kalender-Dialog mit einem Vorher/Nachher-Vergleich (DOM und berechnete Stile in vielen Zuständen) prüfen.
 

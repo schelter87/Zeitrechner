@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kalender – Zeitrechner</title>
+<meta name="description" content="Kalender mit Feiertagen, Schulferien und eigenen Einträgen für Deutschland, Österreich und die Schweiz – im Browser, ohne Konto.">
+<meta name="theme-color" content="#2563eb">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script>
+  // Sprache aus ?lang=de|en (sonst nach der Browsersprache) und Farbschema vor dem ersten Zeichnen setzen
+  (function () {
+    var m = /[?&]lang=(de|en)(?:&|$)/.exec(location.search), lang = m ? m[1] : (/^de\b/i.test(navigator.language || '') ? 'de' : 'en');
+    document.documentElement.lang = lang;
+    if (lang === 'en') document.title = 'Calendar – Time Converter';
+  })();
+  try {
+    var zrTheme = localStorage.getItem('zeitrechner-theme');
+    if (zrTheme === 'light' || zrTheme === 'dark') document.documentElement.setAttribute('data-theme', zrTheme);
+  } catch (e) {}
+</script>
+<!-- Anzeige-Einstellungen (Farben, Schrift, Rahmen, Zoom) vor dem ersten Zeichnen -->
+<script src="display.js"></script>
+<script>
+  // PWA (Manifest + Service Worker) nur über http/https, nicht bei file:// oder in Electron
+  if (location.protocol === 'https:' || location.protocol === 'http:') {
+    var mf = document.createElement('link');
+    mf.rel = 'manifest'; mf.href = 'manifest.json';
+    document.head.appendChild(mf);
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('sw.js').catch(function (e) {
+          console.warn('Service Worker konnte nicht registriert werden:', e);
+        });
+      });
+    }
+  }
+</script>
+<style>
+  /* Grundstil, Kopfleiste und Kalender wie in Zeitrechner.html (dort auch der Kalender als Fenster) */
+  :root {
+    --bg: #f4f5f7; --card: #ffffff; --text: #1d2330; --muted: #636a76;
+    --accent: #2563eb; --accent-dark: #1d4ed8; --border: #e2e5ea; --hl: #eef4ff;
+    --on-accent: #ffffff; --input-bg: #ffffff; --input-border: #858c98; --shadow: rgba(0,0,0,.04);
+    --danger: #dc2626; --danger-bg: #fef2f2; --cal-hol: #d82525; /* Feiertagszahl im Kalender: 4,5:1 auf --danger-bg */
+    --warn: #c2410c; --warn-bg: #fff7ed; --warn-border: #fdba74; --special: #ea580c;
+    color-scheme: light;
+  }
+  /* Dunkel: wenn das System dunkel ist und nicht „Hell“ gewählt wurde, oder wenn „Dunkel“ gewählt wurde */
+  @media screen and (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f1318; --card: #181d25; --text: #e5e7eb; --muted: #9ca3af;
+      --accent: #7aa7ff; --accent-dark: #a3c2ff; --border: #2c3440; --hl: #1d2a40;
+      --on-accent: #0b1220; --input-bg: #11161d; --input-border: #6b7585; --shadow: rgba(0,0,0,.4);
+      --danger: #f87171; --danger-bg: #3b1c20; --cal-hol: #f87171;
+      --warn: #fdba74; --warn-bg: #3a2314; --warn-border: #9a5523; --special: #f97316;
+      color-scheme: dark;
+    }
+  }
+  @media screen {
+    :root[data-theme="dark"] {
+      --bg: #0f1318; --card: #181d25; --text: #e5e7eb; --muted: #9ca3af;
+      --accent: #7aa7ff; --accent-dark: #a3c2ff; --border: #2c3440; --hl: #1d2a40;
+      --on-accent: #0b1220; --input-bg: #11161d; --input-border: #6b7585; --shadow: rgba(0,0,0,.4);
+      --danger: #f87171; --danger-bg: #3b1c20; --cal-hol: #f87171;
+      --warn: #fdba74; --warn-bg: #3a2314; --warn-border: #9a5523; --special: #f97316;
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif; font-size: .9375rem;
+  }
+  .field { display: flex; flex-direction: column; gap: 6px; flex: 1 1 180px; }
+  label { font-size: .8125rem; color: var(--muted); font-weight: max(600, var(--zr-fwb, 400)); }
+  input, select {
+    font: inherit; padding: 10px 12px; border: var(--zr-bw, 1px) var(--zr-bs, solid) var(--input-border);
+    border-radius: calc(8px * var(--zr-rf, 1)); background: var(--input-bg); color: var(--text); width: 100%;
+  }
+  input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: transparent; }
+  /* Felder und Knöpfe in einer Eingabezeile gleich hoch (2.8em = 42px), unabhängig davon,
+     wie der Browser Datumsfelder und Auswahllisten von Haus aus darstellt (Safari/iOS, Firefox mobil) */
+  .field { min-width: 0; max-width: 100%; }
+  .field input, .field select, .inputs > button, .sv-abs-row > button { height: 2.8em; min-width: 0; }
+  /* Datumsfelder: iOS-Safari zeichnet sie sonst nativ (eigene Höhe, feste Breite, Text mittig)
+     und ignoriert dabei height/width. Ohne native Darstellung gelten die Werte wie bei den anderen Feldern. */
+  input[type="date"] {
+    -webkit-appearance: none; appearance: none;
+    display: block; width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box;
+    background-color: var(--input-bg); color: var(--text);
+    border: var(--zr-bw, 1px) var(--zr-bs, solid) var(--input-border); border-radius: calc(8px * var(--zr-rf, 1));
+  }
+  input[type="date"]:focus { border-color: transparent; }
+  input[type="date"]::-webkit-datetime-edit { padding-top: 0; padding-bottom: 0; }
+  input[type="date"]::-webkit-date-and-time-value { text-align: left; margin: 0; }
+  button {
+    font: inherit; font-weight: max(600, var(--zr-fwb, 400)); padding: 10px 16px; border-radius: calc(8px * var(--zr-rf, 1));
+    border: var(--zr-bw, 1px) var(--zr-bs, solid) var(--accent); background: var(--accent); color: var(--on-accent); cursor: pointer;
+  }
+  button:hover { background: var(--accent-dark); }
+  button.ghost { background: var(--card); color: var(--accent); }
+  button.ghost:hover { background: var(--hl); }
+  button.danger { border-color: var(--danger); background: var(--card); color: var(--danger); }
+  button.danger:hover { background: var(--danger-bg); }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: var(--zr-bw, 1px) var(--zr-bs, solid) var(--border); }
+  th { font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  [hidden] { display: none !important; }
+  .top-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px 14px; margin-bottom: 8px; }
+  .top-nav { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 4px 14px; font-size: .8125rem; margin-left: auto; }
+  .top-nav a { color: var(--muted); text-decoration: none; }
+  .top-nav a:hover { color: var(--accent); text-decoration: underline; }
+  .license { text-align: center; font-size: .75rem; color: var(--muted); margin: 16px 0 0; }
+  .license a { color: inherit; text-decoration: none; }
+  .license a:hover { color: var(--accent); text-decoration: underline; }
+  /* Farbschema-Umschalter (Automatisch / Hell / Dunkel) */
+  .theme-switch { display: inline-flex; gap: 2px; padding: 2px; border: var(--zr-bw, 1px) var(--zr-bs, solid) var(--input-border); border-radius: calc(999px * var(--zr-rf, 1)); background: var(--card); }
+  .theme-switch label { position: relative; display: block; margin: 0; cursor: pointer; }
+  .theme-switch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; opacity: 0; cursor: pointer; }
+  .theme-switch span { display: block; padding: 4px 10px; border-radius: calc(999px * var(--zr-rf, 1)); font-size: .8125rem; font-weight: max(600, var(--zr-fwb, 400)); color: var(--muted); white-space: nowrap; }
+  .theme-switch label:hover span { color: var(--text); }
+  .theme-switch input:checked + span { background: var(--accent); color: var(--on-accent); }
+  .theme-switch input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+  /* Kalender: Fenster (PC mittig, Handy als Leiste von unten) */
+  dialog.cal {
+    padding: 0; border: var(--zr-bw, 1px) var(--zr-bs, solid) var(--border); border-radius: calc(14px * var(--zr-rf, 1)); background: var(--card); color: var(--text);
+    box-shadow: 0 12px 40px rgba(0,0,0,.35); width: 29.375rem; max-width: calc(100vw - 24px);
+    max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); overflow: hidden; overscroll-behavior: contain;
+  }
+  dialog.cal::backdrop { background: rgba(0,0,0,.45); }
+  .cal-box { display: flex; flex-direction: column; max-height: calc(100vh - 26px); max-height: calc(100dvh - 26px); }
+  /* Überschrift nie kürzen: reicht der Platz nicht, brechen die Knöpfe in eine zweite Zeile (rechtsbündig) um */
+  .cal-head { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; padding: 10px 8px 8px 14px; flex: none; }
+  .cal-title { font-size: 1rem; margin: 0; flex: 1 1 auto; min-width: min-content; }
+  .cal-head > button { flex: none; }
+  button.cal-set-btn { font-size: .8125rem; padding: 5px 10px; }
+  button.cal-x { flex: none; background: transparent; border: none; color: var(--muted); font-size: 1.5rem; line-height: 1; padding: 2px 10px; }
+  button.cal-x:hover { background: var(--hl); color: var(--text); }
+  .cal-scroll { overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; padding: 0 12px 12px; min-height: 0; }
+  .cal-set { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 10px 12px; margin-bottom: 10px; border: var(--zr-bw, 1px) var(--zr-bs, solid) var(--border); border-radius: calc(10px * var(--zr-rf, 1)); background: var(--hl); }
+  .cal-set label { display: flex; align-items: center; gap: 8px; color: var(--text); font-weight: max(600, var(--zr-fwb, 400)); font-size: .8125rem; }
+  .cal-set select { flex: 1 1 auto; width: auto; min-width: 0; padding: 6px 8px; }
+  .cal-set fieldset { border: none; margin: 0; padding: 0; min-width: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; }
+  .cal-set legend { font-size: .8125rem; font-weight: max(600, var(--zr-fwb, 400)); color: var(--muted); padding: 0; margin-bottom: 4px; }
+  .cal-set fieldset label { font-weight: max(400, var(--zr-fwb, 400)); }
+  .cal-set input[type="checkbox"] { width: auto; margin: 0; accent-color: var(--accent); }
+  .cal-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; }
+  .cal-nav select { width: auto; padding: 6px 8px; min-width: 0; }
+  .cal-nav select[data-f="month"] { flex: 1 1 auto; }
+  .cal-nav button { padding: 5px 10px; font-size: .9375rem; }
+  .cal-nav .cal-today { margin-left: auto; font-size: .8125rem; }
+  .cal-hint { font-size: .75rem; color: var(--warn); }
+  .cal-hint p { margin: 2px 0 6px; }
+  .cal-hint:empty { display: none; }
+  table.cal-grid { width: 100%; border-collapse: separate; border-spacing: 2px; table-layout: fixed; }
+  .cal-grid th { font-size: .6875rem; color: var(--muted); text-align: center; padding: 2px 0; border: none; text-transform: none; letter-spacing: 0; }
+  .cal-grid th abbr { text-decoration: none; }
+  .cal-grid .cal-kw-h, .cal-grid .cal-kw { width: 2.1em; font-weight: max(400, var(--zr-fwb, 400)); color: var(--muted); font-size: .6875rem; }
+  .cal-grid td.cal-day {
+    position: relative; height: 2.5rem; padding: 3px 0 0; text-align: center; vertical-align: top; cursor: pointer;
+    border: var(--zr-bw, 1px) var(--zr-bs, solid) var(--border); border-radius: calc(6px * var(--zr-rf, 1)); font-variant-numeric: tabular-nums;
+  }
+  .cal-grid td.cal-day:hover { border-color: var(--accent); }
+  .cal-num { font-size: .875rem; }
+  .cal-mk { position: absolute; top: 1px; right: 3px; font-size: .5625rem; line-height: 1; color: var(--accent); }
+  .cal-grid td.we .cal-num { color: var(--muted); }
+  .cal-grid td.out { opacity: .45; }
+  .cal-grid td.is-hol { background: var(--danger-bg); }
+  .cal-grid td.is-hol .cal-num { color: var(--cal-hol, var(--danger)); font-weight: max(700, var(--zr-fwb, 400)); }
+  .cal-grid td.is-part { background: repeating-linear-gradient(135deg, var(--danger-bg) 0 4px, transparent 4px 8px); }
+  .cal-grid td.is-part .cal-num { color: var(--danger); }
+  .cal-grid td.is-school::after { content: ""; position: absolute; left: -2px; right: -2px; bottom: 3px; height: 4px; background: var(--special); }
+  .cal-grid td.is-today { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .cal-grid td.is-today .cal-num { font-weight: max(700, var(--zr-fwb, 400)); }
+  .cal-grid td[aria-selected="true"] { box-shadow: inset 0 0 0 2px var(--text); }
+  .cal-legend { list-style: none; padding: 0; margin: 8px 0; display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: .75rem; color: var(--muted); }
+  .cal-legend .sym, .cal-detail .sym { display: inline-block; width: 1.1em; text-align: center; }
+  .lg-hol .sym, .lg-part .sym, .lg-state .sym { color: var(--danger); }
+  .lg-once .sym, .lg-spec .sym { color: var(--accent); }
+  .lg-school .sym { color: var(--special); }
+  .cal-detail { border-top: var(--zr-bw, 1px) var(--zr-bs, solid) var(--border); padding-top: 8px; }
+  .cal-detail h3 { font-size: .9375rem; margin: 0 0 6px; }
+  .cal-detail h3 small { color: var(--muted); font-weight: max(400, var(--zr-fwb, 400)); }
+  .cal-detail ul { list-style: none; padding: 0; margin: 0; font-size: .875rem; }
+  .cal-detail li { margin: 4px 0; }
+  .cal-detail small { color: var(--muted); }
+  .cal-none { color: var(--muted); font-style: italic; margin: 0; font-size: .875rem; }
+  .cal-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 600px) {
+    dialog.cal { width: 100%; max-width: 100%; margin: auto 0 0; border-radius: calc(16px * var(--zr-rf, 1)) calc(16px * var(--zr-rf, 1)) 0 0; border-bottom: none;
+      max-height: calc(100vh - 12px); max-height: calc(100dvh - 12px); padding-bottom: env(safe-area-inset-bottom); }
+    .cal-box { max-height: calc(100vh - 14px); max-height: calc(100dvh - 14px); }
+    .cal-title .cal-title-txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .cal-scroll { padding: 0 8px 10px; }
+    table.cal-grid { border-spacing: 1px; }
+    dialog.cal[open] { animation: calc-up .18s ease-out; }
+  }
+  @media (max-height: 640px) { .cal-grid td.cal-day { height: 2.125rem; } }
+  @media (prefers-reduced-motion: reduce) { dialog.cal[open] { animation: none; } }
+  @media print { dialog.cal, button.cal-open { display: none !important; } }
+  /* Kalender groß: Knopf „⛶ Groß“ im Fenster (ab 900 px) und eigene Kalender-Seite (kalender.html).
+     Breite Ansicht (.cal-wide): links der Monat mit Text in den Tageszellen, rechts Tag, eigene Einträge und Formular. */
+  button.cal-big-btn, button.cal-print-btn { font-size: .8125rem; padding: 5px 10px; white-space: nowrap; }
+  button.cal-big-btn[aria-pressed="true"] { background: var(--hl); }
+  dialog.cal.is-big { width: calc(100vw - 24px); max-width: calc(100vw - 24px); height: calc(100vh - 24px); height: calc(100dvh - 24px); }
+  dialog.cal.is-big .cal-box { height: 100%; }
+  .cal-wide .cal-main { display: flex; align-items: flex-start; gap: 18px; }
+  .cal-wide .cal-left { flex: 1 1 auto; min-width: 0; }
+  .cal-wide .cal-side { flex: 0 0 22rem; max-width: 38%; min-width: 0; position: sticky; top: 0; }
+  .cal-wide .cal-detail { border-top: none; padding-top: 0; }
+  .cal-wide .cal-own { margin-top: 12px; }
+  .cal-wide .cal-form .cal-fhead { margin-top: 0; }
+  .cal-wide table.cal-grid { border-spacing: 3px; }
+  .cal-wide .cal-grid th { font-size: .75rem; }
+  .cal-wide .cal-grid .cal-kw { font-size: .75rem; vertical-align: top; padding-top: 6px; }
+  .cal-wide .cal-grid td.cal-day { height: 6.5rem; padding: 4px 5px 9px; text-align: left; overflow: hidden; }
+  .cal-wide .cal-num { display: block; font-size: .9375rem; line-height: 1.2; margin-bottom: 2px; }
+  .ci-list { display: block; font-size: .75rem; line-height: 1.3; }
+  .ci, .ci-more { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ci .sym { display: inline-block; width: 1.15em; text-align: center; }
+  .ci.lg-own .sym { color: var(--cat); }
+  .ci-more { color: var(--muted); }
+  .ci-x, .ci-more-p { display: none; }
+  @media (max-width: 1200px) { .cal-wide .cal-side { flex-basis: 18rem; } }
+  /* Kalender: eigene Einträge (Markierung, Details, Sicherung, Formular) */
+  .c-standard { --cat: var(--cat-standard, #6b7280); } .c-work { --cat: var(--cat-work, #2563eb); } .c-private { --cat: var(--cat-private, #16a34a); }
+  .c-birthday { --cat: var(--cat-birthday, #db2777); } .c-vacation { --cat: var(--cat-vacation, #c36b05); } .c-important { --cat: var(--cat-important, #dc2626); }
+  /* Urlaub hell #c36b05 (mind. 3:1 auch auf Feiertags- und markierten Zellen), dunkel weiter #d97706 */
+  @media screen and (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .c-vacation { --cat: var(--cat-vacation, #d97706); } }
+  @media screen { :root[data-theme="dark"] .c-vacation { --cat: var(--cat-vacation, #d97706); } }
+  button.cal-add-top { font-size: .8125rem; padding: 5px 10px; white-space: nowrap; }
+  .cal-own-mk { position: absolute; left: 3px; top: 1px; font-size: .625rem; line-height: 1; color: var(--cat); font-weight: max(700, var(--zr-fwb, 400)); }
+  .cal-grid td.is-ownbar::before { content: ""; position: absolute; left: -2px; right: -2px; top: -1px; height: 3px; background: var(--accent); }
+  .lg-own .sym { color: var(--accent); }
+  .cal-detail li.lg-own .sym { color: var(--cat); }
+  .cal-dhead { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 10px; flex-wrap: wrap; margin-bottom: 6px; }
+  .cal-dhead h3 { margin: 0; }
+  button.cal-add { font-size: .75rem; padding: 3px 9px; }
+  button.cal-mini { font-size: .8125rem; padding: 2px 8px; line-height: 1.3; }
+  .cal-acts { display: inline-flex; gap: 4px; margin-left: 4px; vertical-align: middle; }
+  .cal-note { color: var(--muted); font-size: .8125rem; margin: 2px 0 0 1.4em; white-space: pre-line; overflow-wrap: anywhere; }
+  .cal-confirm { margin: 6px 0 4px; padding: 8px 10px; border: var(--zr-bw, 1px) var(--zr-bs, solid) var(--danger); border-radius: calc(8px * var(--zr-rf, 1)); background: var(--danger-bg); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .cal-confirm p { margin: 0 0 2px; flex-basis: 100%; font-size: .875rem; }
+  .cal-confirm button { font-size: .8125rem; padding: 5px 10px; }
+  .cal-own { border-top: var(--zr-bw, 1px) var(--zr-bs, solid) var(--border); margin-top: 10px; padding-top: 8px; font-size: .8125rem; }
+  .cal-own p { margin: 2px 0 6px; }
+  .cal-own-stat { font-weight: max(600, var(--zr-fwb, 400)); }
+  .cal-own-info { color: var(--muted); font-size: .75rem; }
+  .cal-warn { color: var(--warn); background: var(--warn-bg); border: var(--zr-bw, 1px) var(--zr-bs, solid) var(--warn-border); border-radius: calc(6px * var(--zr-rf, 1)); padding: 6px 8px; }
+  .cal-ok { color: var(--text); }
+  .cal-msg-list { margin: 0 0 6px; padding-left: 1.2em; font-size: .75rem; color: var(--muted); }
+  .cal-own-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+  .cal-own-btns button { font-size: .8125rem; padding: 5px 10px; }
+  .cal-ios { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 8px; padding: 8px 10px; border: var(--zr-bw, 1px) var(--zr-bs, solid) var(--warn-border); border-radius: calc(8px * var(--zr-rf, 1)); background: var(--warn-bg); color: var(--text); font-size: .8125rem; }
+  .cal-ios p { margin: 0; flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+  .cal-ios button { flex: none; }
+  .cal-form .cal-fhead { display: flex; align-items: center; gap: 10px; margin: 4px 0 10px; }
+  .cal-form .cal-fhead h3 { margin: 0; font-size: 1rem; }
+  .cal-form .field { margin-bottom: 10px; }
+  .cal-form input[type="text"], .cal-form textarea, .cal-form select { width: 100%; }
+  .cal-form textarea { font: inherit; padding: 8px 10px; border: var(--zr-bw, 1px) var(--zr-bs, solid) var(--input-border); border-radius: calc(8px * var(--zr-rf, 1)); background: var(--input-bg); color: var(--text); resize: vertical; }
+  .cal-form textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: transparent; }
+  .cal-frow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-bottom: 8px; }
+  .cal-frow .cal-fl { min-width: 3.2em; font-size: .8125rem; color: var(--muted); font-weight: max(600, var(--zr-fwb, 400)); }
+  .cal-frow input[type="date"], .cal-frow input[type="time"] { width: auto; flex: 1 1 8.5em; min-width: 0; height: 2.6em; }
+  .cal-frow input[type="time"] { -webkit-appearance: none; appearance: none; background-color: var(--input-bg); color: var(--text); flex-basis: 6em; }
+  .cal-frow input[type="number"] { width: 5em; flex: none; }
+  .cal-frow [hidden] { display: none !important; }
+  .cal-chk { display: flex; align-items: center; gap: 8px; color: var(--text); font-weight: max(400, var(--zr-fwb, 400)); font-size: .875rem; margin-bottom: 8px; cursor: pointer; }
+  .cal-chk input { width: auto; margin: 0; accent-color: var(--accent); }
+  .cal-err { color: var(--danger); font-size: .8125rem; margin: 0 0 6px; }
+  .cal-err:empty { display: none; }
+  .cal-form [aria-invalid="true"] { border-color: var(--danger); }
+  .cal-factions { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 0 2px; background: var(--card); border-top: var(--zr-bw, 1px) var(--zr-bs, solid) var(--border); }
+  .cal-factions p { margin: 0; flex-basis: 100%; font-size: .875rem; }
+  .cal-factions .cal-sp { flex: 1 1 auto; }
+  @media (max-width: 600px) {
+    button.cal-add-top { padding: 5px 8px; }
+    .cal-head .cal-set-btn { font-size: 0; padding: 5px 9px; }
+    .cal-head .cal-set-btn span { font-size: .9375rem; }
+  }
+  /* iPhone/iPad (Safari): keine automatische Textvergrößerung. Eingabefelder mindestens 16 px groß, sonst zoomt Safari
+     beim Antippen (z. B. Land/Bundesland) hinein und bleibt vergrößert – dann wirken die Fenster rechts abgeschnitten
+     und lassen sich seitlich verschieben. Am PC (breites Fenster mit Maus) bleibt alles wie bisher. */
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  @supports (-webkit-touch-callout: none) {
+    input:not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: max(calc(16px / var(--zr-zoom, 1)), 1rem) !important; }
+  }
+  @media screen and (max-width: 600px), screen and (hover: none) and (pointer: coarse) {
+    input:not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: max(calc(16px / var(--zr-zoom, 1)), 1rem) !important; }
+  }
+  /* Handy: Fenster nie breiter als der Bildschirm; im Querformat nicht unter Notch/Kamera */
+  @media (max-width: 600px) {
+    dialog.cal, dialog.calc, dialog.calc.is-sci { max-width: 100%; padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+    /* Einstellungen: Beschriftung über dem Auswahlfeld, Feld in voller Breite (nichts wird zusammengedrückt) */
+    .cal-set > label { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+    .cal-set > label select { width: 100%; }
+  }
+  /* Kalender-Seite */
+  .wrap { max-width: 1500px; padding: 20px 16px 32px; }
+  section.cal-page { background: var(--card); border: var(--zr-bw, 1px) var(--zr-bs, solid) var(--border); border-radius: calc(14px * var(--zr-rf, 1)); box-shadow: 0 1px 3px var(--shadow); }
+  .cal-page .cal-box { max-height: none; }
+  .cal-page .cal-head { flex-wrap: wrap; padding: 12px 12px 10px 16px; }
+  .cal-page h1.cal-title { font-size: 1.375rem; }
+  .cal-page .cal-scroll { overflow: visible; padding: 0 16px 16px; }
+  .cal-page:not(.cal-wide) .ci-list { display: none; }
+  .cal-page.cal-wide .cal-mk, .cal-page.cal-wide .cal-own-mk { display: none; }
+  .cal-page .cal-detail h3:focus { outline: none; }
+  .cal-page .cal-detail h3:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: calc(4px * var(--zr-rf, 1)); }
+  .cal-page .cal-factions { position: static; }
+  @media (max-width: 600px) {
+    .wrap { padding: 14px 8px 24px; }
+    .cal-page .cal-scroll { padding: 0 8px 10px; }
+    .cal-page .cal-head { padding: 10px 8px 8px 10px; }
+    .cal-page h1.cal-title { font-size: 1.125rem; }
+  }
+  /* Druck: Monat im Querformat, schwarz auf weiß; Arten an den Zeichen erkennbar (■ Feiertag, ◧ teilweise, ★ einmalig, ▬ Ferien, ◆ besonderer Tag, ● eigener Eintrag) */
+  .print-only { display: none; }
+  @page { size: A4 landscape; margin: 10mm; }
+  @media print {
+    html, body { background: #fff !important; color: #000 !important; }
+    body { font-size: 9pt; }
+    .no-print, .cal-head, .cal-nav, .cal-set, .cal-ios, .cal-hint, .cal-side, .cal-detail, .cal-own, .cal-form { display: none !important; }
+    .print-only { display: block; }
+    .wrap { max-width: none; padding: 0; }
+    section.cal-page { border: none; box-shadow: none; border-radius: 0; background: #fff; }
+    .cal-page .cal-scroll { padding: 0; }
+    .cal-page .cal-main { display: block !important; }
+    .cal-page caption { position: static; width: auto; height: auto; overflow: visible; clip: auto; white-space: normal; caption-side: top; text-align: left; font-size: 14pt; font-weight: 700; color: #000; padding: 0 0 3mm; }
+    table.cal-grid { border-collapse: collapse; border-spacing: 0; }
+    .cal-grid th, .cal-grid .cal-kw { color: #000 !important; font-size: 8pt; }
+    .cal-grid .cal-kw { vertical-align: top; padding-top: 1mm; }
+    .cal-grid td.cal-day { height: 27mm; padding: 1mm 1.5mm 2mm; text-align: left; vertical-align: top; overflow: hidden; border: 1px solid #000 !important; border-radius: 0; background: #fff !important; color: #000 !important; box-shadow: none !important; outline: none !important; opacity: 1 !important; }
+    .cal-grid td.out .cal-num { color: #555 !important; font-style: italic; }
+    .cal-grid td .cal-num { display: block; color: #000 !important; font-size: 10pt; }
+    .cal-grid td.is-today .cal-num { text-decoration: underline; }
+    .cal-grid td.is-school::after, .cal-grid td.is-ownbar::before { background: #000 !important; }
+    .cal-mk, .cal-own-mk { display: none !important; }
+    .ci-list { display: block !important; font-size: 7.5pt; line-height: 1.25; color: #000; }
+    .ci-x { display: block; } .ci-more-s { display: none; } .ci-more-p { display: block; color: #000; }
+    .ci .sym, .cal-legend .sym { color: #000 !important; }
+    .cal-legend { color: #000; margin-top: 3mm; font-size: 8pt; }
+    .print-note { font-size: 7pt; margin: 2mm 0 0; color: #000; }
+  }
+  /* Feedback: Knopf in der Kopfzeile (sieht aus wie die Links daneben) und Dialog.
+     Gleicher Block in Zeitrechner.html, TimeConverter.html und about.html. */
+  button.fb-open { font: inherit; font-weight: max(400, var(--zr-fwb, 400)); line-height: inherit; padding: 0; margin: 0; border: 0; border-radius: calc(3px * var(--zr-rf, 1)); background: none; color: var(--muted); cursor: pointer; }
+  button.fb-open:hover { background: none; color: var(--accent); text-decoration: underline; }
+  button.fb-open:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  html.fb-lock { overflow: hidden; }
+  dialog.fb {
+    padding: 0; border: var(--zr-bw, 1px) var(--zr-bs, solid) var(--border); border-radius: calc(14px * var(--zr-rf, 1)); background: var(--card); color: var(--text);
+    box-shadow: 0 12px 40px rgba(0,0,0,.35); width: 35rem; max-width: calc(100vw - 24px);
+    max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); overflow: hidden; overscroll-behavior: contain;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif; font-size: .9375rem; line-height: 1.45; text-align: left;
+  }
+  dialog.fb::backdrop { background: rgba(0,0,0,.45); }
+  .fb-box { display: flex; flex-direction: column; max-height: calc(100vh - 26px); max-height: calc(100dvh - 26px); }
+  .fb-head { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 16px; border-bottom: var(--zr-bw, 1px) var(--zr-bs, solid) var(--border); flex: none; }
+  .fb-head h2 { flex: 1 1 auto; min-width: 0; margin: 0; font-size: 1.0625rem; line-height: 1.3; border-radius: calc(4px * var(--zr-rf, 1)); }
+  .fb-head h2:focus { outline: none; }
+  .fb-head h2:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  dialog.fb .fb-head button.fb-x { order: 2; }
+  dialog.fb button.fb-x { flex: none; min-width: 44px; min-height: 44px; padding: 0 10px; border: 0; border-radius: calc(8px * var(--zr-rf, 1)); background: transparent; color: var(--muted); font: inherit; font-size: 1.625rem; font-weight: max(400, var(--zr-fwb, 400)); line-height: 1; cursor: pointer; }
+  dialog.fb button.fb-x:hover { background: var(--hl); color: var(--text); }
+  .fb-body { padding: 12px 16px 4px; overflow-y: auto; overscroll-behavior: contain; min-height: 0; }
+  .fb-f { margin: 0 0 12px; }
+  dialog.fb .fb-lb { display: block; margin: 0 0 4px; font-size: .875rem; font-weight: max(600, var(--zr-fwb, 400)); color: var(--text); }
+  .fb-hint { margin: 0 0 6px; font-size: .8125rem; color: var(--muted); }
+  dialog.fb select, dialog.fb input.fb-in, dialog.fb textarea {
+    display: block; width: 100%; max-width: 100%; height: auto; margin: 0; box-sizing: border-box;
+    font: inherit; font-size: 1rem; line-height: 1.4; /* mind. 16 px: kein Hineinzoomen auf dem iPhone */
+    padding: 8px 10px; border: var(--zr-bw, 1px) var(--zr-bs, solid) var(--input-border); border-radius: calc(8px * var(--zr-rf, 1)); background: var(--input-bg); color: var(--text);
+  }
+  dialog.fb textarea { resize: vertical; min-height: 7.5em; }
+  dialog.fb select:focus, dialog.fb input.fb-in:focus, dialog.fb textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: transparent; }
+  dialog.fb [aria-invalid="true"] { border-color: var(--warn); }
+  dialog.fb label.fb-chk { display: flex; align-items: flex-start; gap: 8px; margin: 0; font-size: .9375rem; font-weight: max(600, var(--zr-fwb, 400)); color: var(--text); cursor: pointer; }
+  dialog.fb .fb-chk input { width: 20px; height: 20px; flex: none; margin: 1px 0 0; padding: 0; accent-color: var(--accent); }
+  .fb-chk + .fb-hint { margin: 4px 0 0 28px; }
+  .fb-note { margin: 0 0 12px; padding: 8px 12px; border-left: 4px solid var(--warn-border); background: var(--warn-bg); border-radius: 0 calc(8px * var(--zr-rf, 1)) calc(8px * var(--zr-rf, 1)) 0; font-size: .875rem; }
+  .fb-pre { margin: 0; padding: 8px 10px; max-height: 12em; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-family: Consolas, "Cascadia Mono", monospace; font-size: .8125rem; line-height: 1.4; background: var(--hl); color: var(--text); border-radius: calc(8px * var(--zr-rf, 1)); }
+  .fb-long { margin: 6px 0 0; font-size: .8125rem; color: var(--warn); }
+  .fb-act { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 16px 2px; border-top: var(--zr-bw, 1px) var(--zr-bs, solid) var(--border); flex: none; }
+  dialog.fb .fb-act button { flex: 1 1 180px; min-height: 44px; margin: 0; padding: 8px 14px; border: var(--zr-bw, 1px) var(--zr-bs, solid) var(--accent); border-radius: calc(8px * var(--zr-rf, 1)); font: inherit; font-size: .9375rem; font-weight: max(600, var(--zr-fwb, 400)); line-height: 1.3; cursor: pointer; }
+  dialog.fb button.fb-gh { background: var(--accent); color: var(--on-accent); }
+  dialog.fb button.fb-gh:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+  dialog.fb button.fb-cp { background: var(--card); color: var(--accent); }
+  dialog.fb button.fb-cp:hover { background: var(--hl); }
+  dialog.fb button:focus-visible, .fb-pre:focus-visible, .fb-chk input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .fb-status { margin: 0; padding: 2px 16px 10px; min-height: 1.6em; font-size: .875rem; font-weight: max(600, var(--zr-fwb, 400)); flex: none; }
+  .fb-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 600px) {
+    dialog.fb {
+      width: 100%; max-width: 100%; margin: auto 0 0; border-radius: calc(16px * var(--zr-rf, 1)) calc(16px * var(--zr-rf, 1)) 0 0; border-bottom: none;
+      max-height: calc(100vh - 12px); max-height: calc(100dvh - 12px);
+      padding-bottom: env(safe-area-inset-bottom); padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right);
+    }
+    .fb-box { max-height: calc(100vh - 14px); max-height: calc(100dvh - 14px); }
+    .fb-body { padding: 10px 12px 2px; }
+    .fb-act { padding: 8px 12px 2px; }
+    .fb-status { padding: 2px 12px 8px; }
+  }
+  @media print { dialog.fb, button.fb-open { display: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top-bar no-print">
+    <div class="theme-switch" role="radiogroup" aria-label="Farbschema">
+      <label title="Folgt der Systemeinstellung"><input type="radio" name="theme" value="auto" checked><span>Automatisch</span></label>
+      <label><input type="radio" name="theme" value="light"><span>Hell</span></label>
+      <label><input type="radio" name="theme" value="dark"><span>Dunkel</span></label>
+    </div>
+    <button type="button" class="zr-disp-open zr-head no-print" data-zr aria-haspopup="dialog" title="Anzeige-Einstellungen: Farben, Schrift, Rahmen, Zoom"><span aria-hidden="true">🎨</span><span class="zr-disp-txt"> Anzeige</span></button>
+    <nav class="top-nav">
+      <a href="Zeitrechner.html" data-t="back">← Zeitrechner</a>
+      <a href="kalender.html?lang=en" data-t="other" lang="en">🇬🇧 English</a>
+      <a href="about.html?lang=de" data-t="about">ℹ️ Über</a>
+      <button type="button" class="fb-open no-print" data-fb-page="Kalender-Seite (DE)" aria-haspopup="dialog"><span aria-hidden="true">💬 </span>Feedback</button>
+    </nav>
+  </div>
+  <script>
+    // Texte der Seite in der gewählten Sprache (der Kalender selbst bringt seine Texte in calendar.js mit)
+    (function () {
+      if (document.documentElement.lang !== 'en') return;
+      var bar = document.currentScript.previousElementSibling;
+      var sw = bar.querySelector('.theme-switch'), spans = sw.querySelectorAll('span');
+      sw.setAttribute('aria-label', 'Color scheme'); sw.querySelector('label').title = 'Follows the system setting';
+      spans[0].textContent = 'Auto'; spans[1].textContent = 'Light'; spans[2].textContent = 'Dark';
+      var d = bar.querySelector('.zr-disp-open'); d.title = 'Display settings: colours, font, borders, zoom'; d.querySelector('.zr-disp-txt').textContent = ' Display';
+      var a = function (t) { return bar.querySelector('[data-t="' + t + '"]'); };
+      a('back').href = 'TimeConverter.html'; a('back').textContent = '← Time Converter';
+      a('other').href = 'kalender.html?lang=de'; a('other').lang = 'de'; a('other').textContent = '🇩🇪 Deutsch';
+      a('about').href = 'about.html?lang=en'; a('about').textContent = 'ℹ️ About';
+      bar.querySelector('.fb-open').setAttribute('data-fb-page', 'Calendar page (EN)');
+    })();
+  </script>
+
+  <main id="zrCalPage"></main>
+
+  <p class="print-only print-note" id="printNote"></p>
+  <p class="license no-print" data-t="odbl">Schulferien im Kalender: <a href="https://www.openholidaysapi.org/" target="_blank" rel="noopener">OpenHolidays</a>, Lizenz <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL</a> (nicht MIT)</p>
+  <p class="license no-print"><a href="https://github.com/schelter87/Zeitrechner/blob/main/LICENSE" target="_blank" rel="noopener" data-t="mit">MIT-Lizenz · © 2026 schelter87</a><span class="web-ver"><span class="desk-ver" hidden> · <span class="desk-lbl">Windows-Programm</span> <span class="desk-num"></span></span> · Web v27</span><script>(function (s, d) { if (d && d.version) { s.querySelector('.desk-num').textContent = d.version; s.firstChild.hidden = false; } })(document.currentScript.previousElementSibling, window.zrDesktop); // Exe: Programmversion aus preload.js</script></p>
+</div>
+<!-- Kalender: Schulferien-Daten (caldata.js, ODbL) und Kalender-Code (calendar.js), gemeinsam mit Zeitrechner.html und TimeConverter.html -->
+<script src="caldata.js"></script>
+<script src="calendar.js"></script>
+<script>
+  // Fußzeile und Druckhinweis in der gewählten Sprache
+  (function () {
+    var en = document.documentElement.lang === 'en', d = window.ZR_CALDATA, st = d && d.stand ? d.stand.split('-') : null;
+    if (en) {
+      document.querySelector('[data-t="odbl"]').innerHTML = 'School holidays in the calendar: <a href="https://www.openholidaysapi.org/" target="_blank" rel="noopener">OpenHolidays</a>, licensed under the <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL</a> (not covered by the MIT License)';
+      document.querySelector('[data-t="mit"]').textContent = 'MIT License · © 2026 schelter87';
+      document.querySelector('.desk-lbl').textContent = 'Windows program';
+    }
+    document.getElementById('printNote').textContent = (en ? 'School holidays: OpenHolidays (openholidaysapi.org), ODbL 1.0' : 'Schulferien: OpenHolidays (openholidaysapi.org), ODbL 1.0')
+      + (st ? (en ? ', data as of ' + st[0] + '-' + st[1] + '-' + st[2] : ', Datenstand ' + st[2] + '.' + st[1] + '.' + st[0]) : '')
+      + (en ? ' · Printed from the Time Converter calendar, no guarantee.' : ' · Ausdruck aus dem Kalender des Zeitrechners, ohne Gewähr.');
+  })();
+</script>
+<script>
+  // Farbschema-Umschalter: Auswahl speichern und anwenden (gilt auf allen Seiten)
+  (function () {
+    var KEY = 'zeitrechner-theme';
+    var radios = document.querySelectorAll('input[name="theme"]');
+    function stored() {
+      try { var t = localStorage.getItem(KEY); return t === 'light' || t === 'dark' ? t : 'auto'; } catch (e) { return 'auto'; }
+    }
+    function apply(t) {
+      if (t === 'auto') document.documentElement.removeAttribute('data-theme');
+      else document.documentElement.setAttribute('data-theme', t);
+      radios.forEach(function (r) { r.checked = r.value === t; });
+    }
+    radios.forEach(function (r) {
+      r.addEventListener('change', function () {
+        try { localStorage.setItem(KEY, r.value); } catch (e) {}
+        apply(r.value);
+      });
+    });
+    // Änderung in einem anderen Tab oder Rückkehr per Zurück-Taste übernehmen
+    window.addEventListener('storage', function (e) { if (e.key === KEY) apply(stored()); });
+    window.addEventListener('pageshow', function (e) { if (e.persisted) apply(stored()); });
+    apply(stored());
+  })();
+</script>
+<script>
+  // Feedback-Dialog (gleicher Code in Zeitrechner.html, TimeConverter.html, about.html und kalender.html).
+  // Sendet nichts von selbst: „Auf GitHub öffnen“ öffnet nur auf Klick das Issue-Formular mit vorausgefüllten Feldern,
+  // „Text kopieren“ legt den Text in die Zwischenablage. Technische Infos nur mit Häkchen und nur diese fünf:
+  // Web-Version, Seite, User-Agent, Fenstergröße, Farbmodus. Keine Eingaben, kein Protokoll, keine Termine, keine Region.
+  (function () {
+    'use strict';
+    var btn = document.querySelector('.fb-open');
+    if (!btn) return;
+    if (typeof HTMLDialogElement !== 'function') { btn.hidden = true; return; }
+
+    var NEW_ISSUE = 'https://github.com/schelter87/Zeitrechner/issues/new';
+    var MAX_URL = 7000, MAX_TITLE = 256;
+    var TYPES = ['bug', 'idea', 'a11y', 'question', 'praise'];
+    var T = {
+      'de': {
+        html: 'de', head: 'Feedback geben', close: 'Schließen',
+        note: 'Zum Absenden brauchst du ein kostenloses GitHub-Konto. Issues sind öffentlich sichtbar – schreib keine persönlichen Daten hinein (keine Namen, Adressen, Termine oder Gehaltsangaben). Es wird nichts automatisch gesendet.',
+        type: 'Art', types: { bug: '🐞 Fehler', idea: '💡 Idee', a11y: '♿ Barrierefreiheit', question: '❓ Frage', praise: '🎉 Lob' },
+        title: 'Titel', titleHint: 'Kurz, worum es geht.',
+        text: 'Beschreibung', hints: {
+          bug: 'Was hast du gemacht, was ist passiert, was hättest du erwartet?',
+          idea: 'Was soll der Zeitrechner können? Wofür brauchst du es?',
+          a11y: 'Was ist schwierig? Wo genau? Welches Hilfsmittel (Screenreader, Tastatur, Zoom, Kontrast …)?',
+          question: 'Was möchtest du wissen?', praise: 'Was gefällt dir?' },
+        sys: 'Technische Infos anhängen',
+        sysHint: 'Nur: Web-Version, Seite, Browser/Gerät, Fenstergröße und Farbmodus. Nie deine Eingaben, Protokollwerte, Termine oder die Region.',
+        preview: 'Vorschau', gh: 'Auf GitHub öffnen', newTab: '(öffnet in neuem Tab)', copy: 'Text kopieren', copied: '✓ Kopiert',
+        copiedMsg: 'Text in die Zwischenablage kopiert.',
+        copyFail: 'Kopieren hat nicht geklappt. Der Text in der Vorschau ist markiert – bitte mit Strg+C (Mac: ⌘+C) kopieren.',
+        needTitle: 'Bitte einen kurzen Titel eingeben.', opened: 'GitHub wurde in einem neuen Tab geöffnet.',
+        long: 'Der Text ist für die GitHub-Adresse zu lang. Auf GitHub wird die Beschreibung gekürzt – den vollständigen Text bekommst du über „Text kopieren“.',
+        openedCut: 'GitHub wurde in einem neuen Tab geöffnet. Die Beschreibung wurde gekürzt; den vollständigen Text bekommst du über „Text kopieren“.',
+        cut: '… [gekürzt – vollständiger Text über „Text kopieren“]',
+        art: 'Art', noText: '(keine Beschreibung)', tech: 'Technische Infos',
+        ver: 'Web-Version', page: 'Seite', ua: 'Browser/Gerät', win: 'Fenster', theme: 'Farbmodus',
+        themes: { auto: 'Automatisch', light: 'Hell', dark: 'Dunkel' }, now: 'aktuell'
+      },
+      'de-einfach': {
+        html: 'de', head: 'Rückmeldung geben', close: 'Schließen',
+        note: 'Sie brauchen ein Konto bei GitHub. Das Konto ist kostenlos. Alle Menschen können Ihren Eintrag lesen. Schreiben Sie deshalb keine persönlichen Daten hinein. Also keinen Namen, keine Adresse und keine Termine. Es wird nichts von allein verschickt.',
+        type: 'Was möchten Sie melden?', types: { bug: '🐞 Fehler', idea: '💡 Idee', a11y: '♿ Etwas ist schwer zu benutzen', question: '❓ Frage', praise: '🎉 Lob' },
+        title: 'Überschrift', titleHint: 'Ein kurzer Satz.',
+        text: 'Ihre Nachricht', hints: {
+          bug: 'Was haben Sie gemacht? Was ist passiert? Was haben Sie erwartet?',
+          idea: 'Was soll der Zeitrechner können? Wofür brauchen Sie das?',
+          a11y: 'Was ist schwer? Wo genau? Welches Hilfsmittel nutzen Sie? Zum Beispiel: Vorlese-Programm, Tastatur, Vergrößerung.',
+          question: 'Was möchten Sie wissen?', praise: 'Was gefällt Ihnen?' },
+        sys: 'Technische Angaben mitschicken',
+        sysHint: 'Das sind nur: Version, Seite, Browser und Gerät, Größe vom Fenster und Farbmodus. Ihre Zahlen, Termine und Ihr Bundesland werden nie mitgeschickt.',
+        preview: 'So sieht Ihr Text aus', gh: 'Bei GitHub öffnen', newTab: '(öffnet in neuem Tab)', copy: 'Text kopieren', copied: '✓ Kopiert',
+        copiedMsg: 'Der Text ist kopiert.',
+        copyFail: 'Das Kopieren hat nicht geklappt. Der Text ist jetzt markiert. Drücken Sie Strg und C (am Mac: ⌘ und C).',
+        needTitle: 'Bitte schreiben Sie eine kurze Überschrift.', opened: 'GitHub ist jetzt in einem neuen Tab offen.',
+        long: 'Ihr Text ist sehr lang. Bei GitHub wird er gekürzt. Den ganzen Text bekommen Sie mit „Text kopieren“.',
+        openedCut: 'GitHub ist jetzt in einem neuen Tab offen. Ihr Text wurde gekürzt. Den ganzen Text bekommen Sie mit „Text kopieren“.',
+        cut: '… [gekürzt – vollständiger Text über „Text kopieren“]',
+        art: 'Art', noText: '(keine Beschreibung)', tech: 'Technische Infos',
+        ver: 'Web-Version', page: 'Seite', ua: 'Browser/Gerät', win: 'Fenster', theme: 'Farbmodus',
+        themes: { auto: 'Automatisch', light: 'Hell', dark: 'Dunkel' }, now: 'aktuell'
+      },
+      'en': {
+        html: 'en', head: 'Send feedback', close: 'Close',
+        note: 'You need a free GitHub account to submit. Issues are publicly visible – do not include personal data (no names, addresses, appointments or salary details). Nothing is sent automatically.',
+        type: 'Type', types: { bug: '🐞 Bug', idea: '💡 Idea', a11y: '♿ Accessibility', question: '❓ Question', praise: '🎉 Praise' },
+        title: 'Title', titleHint: 'In a few words, what is it about?',
+        text: 'Description', hints: {
+          bug: 'What did you do, what happened, what did you expect?',
+          idea: 'What should the Time Converter be able to do? What do you need it for?',
+          a11y: 'What is difficult? Where exactly? Which assistive technology (screen reader, keyboard, zoom, contrast …)?',
+          question: 'What would you like to know?', praise: 'What do you like?' },
+        sys: 'Attach technical info',
+        sysHint: 'Only: web version, page, browser/device, window size and theme. Never your inputs, report values, appointments or region.',
+        preview: 'Preview', gh: 'Open on GitHub', newTab: '(opens in a new tab)', copy: 'Copy text', copied: '✓ Copied',
+        copiedMsg: 'Text copied to the clipboard.',
+        copyFail: 'Copying did not work. The text in the preview is selected – please press Ctrl+C (Mac: ⌘+C).',
+        needTitle: 'Please enter a short title.', opened: 'GitHub was opened in a new tab.',
+        long: 'The text is too long for the GitHub link. On GitHub the description will be shortened – use “Copy text” to get the full text.',
+        openedCut: 'GitHub was opened in a new tab. The description was shortened; use “Copy text” to get the full text.',
+        cut: '… [shortened – full text via “Copy text”]',
+        art: 'Type', noText: '(no description)', tech: 'Technical info',
+        ver: 'Web version', page: 'Page', ua: 'Browser/device', win: 'Window', theme: 'Theme',
+        themes: { auto: 'Auto', light: 'Light', dark: 'Dark' }, now: 'currently'
+      }
+    };
+    var state = { type: 'bug', title: '', text: '', sys: false };
+    var dlg = null, el = {}, builtLang = null, opener = null, downOutside = false, copyTimer = null, msgTimer = null;
+
+    // Sprache: Zeitrechner = de, TimeConverter = en, about.html = gewählte Sprachfassung
+    function lang() {
+      var l = document.documentElement.lang;
+      if (l === 'en') return 'en';
+      return document.body.classList.contains('lang-simple') ? 'de-einfach' : 'de';
+    }
+    function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+    // In Zeichen zerlegen, ohne Emoji oder Umlaut-Kombinationen zu zerschneiden
+    function chars(s) {
+      if (window.Intl && Intl.Segmenter) {
+        var out = [], it = new Intl.Segmenter().segment(s)[Symbol.iterator](), r;
+        while (!(r = it.next()).done) out.push(r.value.segment);
+        return out;
+      }
+      return Array.from(s);
+    }
+
+    function build() {
+      var L = lang(), s = T[L];
+      if (dlg && builtLang === L) return;
+      if (dlg) dlg.parentNode.removeChild(dlg);
+      builtLang = L;
+      dlg = document.createElement('dialog');
+      dlg.className = 'fb no-print';
+      dlg.lang = s.html;
+      dlg.setAttribute('aria-labelledby', 'fbHead');
+      dlg.setAttribute('aria-describedby', 'fbNote');
+      dlg.innerHTML =
+        '<div class="fb-box">' +
+          // × steht im HTML vor der Überschrift (per CSS rechts): Tab von der Überschrift führt direkt zu „Art“
+          '<div class="fb-head"><button type="button" class="fb-x" id="fbX" aria-label="' + esc(s.close) + '" title="' + esc(s.close) + '"><span aria-hidden="true">×</span></button>' +
+            '<h2 id="fbHead" tabindex="-1">' + esc(s.head) + '</h2></div>' +
+          '<div class="fb-body">' +
+            '<p class="fb-note" id="fbNote">' + esc(s.note) + '</p>' +
+            '<div class="fb-f"><label class="fb-lb" for="fbType">' + esc(s.type) + '</label><select id="fbType">' +
+              TYPES.map(function (t) { return '<option value="' + t + '">' + esc(s.types[t]) + '</option>'; }).join('') + '</select></div>' +
+            '<div class="fb-f"><label class="fb-lb" for="fbTitle">' + esc(s.title) + '</label><p class="fb-hint" id="fbTitleHint">' + esc(s.titleHint) + '</p>' +
+              '<input type="text" class="fb-in" id="fbTitle" maxlength="' + MAX_TITLE + '" autocomplete="off" aria-describedby="fbTitleHint"></div>' +
+            '<div class="fb-f"><label class="fb-lb" for="fbText">' + esc(s.text) + '</label><p class="fb-hint" id="fbTextHint"></p>' +
+              '<textarea id="fbText" rows="6" aria-describedby="fbTextHint"></textarea></div>' +
+            '<div class="fb-f"><label class="fb-chk"><input type="checkbox" id="fbSys" aria-describedby="fbSysHint"><span>' + esc(s.sys) + '</span></label>' +
+              '<p class="fb-hint" id="fbSysHint">' + esc(s.sysHint) + '</p></div>' +
+            '<div class="fb-f"><p class="fb-lb" id="fbPreHead">' + esc(s.preview) + '</p>' +
+              '<pre class="fb-pre" id="fbPre" tabindex="0" role="region" aria-labelledby="fbPreHead"></pre>' +
+              '<p class="fb-long" id="fbLong" hidden>' + esc(s.long) + '</p></div>' +
+          '</div>' +
+          '<div class="fb-act">' +
+            '<button type="button" class="fb-gh" id="fbGh">' + esc(s.gh) + '<span aria-hidden="true"> ↗</span><span class="fb-sr"> ' + esc(s.newTab) + '</span></button>' +
+            '<button type="button" class="fb-cp" id="fbCp">' + esc(s.copy) + '</button>' +
+          '</div>' +
+          '<p class="fb-status" id="fbStatus" role="status" aria-live="polite" aria-atomic="true"></p>' +
+        '</div>';
+      document.body.appendChild(dlg);
+      ['Head', 'Type', 'Title', 'Text', 'Sys', 'Pre', 'Long', 'Gh', 'Cp', 'Status', 'TextHint', 'X'].forEach(function (k) { el[k] = dlg.querySelector('#fb' + k); });
+      el.Type.value = state.type; el.Title.value = state.title; el.Text.value = state.text; el.Sys.checked = state.sys;
+
+      el.Type.addEventListener('change', function () { state.type = el.Type.value; update(); });
+      el.Title.addEventListener('input', function () { state.title = el.Title.value; el.Title.removeAttribute('aria-invalid'); update(); });
+      el.Text.addEventListener('input', function () { state.text = el.Text.value; update(); });
+      el.Sys.addEventListener('change', function () { state.sys = el.Sys.checked; update(); });
+      el.X.addEventListener('click', function () { dlg.close(); });
+      el.Gh.addEventListener('click', openGitHub);
+      el.Cp.addEventListener('click', copy);
+      // Tipp auf den abgedunkelten Hintergrund schließt (nur wenn Drücken und Loslassen dort waren)
+      dlg.addEventListener('pointerdown', function (e) { downOutside = e.target === dlg; });
+      dlg.addEventListener('click', function (e) { if (e.target === dlg && downOutside) dlg.close(); downOutside = false; });
+      dlg.addEventListener('close', function () {
+        document.documentElement.classList.remove('fb-lock');
+        if (opener && document.contains(opener)) opener.focus();
+      });
+    }
+
+    // ---- Texte ----
+    function techLines(s) {
+      var r = document.querySelector('input[name="theme"]:checked'), th = r && s.themes[r.value] ? r.value : 'auto';
+      var attr = document.documentElement.getAttribute('data-theme');
+      var dark = attr === 'dark' || (attr !== 'light' && !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches));
+      var v = document.querySelector('.web-ver'), m = v && v.textContent.match(/v\d+/);
+      return [
+        '- ' + s.ver + ': ' + (m ? m[0] : '?'),
+        '- ' + s.page + ': ' + (btn.getAttribute('data-fb-page') || 'about.html (' + lang() + ')'),
+        '- ' + s.ua + ': ' + navigator.userAgent,
+        '- ' + s.win + ': ' + window.innerWidth + ' × ' + window.innerHeight,
+        '- ' + s.theme + ': ' + s.themes[th] + (th === 'auto' ? ' (' + s.now + ' ' + s.themes[dark ? 'dark' : 'light'].toLowerCase() + ')' : '')
+      ].join('\n');
+    }
+    function fullText() {
+      var s = T[builtLang], t = state.text.trim();
+      var out = state.title.trim() + '\n\n' + s.art + ': ' + s.types[state.type] + '\n\n' + (t || s.noText) + '\n';
+      if (state.sys) out += '\n---\n' + s.tech + ':\n' + techLines(s) + '\n';
+      return out;
+    }
+    // GitHub-Adresse: template=<art>.yml, title, description, technical (Feld-ids der Vorlagen).
+    // Bei Lob gibt es kein Feld „technical“, dort hängen die Infos an der Beschreibung.
+    // Ist die Adresse länger als MAX_URL Zeichen, wird nur die Beschreibung gekürzt (gemessen an der kodierten Länge).
+    function gitHubUrl() {
+      var s = T[builtLang], text = state.text.trim();
+      var title = chars(state.title.trim()).slice(0, MAX_TITLE).join('');
+      var tech = state.sys ? techLines(s) : '', inDesc = state.type === 'praise';
+      function url(d) {
+        var q = new URLSearchParams();
+        q.set('template', state.type + '.yml');
+        q.set('title', title);
+        q.set('description', inDesc && tech ? (d ? d + '\n\n' : '') + s.tech + ':\n' + tech : d);
+        if (tech && !inDesc) q.set('technical', tech);
+        return NEW_ISSUE + '?' + q.toString();
+      }
+      var u = url(text);
+      if (u.length <= MAX_URL) return { url: u, cut: false };
+      var c = chars(text), lo = 0, hi = c.length, mid;
+      while (lo < hi) { mid = (lo + hi + 1) >> 1; if (url(c.slice(0, mid).join('') + s.cut).length <= MAX_URL) lo = mid; else hi = mid - 1; }
+      return { url: url(c.slice(0, lo).join('').replace(/\s+$/, '') + s.cut), cut: true };
+    }
+
+    function update() {
+      var s = T[builtLang];
+      el.TextHint.textContent = s.hints[state.type];
+      el.Pre.textContent = fullText();
+      el.Long.hidden = !gitHubUrl().cut;
+    }
+    function say(msg) {
+      clearTimeout(msgTimer);
+      el.Status.textContent = '';
+      if (msg) msgTimer = setTimeout(function () { el.Status.textContent = msg; }, 60); // leeren und neu setzen: wird jedes Mal angesagt
+    }
+
+    // ---- Die zwei Wege ----
+    function openGitHub() {
+      var s = T[builtLang];
+      if (!state.title.trim()) { el.Title.setAttribute('aria-invalid', 'true'); el.Title.focus(); say(s.needTitle); return; }
+      var r = gitHubUrl();
+      window.open(r.url, '_blank', 'noopener,noreferrer');
+      say(r.cut ? s.openedCut : s.opened);
+    }
+    function copy() {
+      var s = T[builtLang], txt = fullText();
+      function done(ok) {
+        if (ok) {
+          el.Cp.textContent = s.copied;
+          clearTimeout(copyTimer);
+          copyTimer = setTimeout(function () { if (el.Cp) el.Cp.textContent = T[builtLang].copy; }, 2500);
+          say(s.copiedMsg);
+        } else {
+          var range = document.createRange(), sel = window.getSelection();
+          range.selectNodeContents(el.Pre); sel.removeAllRanges(); sel.addRange(range);
+          el.Pre.focus();
+          say(s.copyFail);
+        }
+      }
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(txt).then(function () { done(true); }, function () { done(fallback(txt)); });
+      else done(fallback(txt));
+    }
+    // Ersatz für file:// und ältere Browser: verstecktes Textfeld markieren und kopieren
+    function fallback(txt) {
+      var ta = document.createElement('textarea'), ok = false;
+      ta.value = txt; ta.setAttribute('readonly', ''); ta.setAttribute('aria-hidden', 'true'); ta.tabIndex = -1;
+      ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px;';
+      dlg.appendChild(ta); ta.select();
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      dlg.removeChild(ta); el.Cp.focus();
+      return ok;
+    }
+
+    // ---- Öffnen ----
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('.fb-open');
+      if (!b) return;
+      opener = b;
+      build();
+      clearTimeout(copyTimer); el.Cp.textContent = T[builtLang].copy;
+      say('');
+      update();
+      document.documentElement.classList.add('fb-lock');
+      dlg.showModal();
+      // Fokus auf die Überschrift, nicht auf ein Feld: sonst klappt am iPhone sofort die Auswahlliste oder die Tastatur auf
+      el.Head.focus();
+    });
+  })();
+</script>
+</body>
+</html>

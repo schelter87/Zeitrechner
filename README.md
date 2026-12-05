@@ -12,9 +12,10 @@ This repository contains the program in two languages, each as a standalone file
 | `Zeitrechner.html`   | Deutsch            |
 | `TimeConverter.html` | English            |
 | `index.html`         | Startseite / Start page |
+| `kalender.html`      | Kalender-Seite (fensterfüllend, druckbar; `?lang=de` / `?lang=en`) / calendar page (full window, printable) |
 | `about.html`         | Über / About: FAQ, Dokumentation, Datenschutz, Lizenzen (Deutsch, Einfache Sprache, English) |
 | `manifest.json`, `sw.js`, `icons/` | PWA (App-Installation, offline) / PWA (app install, offline) |
-| `calendar.js`, `caldata.js` | Kalender (gemeinsam für beide Sprachen) und Schulferien-Daten (ODbL) / calendar (shared by both languages) and school holiday data (ODbL) |
+| `calendar.js`, `caldata.js` | Kalender (gemeinsam für beide Sprachen und die Kalender-Seite) und Schulferien-Daten (ODbL) / calendar (shared by both languages) and school holiday data (ODbL) |
 | `display.js`, `fonts/` | Anzeige-Einstellungen und mitgelieferte Schriften (SIL OFL 1.1) / display settings and bundled fonts (SIL OFL 1.1) |
 
 ---
@@ -199,7 +200,7 @@ Die fertige Datei liegt danach unter `desktop/dist/Zeitrechner-<Version>-portabl
 
 ### Fehler melden und Feedback
 
-Über den Knopf **💬 Feedback** oben im Zeitrechner, im Time Converter und auf der Seite „Über“: Art wählen (Fehler, Idee, Barrierefreiheit, Frage oder Lob), Titel und Beschreibung eingeben und dann **„Auf GitHub öffnen“** (öffnet das passende Formular mit vorausgefüllten Feldern) oder **„Text kopieren“**. Es wird nichts automatisch gesendet. Technische Infos (Web-Version, Seite, Browser/Gerät, Fenstergröße, Farbmodus) kommen nur dazu, wenn das Häkchen gesetzt ist – nie Eingaben, Protokollwerte, Kalendereinträge oder die Region.
+Über den Knopf **💬 Feedback** oben im Zeitrechner, im Time Converter, auf der Kalender-Seite und auf der Seite „Über“: Art wählen (Fehler, Idee, Barrierefreiheit, Frage oder Lob), Titel und Beschreibung eingeben und dann **„Auf GitHub öffnen“** (öffnet das passende Formular mit vorausgefüllten Feldern) oder **„Text kopieren“**. Es wird nichts automatisch gesendet. Technische Infos (Web-Version, Seite, Browser/Gerät, Fenstergröße, Farbmodus) kommen nur dazu, wenn das Häkchen gesetzt ist – nie Eingaben, Protokollwerte, Kalendereinträge oder die Region.
 
 Alternativ direkt über die [Issues](https://github.com/schelter87/Zeitrechner/issues/new/choose). Dafür ist ein (kostenloses) GitHub-Konto nötig. Issues sind öffentlich sichtbar – bitte keine persönlichen Daten hineinschreiben.
 
@@ -402,7 +403,7 @@ The finished file is then located at `desktop/dist/Zeitrechner-<version>-portabl
 
 ### Reporting bugs and feedback
 
-Use the **💬 Feedback** button at the top of the Time Converter, the Zeitrechner and the “About” page: choose the type (bug, idea, accessibility, question or praise), enter a title and description, then click **“Open on GitHub”** (opens the matching form with the fields pre-filled) or **“Copy text”**. Nothing is sent automatically. Technical info (web version, page, browser/device, window size, theme) is only added if you tick the box – never your inputs, report values, calendar entries or region.
+Use the **💬 Feedback** button at the top of the Time Converter, the Zeitrechner, the calendar page and the “About” page: choose the type (bug, idea, accessibility, question or praise), enter a title and description, then click **“Open on GitHub”** (opens the matching form with the fields pre-filled) or **“Copy text”**. Nothing is sent automatically. Technical info (web version, page, browser/device, window size, theme) is only added if you tick the box – never your inputs, report values, calendar entries or region.
 
 Alternatively, go directly to the [issues](https://github.com/schelter87/Zeitrechner/issues/new/choose). You need a (free) GitHub account. Issues are publicly visible – please do not include personal data.
 

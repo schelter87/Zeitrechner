@@ -328,7 +328,7 @@
 
   <footer>
     <a href="https://github.com/schelter87/Zeitrechner" target="_blank" rel="noopener" id="lnkSource">Quellcode auf GitHub</a>
-    <p class="license"><a href="https://github.com/schelter87/Zeitrechner/blob/main/LICENSE" target="_blank" rel="noopener"><span id="licTxt">MIT-Lizenz</span> · © 2026 schelter87</a><span class="web-ver" hidden><span class="desk-ver" hidden> · <span class="desk-lbl">Windows-Programm</span> <span class="desk-num"></span></span> · Web v26</span><script>(function (s, d) { if (d && d.version) { s.querySelector('.desk-num').textContent = d.version; s.firstChild.hidden = false; s.hidden = false; } else if (/^https?:$/.test(location.protocol)) s.hidden = false; })(document.currentScript.previousElementSibling, window.zrDesktop); // Exe: Programmversion aus preload.js</script></p>
+    <p class="license"><a href="https://github.com/schelter87/Zeitrechner/blob/main/LICENSE" target="_blank" rel="noopener"><span id="licTxt">MIT-Lizenz</span> · © 2026 schelter87</a><span class="web-ver"><span class="desk-ver" hidden> · <span class="desk-lbl">Windows-Programm</span> <span class="desk-num"></span></span> · Web v27</span><script>(function (s, d) { if (d && d.version) { s.querySelector('.desk-num').textContent = d.version; s.firstChild.hidden = false; } })(document.currentScript.previousElementSibling, window.zrDesktop); // Exe: Programmversion aus preload.js</script></p>
   </footer>
 </div>
 
@@ -399,6 +399,9 @@ Safari auf iPhone, iPad und Mac kann Website-Daten löschen, wenn eine Seite **7
 ### Warum sehe ich in der Exe, im Browser und in der App verschiedene Einträge? {#q-separate}
 Der Speicher eines Browsers gehört immer zu einer Adresse und zu einem Programm. Die Webseite, die HTML-Datei per Doppelklick und das Windows-Programm haben deshalb jeweils eigene Einträge und Einstellungen, ebenso jeder Browser für sich. Eine aus Edge oder Chrome installierte App teilt sich den Speicher mit der Webseite in diesem Browser; auf dem iPhone hat die App auf dem Home-Bildschirm einen eigenen Speicher. Übertragen lassen sich Einträge per .ics-Export und -Import. Das Windows-Programm sichert seine Einträge zusätzlich automatisch in `Dokumente\Zeitrechner\Sicherung`; sind im Programm keine Einträge gespeichert (z. B. auf einem neuen PC), bietet der Kalender an, sie aus dieser Sicherung wiederherzustellen.
 
+### Wie zeige ich den Kalender größer an? {#q-cal-big}
+Auf großen Bildschirmen mit dem Knopf **„⛶ Groß“** oben im Kalender-Fenster: Es füllt dann das ganze Browserfenster, und die Tage zeigen ihre Einträge als Text. Oder über **„📅 Kalender-Seite“** in der oberen Leiste: Das öffnet die eigene Kalender-Seite mit großem Monat und Seitenleiste, die sich auch drucken lässt. Mehr unter [Kalender](#d-calendar).
+
 ### Warum warnt Windows beim Start der .exe (SmartScreen)? {#q-smartscreen}
 Die .exe ist nicht digital signiert. Windows SmartScreen zeigt bei unsignierten Programmen „Der Computer wurde durch Windows geschützt“. Über „Weitere Informationen“ → „Trotzdem ausführen“ startet das Programm. Führe nur eine .exe aus, die du aus einer vertrauenswürdigen Quelle hast oder selbst gebaut hast.
 
@@ -418,7 +421,7 @@ Im Browser gibt es zwei Zooms: den Zoom in den Anzeige-Einstellungen (50–300 %
 Ja, ausdrücklich. Der Code steht unter der MIT-Lizenz. Die einzige Bedingung: Copyright-Hinweis und Lizenztext müssen mitgegeben werden. Die Schulferien-Daten stehen unter der ODbL und behalten diese Lizenz; Quelle und Lizenz müssen also auch in Kopien genannt werden. Mehr dazu unter [Forken und Weiterentwickeln](#fork).
 
 ### Wie melde ich einen Fehler oder mache einen Vorschlag? {#q-issues}
-Am einfachsten über den Knopf **💬 Feedback** oben auf der Seite (im Zeitrechner und hier). Dort wählst du die Art (Fehler, Idee, Barrierefreiheit, Frage oder Lob), gibst Titel und Beschreibung ein und öffnest mit „Auf GitHub öffnen“ das passende Formular auf GitHub – oder kopierst den Text mit „Text kopieren“. Mehr dazu unter [Feedback geben](#d-feedback).
+Am einfachsten über den Knopf **💬 Feedback** oben auf der Seite (im Zeitrechner, auf der Kalender-Seite und hier). Dort wählst du die Art (Fehler, Idee, Barrierefreiheit, Frage oder Lob), gibst Titel und Beschreibung ein und öffnest mit „Auf GitHub öffnen“ das passende Formular auf GitHub – oder kopierst den Text mit „Text kopieren“. Mehr dazu unter [Feedback geben](#d-feedback).
 
 Du kannst auch direkt über die [Issues auf GitHub](https://github.com/schelter87/Zeitrechner/issues) schreiben. In beiden Fällen ist ein (kostenloses) GitHub-Konto nötig. Issues sind öffentlich sichtbar – schreibe deshalb keine persönlichen Daten hinein, also keine Namen, Adressen, Kalendereinträge oder Gehaltsangaben. Hilfreich sind: Was hast du gemacht, was hast du erwartet, was ist passiert, welcher Browser bzw. welches Gerät, und die Versionsnummer („Web v…“ unten auf der Seite). Das Häkchen „Technische Infos anhängen“ im Feedback-Fenster fügt Version, Browser und Gerät auf Wunsch selbst hinzu.
 
@@ -476,6 +479,10 @@ Der Knopf **„🧮 Rechner“** steht neben den Überschriften (am Handy nur da
 ## Kalender {#d-calendar}
 Der Knopf **„📅 Kalender“** steht oben rechts neben der Uhr. Er öffnet eine Monatsansicht mit Kalenderwochen (ISO 8601, Wochenbeginn Montag). Monat und Jahr wechselst du mit ‹ › oder den Auswahllisten (1900–2100), „Heute“ springt zum aktuellen Tag. Ein Klick auf einen Tag zeigt darunter, was an diesem Tag ist.
 
+**Groß anzeigen** (nur auf großen Bildschirmen, ab etwa 900 Pixel Breite): Der Knopf **„⛶ Groß“** oben im Kalender-Fenster lässt das Fenster das ganze Browserfenster füllen. Die Tage werden größer und zeigen ihre Einträge als Text, rechts stehen der gewählte Tag und das Formular für eigene Einträge. Ein zweiter Klick macht es wieder normal; die Wahl wird gemerkt. Außerdem öffnet **„📅 Kalender“** in der oberen Leiste die eigene [Kalender-Seite](kalender.html?lang=de): links der Monat mit den Einträgen in jeder Tageszelle (gekürzt mit „+2 weitere“), rechts der gewählte Tag, das Formular und Export/Import. Fenster und Seite zeigen dieselben Daten; Änderungen in einem Tab kommen im anderen an. Am Handy ist das Kalender-Fenster ohnehin fensterfüllend, die Kalender-Seite zeigt dort den kompakten Monat.
+
+**Drucken:** Auf der Kalender-Seite druckt **„🖨 Drucken“** den Monat im Querformat, schwarz auf weiß. Die Arten sind an den Zeichen erkennbar (■ Feiertag, ◧ nur teilweise, ★ einmalig, ▬ Schulferien, ◆ besonderer Tag, ● eigener Eintrag). Gedruckt wird, was eingeschaltet ist: Sollen eigene Einträge nicht aufs Papier, sie vorher unter „Region & Anzeige“ ausschalten.
+
 Arten, jeweils mit eigener Markierung in der Legende und einzeln ein- und ausschaltbar:
 - **Gesetzliche Feiertage** für Deutschland (16 Länder), Österreich (9 Bundesländer) und die Schweiz (26 Kantone), berechnet ab 1990 mit Änderungen wie Buß- und Bettag, Reformationstag, Frauentag und Weltkindertag. Feiertage, die nur in Teilen gelten, sind als „nur teilweise“ markiert, österreichische Landespatrone als „Landesfeiertag, schulfrei“.
 - **Einmalige Feiertage** mit Quelle: Reformationstag 31.10.2017 (bundesweit) sowie in Berlin 08.05.2020, 08.05.2025 und 17.06.2028.
@@ -483,7 +490,7 @@ Arten, jeweils mit eigener Markierung in der Legende und einzeln ein- und aussch
 - **Besondere Tage** (keine freien Tage): Valentinstag, Weiberfastnacht, Rosenmontag, Aschermittwoch, Zeitumstellung, Muttertag, Vatertag, Halloween, 1.–4. Advent, Nikolaus, Heiligabend, Silvester. Dazu kommen die Geburtstage der Projekte: Zeitrechner und Epochalypse am 29.11., repo2social am 02.12., Dokumentensuche am 03.12. (2026 „erscheint“, ab 2027 „wird 1“, „wird 2“ … mit Link zum Projekt auf GitHub). Sie lassen sich mit den anderen besonderen Tagen ausblenden und sind keine eigenen Einträge: nicht im .ics-Export und nicht in der Sicherung.
 - **Eigene Einträge** (siehe nächster Abschnitt).
 
-**Region:** ohne Standortabfrage und ohne Internet. Das Land wird aus der Zeitzone des Geräts vorgewählt; Bundesland bzw. Kanton wählst du einmal unter „Region & Anzeige“. Region, Variante und eingeschaltete Arten werden im Browser gespeichert. Angaben ohne Gewähr; der Kalender erscheint nicht im Druck.
+**Region:** ohne Standortabfrage und ohne Internet. Das Land wird aus der Zeitzone des Geräts vorgewählt; Bundesland bzw. Kanton wählst du einmal unter „Region & Anzeige“. Region, Variante und eingeschaltete Arten werden im Browser gespeichert. Angaben ohne Gewähr. Das Kalender-Fenster erscheint nicht im Druck; zum Drucken die Kalender-Seite nutzen.
 
 ## Eigene Einträge und .ics {#d-own}
 - **Anlegen** mit „+ Eintrag“ oder „+ Eintrag an diesem Tag“: Titel, ein Tag oder Zeitraum, ganztägig oder mit Uhrzeit, Notiz und eine von 6 Kategorien (Standard, Arbeit, Privat, Geburtstag, Urlaub, Wichtig). Bearbeiten mit ✎, löschen mit 🗑.
@@ -536,20 +543,21 @@ Was im Windows-Programm anders ist (ab Version 1.4.0):
 - **Speichern:** Excel, CSV und .ics fragen mit „Speichern unter“ nach dem Ort; der Dialog startet in `Dokumente\Zeitrechner`. Für ein PDF im Druckdialog „Microsoft Print to PDF“ wählen.
 - **Zoom:** [[Strg]]+[[+]] vergrößert, [[Strg]]+[[-]] verkleinert, [[Strg]]+[[0]] setzt auf 100 % zurück; [[Strg]]+Mausrad geht auch. Die Stufe wird gemerkt.
 - **Version:** Unten auf jeder Seite steht „Windows-Programm 1.4.0 · Web v…“.
+- **Kalender groß:** „⛶ Groß“ und die Kalender-Seite kommen mit Version 1.5.0 ins Windows-Programm; die Kalender-Seite öffnet sich dort in einem eigenen Fenster.
 
 Selbst bauen (benötigt Node.js): im Ordner `desktop` die Befehle `npm install` und `npm run dist` ausführen. Die fertige Datei liegt dann unter `desktop/dist/`.
 
 ## Tastaturbedienung {#d-keys}
 - **Zeitrechner und Arbeitszeit:** [[Enter]] übernimmt ins Protokoll.
 - **Rechner:** Ziffern, `,` bzw. `.`, `+ - * / ^ ( ) % : !`, [[Enter]] oder `=` rechnet, [[Rücktaste]] löscht ein Zeichen, [[Entf]] die Eingabe, [[Esc]] schließt; Pfeiltasten bewegen im Tastenfeld.
-- **Kalender:** Pfeiltasten (Tag/Woche), [[Bild↑]]/[[Bild↓]] (Monat, mit [[Umschalt]]: Jahr), [[Pos1]]/[[Ende]] (Wochenanfang/-ende), [[Esc]] schließt.
+- **Kalender:** Pfeiltasten (Tag/Woche), [[Bild↑]]/[[Bild↓]] (Monat, mit [[Umschalt]]: Jahr), [[Pos1]]/[[Ende]] (Wochenanfang/-ende), [[Esc]] schließt. Auf der Kalender-Seite öffnet [[Enter]] den gewählten Tag rechts in der Seitenleiste; [[Esc]] führt vom Formular zurück zum Tag und von der Seitenleiste zurück in den Monat.
 - **Diese Seite:** Alles ist mit [[Tab]] erreichbar. In der Suche springt [[Enter]] zum ersten Treffer, [[Esc]] leert die Suche.
 - **Windows-Programm:** [[Strg]]+[[+]] / [[Strg]]+[[-]] / [[Strg]]+[[0]] und [[Strg]]+Mausrad zoomen.
 - **Anzeige-Einstellungen:** Alles ist mit [[Tab]] erreichbar. Im Farbfeld ändern die Pfeiltasten Sättigung (links/rechts) und Helligkeit (hoch/runter), mit [[Umschalt]] in größeren Schritten; [[Esc]] schließt. Eigene Tastenkürzel gibt es nicht.
 - **Feedback:** [[Tab]] wechselt zwischen den Feldern, [[Esc]] schließt das Fenster; danach steht der Fokus wieder auf dem Knopf „💬 Feedback“.
 
 ## Feedback geben {#d-feedback}
-Der Knopf **💬 Feedback** steht oben im Zeitrechner, im englischen Time Converter und auf dieser Seite. Er öffnet ein Fenster:
+Der Knopf **💬 Feedback** steht oben im Zeitrechner, im englischen Time Converter, auf der Kalender-Seite und auf dieser Seite. Er öffnet ein Fenster:
 1. Die **Art** wählen: Fehler, Idee, Barrierefreiheit, Frage oder Lob.
 2. **Titel** und **Beschreibung** eingeben. Über dem Feld steht, was bei der gewählten Art hilfreich ist.
 3. Auf Wunsch **„Technische Infos anhängen“** ankreuzen (standardmäßig aus). Dann kommen genau fünf Angaben dazu: Web-Version, Seite (z. B. „Zeitrechner (DE)“), Browser/Gerät (User-Agent), Fenstergröße und Farbmodus. Nie dabei: deine Eingaben, Protokollwerte, Kalendereinträge, die Region oder andere gespeicherte Daten.
@@ -581,6 +589,7 @@ Diese Schlüssel legt der Zeitrechner im lokalen Speicher (localStorage) des Bro
 | `zeitrechner-cal-region` | Land und Bundesland bzw. Kanton im Kalender |
 | `zeitrechner-cal-variant` | Schulart bzw. Gebiet für die Schulferien |
 | `zeitrechner-cal-kinds` | welche Arten im Kalender eingeschaltet sind |
+| `zeitrechner-cal-big` | ob das Kalender-Fenster groß angezeigt wird („⛶ Groß“) |
 | `zeitrechner-cal-events` | deine eigenen Kalendereinträge |
 | `zeitrechner-cal-backup` | Zeitpunkt der letzten Sicherung und Zahl der Änderungen seitdem |
 | `zeitrechner-cal-applehint` | ob der Safari-Hinweis bestätigt wurde |
@@ -666,14 +675,15 @@ Du darfst den Zeitrechner forken, kopieren, übersetzen, umbauen und eigene Fass
 - Eine Bitte, keine Bedingung: Mach deutlich, dass es sich um eine eigene Fassung handelt.
 
 ## Aufbau und Werkzeuge {#f-howto}
-- Jede Seite ist eine HTML-Datei mit eingebettetem CSS und JavaScript, ohne Build-Schritt: `Zeitrechner.html`, `TimeConverter.html`, `index.html`, `about.html`.
-- `calendar.js` enthält den Kalender (Feiertage, besondere Tage, eigene Einträge, .ics) für `Zeitrechner.html` und `TimeConverter.html`, `caldata.js` die Schulferien-Daten (ODbL).
+- Jede Seite ist eine HTML-Datei mit eingebettetem CSS und JavaScript, ohne Build-Schritt: `Zeitrechner.html`, `TimeConverter.html`, `index.html`, `about.html`, `kalender.html`.
+- `calendar.js` enthält den Kalender (Feiertage, besondere Tage, eigene Einträge, .ics) für `Zeitrechner.html`, `TimeConverter.html` und `kalender.html`, `caldata.js` die Schulferien-Daten (ODbL).
 - `manifest.json`, `sw.js` und `icons/` machen die Seite installierbar und offline nutzbar. Bei jeder Änderung `VERSION` in `sw.js` hochzählen.
 - `display.js` (Anzeige-Einstellungen, von allen Seiten geladen) und `fonts/` (Schriften mit Lizenztexten). Beide stehen in `FILES` in `sw.js`.
 - `tools/build-calendar.mjs` schreibt `caldata.js` aus den OpenHolidays-Daten neu und prüft die Feiertagsregeln in `calendar.js`.
 - `desktop/` enthält das Windows-Programm (Electron).
 
 # Versionen {#versions}
+- **Web v27 (05.12.2026):** Kalender groß: Knopf „⛶ Groß“ im Kalender-Fenster und eigene Kalender-Seite („📅 Kalender-Seite“ in der oberen Leiste) mit Einträgen in den Tageszellen, Seitenleiste und Druck im Querformat. Region, Schulart und Arten werden jetzt auch zwischen Tabs abgeglichen. Außerdem: „💬 Feedback“ auch auf der Kalender-Seite, die Überschrift im Kalender-Fenster wird nicht mehr gekürzt (die Knöpfe brechen um), die Farbe für Urlaub ist im hellen Standard-Schema etwas dunkler (besserer Kontrast), und „Web v…“ steht jetzt auch beim Öffnen per Doppelklick unten auf der Seite.
 - **Web v26 (05.12.2026):** Interner Umbau: Kalender-Code und Schulferien-Daten stehen in eigenen Dateien (`calendar.js`, `caldata.js`), gemeinsam für die deutsche und die englische Seite. Sichtbar ändert sich nichts.
 - **Web v25 (05.12.2026):** Geburtstag des Projekts Dokumentensuche (3.12.) als besonderer Tag im Kalender.
 - **Web v24 (05.12.2026):** Anzeige-Einstellungen (Knopf „🎨 Anzeige“): 8 Farbschemas mit hohem Kontrast, eigene Farben mit Farbwähler und Kontrastprüfung nach WCAG 2.2, Schriften für Sehbehinderung und Legasthenie, Schriftgröße und Abstände, Rahmen, Zoom, große Klickflächen, Animationen aus.
@@ -753,6 +763,9 @@ Safari ist der Browser auf dem iPhone. Safari löscht manchmal Daten. Das passie
 
 ### Warum sehe ich an verschiedenen Stellen verschiedene Termine? {#q-separate}
 Jeder Browser hat seinen eigenen Speicher. Das Windows-Programm hat auch einen eigenen Speicher. Die Termine sind deshalb getrennt. Ein Beispiel: Sie tragen einen Termin in Firefox ein. Dann sehen Sie ihn nicht in Edge. So bringen Sie Termine von einem Ort zum anderen: mit „Exportieren“ und „Importieren“. Das Windows-Programm sichert Ihre Termine von allein in einer Datei. Sind im Programm keine Termine, fragt der Kalender: Wollen Sie die Termine aus der Sicherung zurückholen?
+
+### Wie wird der Kalender größer? {#q-cal-big}
+Drücken Sie im Kalender auf „⛶ Groß“. Oder drücken Sie oben auf „📅 Kalender-Seite“. Das geht nur am Computer. Mehr steht unter [Kalender](#d-calendar).
 
 ### Warum warnt Windows beim Programm? {#q-smartscreen}
 Das Windows-Programm hat keine digitale Unterschrift. Windows warnt deshalb. Die Warnung heißt „Der Computer wurde durch Windows geschützt“. Drücken Sie auf „Weitere Informationen“. Drücken Sie dann auf „Trotzdem ausführen“. Starten Sie aber nur Programme aus einer sicheren Quelle.
@@ -835,6 +848,12 @@ Der Kalender zeigt:
 
 Sie können jede Art ein- und ausschalten. Wählen Sie einmal Ihr Land und Ihr Bundesland. Das geht im Bereich „Region & Anzeige“.
 
+**Großer Kalender:** Am Computer gibt es 2 Wege.
+- Im Kalender ist oben der Knopf „⛶ Groß“. Dann wird der Kalender so groß wie das ganze Fenster. In jedem Tag steht, was an dem Tag ist. Drücken Sie noch einmal auf den Knopf. Dann ist der Kalender wieder klein.
+- Oben auf der Seite ist der Link „📅 Kalender-Seite“. Er öffnet eine eigene [Seite mit einem großen Kalender](kalender.html?lang=de). Diese Seite können Sie auch drucken. Drücken Sie dazu auf „🖨 Drucken“.
+
+Am Handy gibt es diese 2 Wege nicht. Dort ist der Kalender schon groß.
+
 ## Eigene Termine {#d-own}
 - Drücken Sie auf „+ Eintrag“. Dann können Sie einen Termin eintragen. Geben Sie einen Titel ein. Wählen Sie den Tag. Sie können auch eine Uhrzeit wählen.
 - Sie können eine Farbe wählen. Zum Beispiel für Arbeit, Privat oder Geburtstag.
@@ -887,6 +906,7 @@ Das kann das Windows-Programm zusätzlich (ab Version 1.4.0):
 - Mit [[Enter]] kommt eine Rechnung ins Protokoll.
 - Mit [[Esc]] schließen Sie den Rechner, den Kalender oder das Fenster „Feedback“.
 - Im Kalender wechseln Sie mit den Pfeiltasten den Tag.
+- Auf der Kalender-Seite zeigt [[Enter]] den Tag rechts an. [[Esc]] geht zurück zum Monat.
 - Im Fenster „Anzeige“ ändern Sie die Farbe im Farbfeld mit den Pfeiltasten.
 - Auf dieser Seite: [[Enter]] in der Suche springt zum ersten Treffer. [[Esc]] löscht die Suche.
 
@@ -927,6 +947,7 @@ Ihr Browser hat einen kleinen Speicher. Dieser Speicher heißt localStorage. Der
 | `zeitrechner-cal-region` | Ihr Land und Ihr Bundesland |
 | `zeitrechner-cal-variant` | die Art von Schule für die Schulferien |
 | `zeitrechner-cal-kinds` | was der Kalender anzeigen soll |
+| `zeitrechner-cal-big` | ob der Kalender groß sein soll |
 | `zeitrechner-cal-events` | Ihre eigenen Termine |
 | `zeitrechner-cal-backup` | wann Sie zuletzt gesichert haben |
 | `zeitrechner-cal-applehint` | ob Sie den Hinweis für das iPhone gelesen haben |
@@ -994,10 +1015,11 @@ Sie dürfen den Zeitrechner kopieren. Sie dürfen ihn ändern und verbessern. Ei
 - Eine Bitte: Schreiben Sie dazu, dass es Ihre eigene Fassung ist.
 
 ## So ist der Zeitrechner gebaut {#f-howto}
-Jede Seite ist eine eigene Datei. Die Dateien heißen zum Beispiel „Zeitrechner.html“ und „about.html“. Der Kalender steht in der Datei „calendar.js“. Die Schulferien stehen in der Datei „caldata.js“. Sie brauchen keine zusätzlichen Programme zum Ändern. Ein einfacher Text-Editor reicht. Den ganzen Quellcode finden Sie bei [GitHub](https://github.com/schelter87/Zeitrechner).
+Jede Seite ist eine eigene Datei. Die Dateien heißen zum Beispiel „Zeitrechner.html“ und „about.html“. Der Kalender steht in der Datei „calendar.js“. Die große Kalender-Seite heißt „kalender.html“. Die Schulferien stehen in der Datei „caldata.js“. Sie brauchen keine zusätzlichen Programme zum Ändern. Ein einfacher Text-Editor reicht. Den ganzen Quellcode finden Sie bei [GitHub](https://github.com/schelter87/Zeitrechner).
 
 # Versionen {#versions}
 Eine Version ist ein Stand vom Programm. Das sind die wichtigsten Versionen:
+- **Web v27 (05.12.2026):** Der Kalender kann jetzt groß sein. Neu ist auch eine eigene Seite für den Kalender. Die Seite können Sie drucken. Die Farbe für Urlaub ist jetzt etwas dunkler. So ist sie besser zu sehen.
 - **Web v26 (05.12.2026):** Der Kalender steht jetzt in einer eigenen Datei. Sie sehen keinen Unterschied.
 - **Web v25 (05.12.2026):** Im Kalender steht jetzt auch der Geburtstag vom Projekt Dokumentensuche (3. Dezember).
 - **Web v24 (05.12.2026):** Neu ist der Knopf „🎨 Anzeige“. Dort stellen Sie Farben, Schrift, Rahmen und Zoom ein.
@@ -1074,6 +1096,9 @@ Safari on iPhone, iPad and Mac may delete website data if a page has not been op
 ### Why do I see different entries in the exe, the browser and the app? {#q-separate}
 Browser storage always belongs to one address and one program. The website, the HTML file opened by double-click and the Windows program therefore each have their own entries and settings, and so does every browser. An app installed from Edge or Chrome shares its storage with the website in that browser; on an iPhone, the Home Screen app has storage of its own. Entries can be moved with .ics export and import. The Windows program also backs up its entries automatically to `Documents\Zeitrechner\Sicherung`; if no entries are stored in the program (e.g. on a new PC), the calendar offers to restore them from that backup.
 
+### How do I show the calendar larger? {#q-cal-big}
+On large screens, with the **“⛶ Large”** button at the top of the calendar window: it then fills the whole browser window and the days show their entries as text. Or via **“📅 Calendar page”** in the top bar: this opens the calendar page with a large month and a sidebar, which can also be printed. More under [Calendar](#d-calendar).
+
 ### Why does Windows show a warning when starting the .exe (SmartScreen)? {#q-smartscreen}
 The .exe is not digitally signed. For unsigned programs, Windows SmartScreen shows “Windows protected your PC”. Click “More info” → “Run anyway” to start the program. Only run an .exe that you got from a trusted source or built yourself.
 
@@ -1093,7 +1118,7 @@ In the browser there are two zooms: the zoom in the display settings (50–300 %
 Yes, explicitly. The code is licensed under the MIT License. The only condition: the copyright notice and the licence text must be included. The school holiday data is licensed under the ODbL and keeps that licence, so the source and licence must also be named in copies. More under [Forking and further development](#fork).
 
 ### How do I report a bug or make a suggestion? {#q-issues}
-The easiest way is the **💬 Feedback** button at the top of the page (in the Time Converter and here). Choose the type (bug, idea, accessibility, question or praise), enter a title and description, then open the matching form on GitHub with “Open on GitHub” – or copy the text with “Copy text”. See [Sending feedback](#d-feedback).
+The easiest way is the **💬 Feedback** button at the top of the page (in the Time Converter, on the calendar page and here). Choose the type (bug, idea, accessibility, question or praise), enter a title and description, then open the matching form on GitHub with “Open on GitHub” – or copy the text with “Copy text”. See [Sending feedback](#d-feedback).
 
 You can also write directly via the [issues on GitHub](https://github.com/schelter87/Zeitrechner/issues). Either way you need a (free) GitHub account. Issues are publicly visible, so do not include any personal data – no names, addresses, calendar entries or salary details. Helpful information: what you did, what you expected, what happened, which browser or device, and the version number (“Web v…” at the bottom of the page). The “Attach technical info” checkbox in the feedback window adds version, browser and device for you if you like.
 
@@ -1151,6 +1176,10 @@ The **“🧮 Calculator”** button sits next to the headings (on phones only t
 ## Calendar {#d-calendar}
 The **“📅 Calendar”** button sits at the top right next to the clock. It opens a month view with calendar weeks (ISO 8601, weeks start on Monday). Change month and year with ‹ › or the drop-down lists (1900–2100); “Today” jumps to the current day. Clicking a day shows below what is on that day.
 
+**Large view** (large screens only, from about 900 pixels wide): the **“⛶ Large”** button at the top of the calendar window makes the window fill the whole browser window. The days get larger and show their entries as text; the selected day and the form for your own entries are on the right. A second click makes it normal again; the choice is remembered. In addition, **“📅 Calendar”** in the top bar opens the [calendar page](kalender.html?lang=en): the month on the left with the entries in every day cell (shortened with “+2 more”), the selected day, the form and export/import on the right. Window and page show the same data; changes in one tab arrive in the other. On phones the calendar window already fills the screen; there the calendar page shows the compact month.
+
+**Printing:** on the calendar page, **“🖨 Print”** prints the month in landscape, black on white. The kinds can be told apart by their symbols (■ public holiday, ◧ only in parts, ★ one-off, ▬ school holidays, ◆ special day, ● own entry). What is switched on is printed: if your own entries should not end up on paper, switch them off under “Region & display” first.
+
 Kinds, each with its own marking in the legend and each can be switched on or off:
 - **Public holidays** for Germany (16 states), Austria (9 states) and Switzerland (26 cantons), calculated from 1990 including changes such as the Day of Repentance and Prayer, Reformation Day, International Women’s Day and World Children’s Day. Holidays that only apply in parts are marked “only in parts”, Austrian patron saints’ days as “state holiday, no school”.
 - **One-off holidays** with source: Reformation Day 31 Oct 2017 (nationwide) and in Berlin 8 May 2020, 8 May 2025 and 17 June 2028.
@@ -1158,7 +1187,7 @@ Kinds, each with its own marking in the legend and each can be switched on or of
 - **Special days** (not days off): Valentine’s Day, Women’s Carnival Day, Rose Monday, Ash Wednesday, clock changes, Mother’s Day, Father’s Day, Halloween, 1st–4th Sunday of Advent, St Nicholas’ Day, Christmas Eve, New Year’s Eve. Also the project birthdays: Zeitrechner and Epochalypse on 29 Nov, repo2social on 2 Dec, Dokumentensuche on 3 Dec (“released” in 2026, from 2027 “turns 1”, “turns 2” … with a link to the project on GitHub). They are hidden together with the other special days and are not entries of your own: not in the .ics export and not in the backup.
 - **Own entries** (see next section).
 
-**Region:** no location request and no internet. The country is preselected from the device time zone; choose the state or canton once under “Region & display”. Region, variant and the kinds switched on are saved in the browser. No guarantee; the calendar never appears in printouts.
+**Region:** no location request and no internet. The country is preselected from the device time zone; choose the state or canton once under “Region & display”. Region, variant and the kinds switched on are saved in the browser. No guarantee. The calendar window never appears in printouts; use the calendar page to print.
 
 ## Own entries and .ics {#d-own}
 - **Add** with “+ Entry” or “+ Entry on this day”: title, a single day or a period, all day or with a time, a note and one of 6 categories (Standard, Work, Private, Birthday, Vacation, Important). Edit with ✎, delete with 🗑.
@@ -1211,20 +1240,21 @@ What is different in the Windows program (version 1.4.0 and later):
 - **Saving:** Excel, CSV and .ics ask where to save with “Save as”; the dialog starts in `Documents\Zeitrechner`. For a PDF, choose “Microsoft Print to PDF” in the print dialog.
 - **Zoom:** [[Ctrl]]+[[+]] zooms in, [[Ctrl]]+[[-]] zooms out, [[Ctrl]]+[[0]] resets to 100 %; [[Ctrl]]+mouse wheel works too. The level is remembered.
 - **Version:** the bottom of every page shows “Windows program 1.4.0 · Web v…”.
+- **Large calendar:** “⛶ Large” and the calendar page come to the Windows program with version 1.5.0; there the calendar page opens in a window of its own.
 
 Build it yourself (requires Node.js): in the `desktop` folder run `npm install` and `npm run dist`. The finished file is then in `desktop/dist/`.
 
 ## Keyboard {#d-keys}
 - **Time Converter and working time:** [[Enter]] adds to the report.
 - **Calculator:** digits, `.` or `,`, `+ - * / ^ ( ) % : !`, [[Enter]] or `=` calculates, [[Backspace]] deletes a character, [[Delete]] clears the entry, [[Esc]] closes; arrow keys move within the keypad.
-- **Calendar:** arrow keys (day/week), [[Page Up]]/[[Page Down]] (month, with [[Shift]]: year), [[Home]]/[[End]] (start/end of week), [[Esc]] closes.
+- **Calendar:** arrow keys (day/week), [[Page Up]]/[[Page Down]] (month, with [[Shift]]: year), [[Home]]/[[End]] (start/end of week), [[Esc]] closes. On the calendar page, [[Enter]] opens the selected day in the sidebar on the right; [[Esc]] goes from the form back to the day and from the sidebar back to the month.
 - **This page:** everything can be reached with [[Tab]]. In the search, [[Enter]] jumps to the first result and [[Esc]] clears the search.
 - **Windows program:** [[Ctrl]]+[[+]] / [[Ctrl]]+[[-]] / [[Ctrl]]+[[0]] and [[Ctrl]]+mouse wheel zoom.
 - **Display settings:** everything can be reached with [[Tab]]. In the colour field the arrow keys change saturation (left/right) and brightness (up/down), with [[Shift]] in bigger steps; [[Esc]] closes. There are no extra keyboard shortcuts.
 - **Feedback:** [[Tab]] moves between the fields, [[Esc]] closes the window; focus then returns to the “💬 Feedback” button.
 
 ## Sending feedback {#d-feedback}
-The **💬 Feedback** button is at the top of the Time Converter, the German Zeitrechner and this page. It opens a window:
+The **💬 Feedback** button is at the top of the Time Converter, the German Zeitrechner, the calendar page and this page. It opens a window:
 1. Choose the **type**: bug, idea, accessibility, question or praise.
 2. Enter a **title** and **description**. Above the field you will find what is helpful for the chosen type.
 3. If you like, tick **“Attach technical info”** (off by default). Exactly five details are then added: web version, page (e.g. “TimeConverter (EN)”), browser/device (user agent), window size and theme. Never included: your inputs, report values, calendar entries, your region or any other stored data.
@@ -1256,6 +1286,7 @@ The Time Converter creates these keys in the browser’s local storage (localSto
 | `zeitrechner-cal-region` | country and state or canton in the calendar |
 | `zeitrechner-cal-variant` | school type or area for school holidays |
 | `zeitrechner-cal-kinds` | which kinds are switched on in the calendar |
+| `zeitrechner-cal-big` | whether the calendar window is shown large (“⛶ Large”) |
 | `zeitrechner-cal-events` | your own calendar entries |
 | `zeitrechner-cal-backup` | time of the last backup and number of changes since then |
 | `zeitrechner-cal-applehint` | whether the Safari note was confirmed |
@@ -1341,14 +1372,15 @@ You may fork, copy, translate and rework the Time Converter and publish versions
 - A request, not a condition: make it clear that it is a version of your own.
 
 ## Structure and tools {#f-howto}
-- Every page is an HTML file with embedded CSS and JavaScript, without a build step: `Zeitrechner.html`, `TimeConverter.html`, `index.html`, `about.html`.
-- `calendar.js` contains the calendar (public holidays, special days, your own entries, .ics) for `Zeitrechner.html` and `TimeConverter.html`, `caldata.js` the school holiday data (ODbL).
+- Every page is an HTML file with embedded CSS and JavaScript, without a build step: `Zeitrechner.html`, `TimeConverter.html`, `index.html`, `about.html`, `kalender.html`.
+- `calendar.js` contains the calendar (public holidays, special days, your own entries, .ics) for `Zeitrechner.html`, `TimeConverter.html` and `kalender.html`, `caldata.js` the school holiday data (ODbL).
 - `manifest.json`, `sw.js` and `icons/` make the site installable and usable offline. Increase `VERSION` in `sw.js` with every change.
 - `display.js` (display settings, loaded by every page) and `fonts/` (fonts with licence texts). Both are listed in `FILES` in `sw.js`.
 - `tools/build-calendar.mjs` rewrites `caldata.js` from the OpenHolidays data and checks the holiday rules in `calendar.js`.
 - `desktop/` contains the Windows program (Electron).
 
 # Versions {#versions}
+- **Web v27 (5 Dec 2026):** large calendar: “⛶ Large” button in the calendar window and a calendar page of its own (“📅 Calendar page” in the top bar) with entries in the day cells, a sidebar and landscape printing. Region, school type and kinds are now also kept in step between tabs. Also: “💬 Feedback” on the calendar page too, the heading in the calendar window is no longer shortened (the buttons wrap instead), the colour for vacation is slightly darker in the light standard scheme (better contrast), and “Web v…” is now also shown at the bottom of the page when you open it by double-click.
 - **Web v26 (5 Dec 2026):** internal restructuring: the calendar code and the school holiday data are in files of their own (`calendar.js`, `caldata.js`), shared by the German and the English page. Nothing visible changes.
 - **Web v25 (5 Dec 2026):** birthday of the project Dokumentensuche (3 Dec) as a special day in the calendar.
 - **Web v24 (5 Dec 2026):** display settings (“🎨 Display” button): 8 colour schemes including high contrast, custom colours with colour picker and WCAG 2.2 contrast check, fonts for low vision and dyslexia, font size and spacing, borders, zoom, large click targets, animations off.
@@ -1683,7 +1715,7 @@ You may fork, copy, translate and rework the Time Converter and publish versions
 })();
 </script>
 <script>
-  // Feedback-Dialog (gleicher Code in Zeitrechner.html, TimeConverter.html und about.html).
+  // Feedback-Dialog (gleicher Code in Zeitrechner.html, TimeConverter.html, about.html und kalender.html).
   // Sendet nichts von selbst: „Auf GitHub öffnen“ öffnet nur auf Klick das Issue-Formular mit vorausgefüllten Feldern,
   // „Text kopieren“ legt den Text in die Zwischenablage. Technische Infos nur mit Häkchen und nur diese fünf:
   // Web-Version, Seite, User-Agent, Fenstergröße, Farbmodus. Keine Eingaben, kein Protokoll, keine Termine, keine Region.

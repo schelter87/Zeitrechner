@@ -5,7 +5,7 @@
  * Der Browser erkennt dann den geänderten Service Worker, lädt alle Dateien neu
  * in einen frischen Cache und löscht den alten.
  */
-const VERSION = 'v26';
+const VERSION = 'v27';
 const CACHE = 'zeitrechner-' + VERSION;
 
 const FILES = [
@@ -14,6 +14,7 @@ const FILES = [
   './Zeitrechner.html',
   './TimeConverter.html',
   './about.html',
+  './kalender.html',
   './display.js',
   './calendar.js',
   './caldata.js',

@@ -57,6 +57,8 @@
         appleShort: 'iPhone/iPad: Seite zum Home-Bildschirm hinzufügen – sonst kann Safari Einträge nach 7 Tagen ohne Besuch löschen.',
         appleHintMac: 'Wichtig in Safari: Safari kann deine Einträge löschen, wenn du die Seite 7 Tage nicht öffnest. Füge die Seite zum Dock hinzu (Ablage → „Zum Dock hinzufügen“) und exportiere regelmäßig.',
         appleShortMac: 'Safari: Seite zum Dock hinzufügen – sonst kann Safari Einträge nach 7 Tagen ohne Besuch löschen.',
+        big: 'Groß', bigTitle: 'Kalender groß anzeigen (ganzes Fenster)', print: 'Drucken', printTitle: 'Monat drucken (Querformat)',
+        more: function (n) { return '+' + n + ' weitere'; },
         gotIt: 'Verstanden', icsLang: 'DE', calName: 'Zeitrechner – eigene Einträge', fileName: function (d) { return 'zeitrechner-eintraege-' + d + '.ics'; },
         // Windows-Programm (Exe): automatische Sicherung nach Dokumente\Zeitrechner\Sicherung
         deskInfo: 'Eigene Einträge werden in diesem Programm gespeichert und bei jeder Änderung automatisch als .ics-Datei nach Dokumente\\Zeitrechner\\Sicherung gesichert.',
@@ -126,6 +128,8 @@
         appleShort: 'iPhone/iPad: add the page to your Home Screen – otherwise Safari may delete entries after 7 days without a visit.',
         appleHintMac: 'Important in Safari: Safari may delete your entries if you do not open the page for 7 days. Add the page to the Dock (File → “Add to Dock”) and export regularly.',
         appleShortMac: 'Safari: add the page to the Dock – otherwise Safari may delete entries after 7 days without a visit.',
+        big: 'Large', bigTitle: 'Show the calendar large (whole window)', print: 'Print', printTitle: 'Print the month (landscape)',
+        more: function (n) { return '+' + n + ' more'; },
         gotIt: 'Got it', icsLang: 'EN', calName: 'Time Converter – own entries', fileName: function (d) { return 'timeconverter-entries-' + d + '.ics'; },
         // Windows program (exe): automatic backup to Documents\Zeitrechner\Sicherung
         deskInfo: 'Your own entries are stored in this program and automatically backed up as an .ics file to Documents\\Zeitrechner\\Sicherung after every change.',
@@ -857,8 +861,11 @@
     var date = function (n) { return new Date(n * 864e5); };
     var MIN_Y = 1900, MAX_Y = 2100;
 
-    var dlg = document.createElement('dialog');
-    dlg.className = 'cal no-print';
+    // Einbau: als Fenster (dialog) in Zeitrechner.html/TimeConverter.html oder als eigene Seite (kalender.html, <main id="zrCalPage">)
+    var HOST = document.getElementById('zrCalPage'), PAGE = !!HOST;
+    var KEY_BIG = 'zeitrechner-cal-big', big = !PAGE && get(KEY_BIG) === '1'; // Fenster „Groß“ (nur ab 900 px wirksam)
+    var dlg = document.createElement(PAGE ? 'section' : 'dialog');
+    dlg.className = PAGE ? 'cal cal-page' : 'cal no-print';
     dlg.setAttribute('aria-labelledby', 'calTitle');
     var months = '', years = '';
     for (var m = 1; m <= 12; m++) months += '<option value="' + m + '">' + esc(fMonth.format(date(ZRCal.dn(2000, m, 1)))) + '</option>';
@@ -869,10 +876,13 @@
     dlg.innerHTML =
       '<div class="cal-box">'
       + '<div class="cal-head">'
-      + '<h2 class="cal-title" id="calTitle"><span aria-hidden="true">📅 </span><span class="cal-title-txt">' + esc(STR.title) + '</span></h2>'
+      + (PAGE ? '<h1 class="cal-title" id="calTitle"><span aria-hidden="true">📅 </span><span class="cal-title-txt">' + esc(STR.title) + '</span></h1>'
+        : '<h2 class="cal-title" id="calTitle"><span aria-hidden="true">📅 </span><span class="cal-title-txt">' + esc(STR.title) + '</span></h2>'
+        + '<button type="button" class="ghost cal-big-btn" data-act="big" aria-pressed="false" title="' + esc(STR.bigTitle) + '" hidden><span aria-hidden="true">⛶ </span>' + esc(STR.big) + '</button>')
       + '<button type="button" class="ghost cal-set-btn" data-act="settings" aria-expanded="false" aria-controls="calSet"><span aria-hidden="true">⚙ </span>' + esc(STR.settings) + '</button>'
       + '<button type="button" class="ghost cal-add-top" data-act="new" title="' + esc(STR.addTitle) + '">' + esc(STR.add) + '</button>'
-      + '<button type="button" class="cal-x" data-act="close" aria-label="' + esc(STR.close) + '" title="' + esc(STR.closeTitle) + '">×</button>'
+      + (PAGE ? '<button type="button" class="ghost cal-print-btn" data-act="print" title="' + esc(STR.printTitle) + '"><span aria-hidden="true">🖨 </span>' + esc(STR.print) + '</button>'
+        : '<button type="button" class="cal-x" data-act="close" aria-label="' + esc(STR.close) + '" title="' + esc(STR.closeTitle) + '">×</button>')
       + '</div>'
       + '<div class="cal-scroll">'
       + '<div class="cal-main">'
@@ -898,12 +908,49 @@
       + '<div class="cal-own"></div>'
       + '</div>' + formHtml()
       + '</div></div>';
-    document.body.appendChild(dlg);
+    (PAGE ? HOST : document.body).appendChild(dlg);
     function q(s) { return dlg.querySelector(s); }
-    function isOpen() { return dlg.open; } // Kalender sichtbar (Fenster geöffnet)
+    function isOpen() { return PAGE || dlg.open; } // Kalender sichtbar (Seite oder geöffnetes Fenster)
     var tbody = q('tbody'), setPanel = q('#calSet'), setBtn = q('[data-act="settings"]');
     var fCountry = q('[data-f="country"]'), fSub = q('[data-f="sub"]'), fVariant = q('[data-f="variant"]'), fMonthSel = q('[data-f="month"]'), fYearSel = q('[data-f="year"]');
 
+    // Breite Ansicht (Seite ab 900 px, Fenster „Groß“ ab 900 px): links der Monat mit Text in den Tageszellen,
+    // rechts Tag, eigene Einträge und Formular. Gemessen wird in CSS-Pixeln nach dem Zoom der Anzeige-Einstellungen.
+    var WIDE_MIN = 900, wide = false;
+    function roomy() { var z = parseFloat(getComputedStyle(document.documentElement).zoom); return window.innerWidth / (z > 0 ? z : 1) >= WIDE_MIN; }
+    function layout() {
+      var r = roomy(), w = r && (PAGE || big);
+      if (!PAGE) {
+        var bb = q('[data-act="big"]');
+        bb.hidden = !r; bb.setAttribute('aria-pressed', String(big));
+        dlg.classList.toggle('is-big', w);
+      }
+      dlg.classList.toggle('cal-wide', w);
+      if (w === wide) return false;
+      wide = w;
+      var main = q('.cal-main');
+      if (w) {
+        var left = document.createElement('div'), side = document.createElement('div');
+        left.className = 'cal-left'; side.className = 'cal-side';
+        ['.cal-set', '.cal-ios', '.cal-nav', '.cal-hint', '.cal-grid', '.cal-legend'].forEach(function (x) { left.appendChild(q(x)); });
+        side.appendChild(q('.cal-detail')); side.appendChild(q('.cal-own')); side.appendChild(form);
+        main.appendChild(left); main.appendChild(side);
+      } else {
+        var l = q('.cal-left'), sd = q('.cal-side');
+        while (l.firstChild) main.appendChild(l.firstChild);
+        main.appendChild(q('.cal-detail')); main.appendChild(q('.cal-own'));
+        main.parentNode.appendChild(form);
+        l.remove(); sd.remove();
+      }
+      if (!form.hidden) formView(true);
+      return true;
+    }
+    // Formular zeigen (true) oder Monatsansicht (false); in der breiten Ansicht bleibt der Monat sichtbar
+    function formView(on) {
+      q('.cal-main').hidden = on && !wide;
+      q('.cal-detail').hidden = on && wide; q('.cal-own').hidden = on && wide;
+      q('[data-act="new"]').hidden = on; form.hidden = !on;
+    }
     function cc() { return region === 'none' ? null : region.split('-')[0]; }
     function sub() { return region.split('-')[1] || ''; }
     function variants() { var i = ZRCal.schoolInfo(data(), region); return i ? i.variants : []; }
@@ -973,7 +1020,7 @@
     }
     function render(focus) {
       var y = view[0], m = view[1], first = ZRCal.dn(y, m, 1), start = first - ZRCal.wd(first), end = start + 41;
-      var map = collect(start, end), t = today(), html = '', provisional = false;
+      var map = collect(start, end), t = today(), html = '', provisional = false, withItems = PAGE || wide, withMarks = PAGE || !wide;
       for (var r = 0; r < 6; r++) {
         var rowStart = start + 7 * r;
         html += '<tr><th scope="row" class="cal-kw">' + ZRCal.isoWeek(rowStart).w + '</th>';
@@ -989,7 +1036,8 @@
           var marks = (ks.once ? SYM.once : '') + (ks.part && !ks.hol ? SYM.part : '') + (ks.state ? SYM.state : '') + (ks.spec ? SYM.spec : '');
           html += '<td role="gridcell" class="' + cls.join(' ') + '" data-n="' + n + '" tabindex="' + (n === sel ? 0 : -1) + '" aria-selected="' + (n === sel) + '"'
             + (n === t ? ' aria-current="date"' : '') + ' aria-label="' + esc(cellLabel(n, list)) + '">'
-            + '<span class="cal-num" aria-hidden="true">' + d[2] + '</span>' + (marks ? '<span class="cal-mk" aria-hidden="true">' + marks + '</span>' : '') + ownMark(list) + '</td>';
+            + '<span class="cal-num" aria-hidden="true">' + d[2] + '</span>' + (withMarks ? (marks ? '<span class="cal-mk" aria-hidden="true">' + marks + '</span>' : '') + ownMark(list) : '')
+            + (withItems ? cellItems(n, list) : '') + '</td>';
         }
         html += '</tr>';
       }
@@ -1012,9 +1060,25 @@
       renderOwn();
       if (focus) { var cell = tbody.querySelector('[data-n="' + sel + '"]'); if (cell) cell.focus(); }
     }
+    // Einträge als kurze Zeilen in der Tageszelle (breite Ansicht und Druck); vorgelesen wird die Beschriftung der Zelle
+    function cellItems(n, list) {
+      var out = [];
+      list.forEach(function (e) {
+        var t, sym = SYM[e.k], cls = 'ci lg-' + e.k;
+        if (e.k === 'school') { if (n !== e.s && ZRCal.wd(n) !== 0) return; t = e.n[L]; } // Ferienname am ersten Tag und montags
+        else if (e.k === 'own') { t = (!e.ev.allDay && e.o.s === n ? fHM(zone).format(new Date(e.o.t0)) + ' ' : '') + e.n[L]; sym = catSym(e.ev.cat); cls += ' c-' + e.ev.cat; }
+        else t = e.n[L] + (e.k === 'part' ? ' (' + STR.partShort + ')' : '');
+        out.push([cls, sym, t]);
+      });
+      if (!out.length) return '';
+      var h = out.slice(0, 8).map(function (x, i) { return '<span class="' + x[0] + (i >= 3 ? ' ci-x' : '') + '"><span class="sym">' + x[1] + '</span>' + esc(x[2]) + '</span>'; }).join('');
+      if (out.length > 3) h += '<span class="ci-more ci-more-s">' + esc(STR.more(out.length - 3)) + '</span>'; // Bildschirm: 3 Zeilen
+      if (out.length > 8) h += '<span class="ci-more ci-more-p">' + esc(STR.more(out.length - 8)) + '</span>'; // Druck: 8 Zeilen
+      return '<span class="ci-list" aria-hidden="true">' + h + '</span>';
+    }
     function renderDetail(map) {
       var list = sortEv(map[sel]), wk = ZRCal.isoWeek(sel);
-      var html = '<div class="cal-dhead"><h3>' + esc(fFull.format(date(sel))) + ' <small>· ' + esc(STR.week) + ' ' + wk.w + '</small></h3>'
+      var html = '<div class="cal-dhead"><h3' + (PAGE ? ' tabindex="-1"' : '') + '>' + esc(fFull.format(date(sel))) + ' <small>· ' + esc(STR.week) + ' ' + wk.w + '</small></h3>'
         + '<button type="button" class="ghost cal-add" data-act="new">' + esc(STR.addHere) + '</button></div>';
       if (!list.length) html += '<p class="cal-none">' + esc(STR.nothing) + '</p>';
       else html += '<ul>' + list.map(function (e) {
@@ -1199,10 +1263,10 @@
       form.querySelectorAll('.cal-err').forEach(function (p) { p.textContent = ''; });
       form.querySelectorAll('[aria-invalid]').forEach(function (x) { x.removeAttribute('aria-invalid'); });
       formActions(); syncForm();
-      q('.cal-main').hidden = true; q('[data-act="new"]').hidden = true; form.hidden = false;
+      formView(true);
       ff('title').focus();
     }
-    function showMain() { if (!form) return; form.hidden = true; q('.cal-main').hidden = false; q('[data-act="new"]').hidden = false; formUid = null; formDelAsk = false; }
+    function showMain() { if (!form) return; formView(false); formUid = null; formDelAsk = false; }
     function readForm() {
       var errs = {}, all = ff('allDay').checked, t = ff('title').value.trim(), sd = ff('sd').value, ed = ff('ed').value, st = ff('st').value, et = ff('et').value;
       var hm = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -1376,7 +1440,16 @@
     dlg.addEventListener('cancel', function (e) { if (!form.hidden) { e.preventDefault(); showMain(); render(true); } });
     dlg.addEventListener('close', function () { showMain(); delAsk = null; delAllAsk = false; });
     document.addEventListener('zr-display', function (e) { if (e.detail && e.detail.changedShapes && isOpen() && form.hidden) render(false); });
-    window.addEventListener('storage', function (e) { if (e.key === KEY_EVENTS) { own = loadOwn(); if (isOpen() && form.hidden) render(false); } });
+    window.addEventListener('storage', function (e) {
+      if (e.key === KEY_EVENTS) { own = loadOwn(); if (isOpen() && form.hidden) render(false); }
+      // Region, Schulart/Gebiet, Arten und Sicherungsstand aus einem anderen Tab (Fenster oder Kalender-Seite) übernehmen
+      if (e.key === KEY_REGION || e.key === KEY_VARIANT || e.key === KEY_KINDS) { region = readRegion(); variant = get(KEY_VARIANT); kinds = readKinds(); renderSettings(); if (isOpen() && form.hidden) render(false); }
+      if (e.key === KEY_BACKUP && isOpen() && form.hidden) render(false);
+    });
+    // Fenstergröße oder Zoom geändert: Aufteilung anpassen
+    function relayout() { if (isOpen() && layout()) render(false); }
+    window.addEventListener('resize', relayout);
+    document.addEventListener('zr-display', relayout);
 
     // Bedienung (Monatsansicht)
     tbody.addEventListener('click', function (e) { var td = e.target.closest('td[data-n]'); if (td) go(+td.dataset.n, true); });
@@ -1386,7 +1459,11 @@
       else if (k === 'ArrowUp') n -= 7; else if (k === 'ArrowDown') n += 7;
       else if (k === 'PageUp') n = addMonths(n, e.shiftKey ? -12 : -1); else if (k === 'PageDown') n = addMonths(n, e.shiftKey ? 12 : 1);
       else if (k === 'Home') n -= ZRCal.wd(n); else if (k === 'End') n += 6 - ZRCal.wd(n);
-      else if (k === 'Enter' || k === ' ') { e.preventDefault(); go(n, true); return; }
+      else if (k === 'Enter' || k === ' ') {
+        e.preventDefault();
+        if (PAGE && wide) { go(n, false); var h3 = q('.cal-detail h3'); if (h3) h3.focus(); } else go(n, true); // Seite: Enter öffnet den Tag rechts
+        return;
+      }
       else return;
       e.preventDefault();
       go(n, true);
@@ -1396,6 +1473,8 @@
       if (!a) return;
       var act = a.dataset.act;
       if (act === 'close') dlg.close();
+      if (act === 'big') { big = !big; if (big) put(KEY_BIG, '1'); else { try { localStorage.removeItem(KEY_BIG); } catch (x) { /* egal */ } } layout(); render(false); a.focus(); }
+      if (act === 'print') window.print();
       if (act === 'prev') { sel = addMonths(sel, -1); view = ZRCal.ymd(sel).slice(0, 2); render(false); }
       if (act === 'next') { sel = addMonths(sel, 1); view = ZRCal.ymd(sel).slice(0, 2); render(false); }
       if (act === 'today') go(today(), true);
@@ -1414,6 +1493,21 @@
       put(KEY_KINDS, JSON.stringify({ v: 2, k: kinds }));
       render(false);
     });
+    // ---- Nur auf der Seite: Esc im Formular zurück zum Tag, Esc rechts zurück zum gewählten Tag im Monat ----
+    if (PAGE) {
+      dlg.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') return;
+        if (!form.hidden) { e.preventDefault(); showMain(); render(true); return; }
+        var sd = q('.cal-side');
+        if (sd && sd.contains(document.activeElement)) { e.preventDefault(); var c = tbody.querySelector('[data-n="' + sel + '"]'); if (c) c.focus(); }
+      });
+      renderSettings();
+      setPanel.hidden = !(get(KEY_REGION) === null || (cc() && !sub())); // Einstellungen zeigen, solange die Region unvollständig ist
+      setBtn.setAttribute('aria-expanded', String(!setPanel.hidden));
+      layout();
+      render(false);
+      return;
+    }
     // ---- Nur im Fenster (dialog): Fokus halten, Öffnen und Schließen ----
     // Fokus im Fenster halten
     dlg.addEventListener('keydown', function (e) {
@@ -1443,6 +1537,7 @@
       setPanel.hidden = !(get(KEY_REGION) === null || (cc() && !sub())); // Einstellungen zeigen, solange die Region unvollständig ist
       setBtn.setAttribute('aria-expanded', String(!setPanel.hidden));
       document.documentElement.classList.add('calc-lock');
+      layout();
       dlg.showModal();
       render(true);
     });

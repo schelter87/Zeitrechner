@@ -57,7 +57,9 @@
   var FACES = [['Atkinson Hyperlegible', 'atkinson-hyperlegible'], ['Lexend', 'lexend'], ['OpenDyslexic', 'opendyslexic']];
 
   // Standardfarben der Seiten (gleich in index.html, Zeitrechner.html, TimeConverter.html, about.html)
-  var CATS_STD = { standard: '#6b7280', work: '#2563eb', private: '#16a34a', birthday: '#db2777', vacation: '#d97706', important: '#dc2626' };
+  // Urlaub: hell #c36b05 (mind. 3:1 auch auf Feiertagszellen), dunkel #d97706
+  var CATS_STD = { standard: '#6b7280', work: '#2563eb', private: '#16a34a', birthday: '#db2777', vacation: '#c36b05', important: '#dc2626' };
+  var CATS_STD_DARK = { standard: '#6b7280', work: '#2563eb', private: '#16a34a', birthday: '#db2777', vacation: '#d97706', important: '#dc2626' };
   var STD = {
     light: { bg: '#f4f5f7', card: '#ffffff', text: '#1d2330', muted: '#636a76', accent: '#2563eb', 'accent-dark': '#1d4ed8', border: '#e2e5ea', hl: '#eef4ff',
       'on-accent': '#ffffff', 'input-bg': '#ffffff', 'input-border': '#858c98', shadow: 'rgba(0,0,0,.04)', danger: '#dc2626', 'danger-bg': '#fef2f2',
@@ -328,7 +330,7 @@
     var o = {}, k;
     var base = sc.v || STD[mode];
     for (k in base) o[k] = base[k];
-    var cats = sc.cats || CATS_STD;
+    var cats = sc.cats || (mode === 'dark' ? CATS_STD_DARK : CATS_STD);
     for (k in cats) o['cat-' + k] = cats[k];
     o['zr-focus'] = sc.focus || o.accent;
     var changed = id !== 'standard' || hasCust || S.contrast || S.strongBorders;
