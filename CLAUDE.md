@@ -8,14 +8,14 @@ Die Versionsanzeige in der Fußzeile („Web v…“ in `index.html`, `Zeitrechn
 Neue Dateien, die offline verfügbar sein sollen, zusätzlich in die Liste `FILES` in `sw.js` eintragen.
 
 ## Kalender (calendar.js, caldata.js)
-Der Kalender-Code steht nur in `calendar.js` (gemeinsam für `Zeitrechner.html`, `TimeConverter.html` und die Kalender-Seite `kalender.html?lang=de|en`, Texte DE und EN, Sprache aus `<html lang>`). Das Kalender-CSS steht in jeder dieser Seiten; der Block „Kalender groß“ (`.cal-wide`, `.ci-*`) ist in allen drei gleich und muss gleich bleiben. Die Schulferien-Daten stehen in `caldata.js` (ODbL) und werden nur mit `tools/build-calendar.mjs` erzeugt, nie von Hand bearbeitet. `caldata.js` muss vor `calendar.js` geladen werden. Beide Dateien gehören in `FILES` in `sw.js`; bei Änderungen daran ebenfalls `VERSION` in `sw.js` und „Web v…“ hochzählen. Beim nächsten Bau der Exe (1.5.0) `calendar.js`, `caldata.js` und `kalender.html` in `FILES` in `desktop/copy-web.js` eintragen. Geplant für 1.5.0: Die Kalender-Seite öffnet sich in der Exe in einem eigenen Fenster (Größe/Position merken, gemeinsame Zoomstufe, Fenster unabhängig, Programmende mit dem letzten Fenster).
+Der Kalender-Code steht nur in `calendar.js` (gemeinsam für `Zeitrechner.html`, `TimeConverter.html` und die Kalender-Seite `kalender.html?lang=de|en`, Texte DE und EN, Sprache aus `<html lang>`). Das Kalender-CSS steht in jeder dieser Seiten; der Block „Kalender groß“ (`.cal-wide`, `.ci-*`) ist in allen drei gleich und muss gleich bleiben. Die Schulferien-Daten stehen in `caldata.js` (ODbL) und werden nur mit `tools/build-calendar.mjs` erzeugt, nie von Hand bearbeitet. `caldata.js` muss vor `calendar.js` geladen werden. Beide Dateien gehören in `FILES` in `sw.js` und in `FILES` in `desktop/copy-web.js`; bei Änderungen daran ebenfalls `VERSION` in `sw.js` und „Web v…“ hochzählen. In der Exe (ab 1.5.0) öffnet sich die Kalender-Seite in einem eigenen Fenster: `desktop/main.js` fängt Links auf `kalender.html?lang=de|en` ab (keine eigene Schnittstelle in den Seiten). Größe/Position stehen in `settings.json`, die Zoomstufe gilt für alle Fenster, das Programm endet mit dem letzten Fenster.
 
 Änderungen am Kalender-Dialog mit einem Vorher/Nachher-Vergleich (DOM und berechnete Stile in vielen Zuständen) prüfen.
 
 ## Anzeige-Einstellungen (display.js, fonts/)
 `display.js` und alle Dateien in `fonts/` (Schriften und Lizenztexte) gehören in die Liste `FILES` in `sw.js`. Bei Änderungen an `display.js` oder `fonts/` ebenfalls `VERSION` in `sw.js` und „Web v…“ hochzählen.
 
-Beim nächsten Bau der Exe (1.5.0) `display.js` in `FILES` und `fonts` in `DIRS` in `desktop/copy-web.js` eintragen. Bis dahin bricht `npm run dist` bewusst mit einer Meldung ab (fehlende Datei `display.js`).
+`display.js` steht auch in `FILES` und `fonts` in `DIRS` in `desktop/copy-web.js`. copy-web.js prüft, ob es zu jeder Schrift in `FACES` (display.js) die Dateien in `fonts/` gibt. Den Zoom steuert in der Exe `window.zrDesktop.zoom` (preload.js).
 
 Die Lizenztexte der Schriften (`fonts/LICENSE-*.txt`) nie verändern, auch nicht die Copyright-Zeilen mit Namen oder Adressen. Die Schriftdateien selbst nur unverändert ersetzen. In `about.html` und im Code bei den Schriften nur auf die Lizenzdatei verweisen („siehe Lizenzdatei“).
 
@@ -31,6 +31,11 @@ Die Datei `googlee1adf2e0be1d8ac4.html` im Hauptverzeichnis nie löschen, umbene
 
 ## Commit und Push
 Vor jedem Commit und vor jedem Push auf die ausdrückliche Freigabe des Nutzers warten. Eine Freigabe gilt nur für den jeweiligen Vorgang.
+
+## Tests
+Tests starten Browser (Edge/Chromium) und Electron/Exe nur mit einem absoluten Profil- bzw. Datenordner im Scratchpad (`--user-data-dir`). Den Pfad vor jedem Start und vor jedem Löschen prüfen (absolut, im Scratchpad), sonst Abbruch. Nach dem Start prüfen, dass wirklich der Testordner benutzt wird, sonst Abbruch. Niemals das echte Edge-Profil, `%APPDATA%\Zeitrechner` oder `Dokumente\Zeitrechner` verwenden. Hilfsskripte dürfen keine Testskripte starten, sondern nur Daten importieren.
+
+Vorher/Nachher-Vergleich der echten Ordner: `%APPDATA%\Zeitrechner` und `Dokumente\Zeitrechner` müssen exakt gleich bleiben (0 Unterschiede bei Dateien). Das echte Edge-Profil nur darauf prüfen, ob im Testzeitraum eine Datei geändert wurde, nicht auf Ordner-Zeitstempel: Windows startet Edge im Hintergrund (Startup-Boost), das schreibt das Profil selbst. Keinen fremden Prozess beenden.
 
 ## Fehlgeschlagene Tests
 Schlägt ein Test fehl, sofort STOPP: nicht committen, nicht pushen, dem Nutzer berichten und auf seine Freigabe warten. Das gilt auch, wenn die Ursache vermutlich im Testskript liegt. Testerwartungen nicht eigenmächtig anpassen und dann weitermachen. Eine vorab erteilte Freigabe für Commit und Push („nur wenn alle Tests grün sind“) gilt dann nicht mehr.

@@ -177,7 +177,12 @@ Ab Version **1.4.0** zusätzlich:
 - **Automatische Sicherung** der eigenen Kalendereinträge bei jeder Änderung als `.ics` nach `Dokumente\Zeitrechner\Sicherung\zeitrechner-eintraege.ics` (der vorige Stand bleibt als `zeitrechner-eintraege-vorher.ics`). Hauptablage bleibt der Speicher im Programm; sind dort keine Einträge, bietet der Kalender **„Wiederherstellen“** aus der Sicherung an. **„📂 Ordner öffnen“** zeigt den Ordner im Explorer.
 - **„Speichern unter“** für Excel, CSV und .ics startet in `Dokumente\Zeitrechner`.
 - **Zoom** mit Strg+Plus / Strg+Minus / Strg+0 und Strg+Mausrad, die Stufe wird gemerkt.
-- Seite **„Über“** und **💬 Feedback** (öffnet GitHub im Standardbrowser); unten steht „Windows-Programm 1.4.0 · Web v…“.
+- Seite **„Über“** und **💬 Feedback** (öffnet GitHub im Standardbrowser); unten steht „Windows-Programm <Version> · Web v…“.
+
+Ab Version **1.5.0** zusätzlich:
+- **Kalender-Fenster:** „📅 Kalender-Seite“ öffnet die Kalender-Seite in einem eigenen Fenster; Größe, Position und „maximiert“ werden gemerkt (liegt die Position auf keinem vorhandenen Bildschirm mehr, öffnet es mittig). „← Zeitrechner“ schließt das Kalender-Fenster und holt das Hauptfenster unverändert nach vorn. Einträge, Region und Arten werden zwischen beiden Fenstern abgeglichen. Das Programm endet mit dem letzten Fenster.
+- **Zoom** gemeinsam für alle Fenster, auch unter „🎨 Anzeige“ einstellbar (dieselbe Einstellung wie Strg+Plus/Minus).
+- Alle Neuerungen der Webseite bis Web v28, u. a. die Anzeige-Einstellungen mit den Schriften aus `fonts/` und „⛶ Groß“ im Kalender.
 
 **SmartScreen-Warnung:** Da die .exe nicht digital signiert ist, zeigt Windows beim ersten Start eventuell **„Der Computer wurde durch Windows geschützt“** an. Dann auf **„Weitere Informationen“** → **„Trotzdem ausführen“** klicken. Das ist bei unsignierten Programmen normal. Führe nur eine .exe aus, die du aus einer vertrauenswürdigen Quelle hast oder selbst gebaut hast.
 
@@ -380,7 +385,12 @@ New in version **1.4.0**:
 - **Automatic backup** of your own calendar entries after every change as `.ics` to `Documents\Zeitrechner\Sicherung\zeitrechner-eintraege.ics` (the previous state is kept as `zeitrechner-eintraege-vorher.ics`). The program's own storage remains the main store; if it has no entries, the calendar offers **“Restore”** from the backup. **“📂 Open folder”** shows the folder in Explorer.
 - **“Save as”** for Excel, CSV and .ics starts in `Documents\Zeitrechner`.
 - **Zoom** with Ctrl+Plus / Ctrl+Minus / Ctrl+0 and Ctrl+mouse wheel; the level is remembered.
-- The **“About”** page and **💬 Feedback** (opens GitHub in your default browser); the bottom of the page shows “Windows program 1.4.0 · Web v…”.
+- The **“About”** page and **💬 Feedback** (opens GitHub in your default browser); the bottom of the page shows “Windows program <version> · Web v…”.
+
+New in version **1.5.0**:
+- **Calendar window:** “📅 Calendar page” opens the calendar page in a window of its own; size, position and “maximized” are remembered (if the position is no longer on any screen, it opens centred). “← Time Converter” closes the calendar window and brings the main window to the front unchanged. Entries, region and kinds are kept in step between both windows. The program ends with the last window.
+- **Zoom** shared by all windows, also adjustable under “🎨 Display” (the same setting as Ctrl+Plus/Minus).
+- Everything new on the website up to Web v28, including the display settings with the fonts from `fonts/` and “⛶ Large” in the calendar.
 
 **SmartScreen warning:** Because the .exe is not digitally signed, Windows may show **“Windows protected your PC”** on first launch. Click **“More info”** → **“Run anyway”**. This is normal for unsigned programs. Only run an .exe that you got from a trusted source or built yourself.
 

@@ -316,7 +316,8 @@
     .cal-page .cal-head { padding: 10px 8px 8px 10px; }
     .cal-page h1.cal-title { font-size: 1.125rem; }
   }
-  /* Druck: Monat im Querformat, schwarz auf weiß; Arten an den Zeichen erkennbar (■ Feiertag, ◧ teilweise, ★ einmalig, ▬ Ferien, ◆ besonderer Tag, ● eigener Eintrag) */
+  /* Druck: Monat im Querformat, schwarz auf weiß; Arten an den Zeichen erkennbar (■ Feiertag, ◧ teilweise, ★ einmalig, ▬ Ferien, ◆ besonderer Tag, ● eigener Eintrag).
+     Genau eine A4-Seite (190 mm hoch ohne Rand): feste Zeilenhöhen, 6 Wochenzeilen à 26 mm, höchstens 6 Zeilen je Tag (calendar.js). Mit .cal-page davor, damit die Regeln für die Großansicht (.cal-wide) nicht gewinnen. */
   .print-only { display: none; }
   @page { size: A4 landscape; margin: 10mm; }
   @media print {
@@ -328,21 +329,22 @@
     section.cal-page { border: none; box-shadow: none; border-radius: 0; background: #fff; }
     .cal-page .cal-scroll { padding: 0; }
     .cal-page .cal-main { display: block !important; }
-    .cal-page caption { position: static; width: auto; height: auto; overflow: visible; clip: auto; white-space: normal; caption-side: top; text-align: left; font-size: 14pt; font-weight: 700; color: #000; padding: 0 0 3mm; }
+    .cal-page caption { position: static; width: auto; height: auto; overflow: visible; clip: auto; white-space: normal; caption-side: top; text-align: left; font-size: 13pt; line-height: 16pt; font-weight: 700; color: #000; padding: 0 0 2mm; }
     table.cal-grid { border-collapse: collapse; border-spacing: 0; }
-    .cal-grid th, .cal-grid .cal-kw { color: #000 !important; font-size: 8pt; }
-    .cal-grid .cal-kw { vertical-align: top; padding-top: 1mm; }
-    .cal-grid td.cal-day { height: 27mm; padding: 1mm 1.5mm 2mm; text-align: left; vertical-align: top; overflow: hidden; border: 1px solid #000 !important; border-radius: 0; background: #fff !important; color: #000 !important; box-shadow: none !important; outline: none !important; opacity: 1 !important; }
-    .cal-grid td.out .cal-num { color: #555 !important; font-style: italic; }
-    .cal-grid td .cal-num { display: block; color: #000 !important; font-size: 10pt; }
-    .cal-grid td.is-today .cal-num { text-decoration: underline; }
+    .cal-page .cal-grid th, .cal-page .cal-grid .cal-kw { color: #000 !important; font-size: 8pt; line-height: 10pt; }
+    .cal-page .cal-grid thead th { padding: 0 0 1mm; }
+    .cal-page .cal-grid .cal-kw { vertical-align: top; padding-top: 1mm; }
+    .cal-page .cal-grid td.cal-day { box-sizing: border-box; height: 26mm; padding: 1mm 1.5mm 2mm; line-height: 11pt; text-align: left; vertical-align: top; overflow: hidden; border: 1px solid #000 !important; border-radius: 0; background: #fff !important; color: #000 !important; box-shadow: none !important; outline: none !important; opacity: 1 !important; }
+    .cal-page .cal-grid td.out .cal-num { color: #555 !important; font-style: italic; }
+    .cal-page .cal-grid td .cal-num { display: block; height: 11pt; margin: 0; overflow: hidden; color: #000 !important; font-size: 10pt; line-height: 11pt; }
+    .cal-page .cal-grid td.is-today .cal-num { text-decoration: underline; }
     .cal-grid td.is-school::after, .cal-grid td.is-ownbar::before { background: #000 !important; }
     .cal-mk, .cal-own-mk { display: none !important; }
-    .ci-list { display: block !important; font-size: 7.5pt; line-height: 1.25; color: #000; }
+    .cal-page .ci-list { display: block !important; max-height: 51pt; overflow: hidden; font-size: 7.5pt; line-height: 8.5pt; color: #000; }
     .ci-x { display: block; } .ci-more-s { display: none; } .ci-more-p { display: block; color: #000; }
     .ci .sym, .cal-legend .sym { color: #000 !important; }
-    .cal-legend { color: #000; margin-top: 3mm; font-size: 8pt; }
-    .print-note { font-size: 7pt; margin: 2mm 0 0; color: #000; }
+    .cal-legend { color: #000; margin: 2mm 0 0; font-size: 8pt; line-height: 10pt; }
+    .print-note { font-size: 7pt; line-height: 9pt; margin: 1.5mm 0 0; color: #000; }
   }
   /* Feedback: Knopf in der Kopfzeile (sieht aus wie die Links daneben) und Dialog.
      Gleicher Block in Zeitrechner.html, TimeConverter.html und about.html. */
@@ -444,7 +446,7 @@
 
   <p class="print-only print-note" id="printNote"></p>
   <p class="license no-print" data-t="odbl">Schulferien im Kalender: <a href="https://www.openholidaysapi.org/" target="_blank" rel="noopener">OpenHolidays</a>, Lizenz <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL</a> (nicht MIT)</p>
-  <p class="license no-print"><a href="https://github.com/schelter87/Zeitrechner/blob/main/LICENSE" target="_blank" rel="noopener" data-t="mit">MIT-Lizenz · © 2026 schelter87</a><span class="web-ver"><span class="desk-ver" hidden> · <span class="desk-lbl">Windows-Programm</span> <span class="desk-num"></span></span> · Web v27</span><script>(function (s, d) { if (d && d.version) { s.querySelector('.desk-num').textContent = d.version; s.firstChild.hidden = false; } })(document.currentScript.previousElementSibling, window.zrDesktop); // Exe: Programmversion aus preload.js</script></p>
+  <p class="license no-print"><a href="https://github.com/schelter87/Zeitrechner/blob/main/LICENSE" target="_blank" rel="noopener" data-t="mit">MIT-Lizenz · © 2026 schelter87</a><span class="web-ver"><span class="desk-ver" hidden> · <span class="desk-lbl">Windows-Programm</span> <span class="desk-num"></span></span> · Web v28</span><script>(function (s, d) { if (d && d.version) { s.querySelector('.desk-num').textContent = d.version; s.firstChild.hidden = false; } })(document.currentScript.previousElementSibling, window.zrDesktop); // Exe: Programmversion aus preload.js</script></p>
 </div>
 <!-- Kalender: Schulferien-Daten (caldata.js, ODbL) und Kalender-Code (calendar.js), gemeinsam mit Zeitrechner.html und TimeConverter.html -->
 <script src="caldata.js"></script>

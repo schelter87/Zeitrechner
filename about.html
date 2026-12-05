@@ -328,7 +328,7 @@
 
   <footer>
     <a href="https://github.com/schelter87/Zeitrechner" target="_blank" rel="noopener" id="lnkSource">Quellcode auf GitHub</a>
-    <p class="license"><a href="https://github.com/schelter87/Zeitrechner/blob/main/LICENSE" target="_blank" rel="noopener"><span id="licTxt">MIT-Lizenz</span> · © 2026 schelter87</a><span class="web-ver"><span class="desk-ver" hidden> · <span class="desk-lbl">Windows-Programm</span> <span class="desk-num"></span></span> · Web v27</span><script>(function (s, d) { if (d && d.version) { s.querySelector('.desk-num').textContent = d.version; s.firstChild.hidden = false; } })(document.currentScript.previousElementSibling, window.zrDesktop); // Exe: Programmversion aus preload.js</script></p>
+    <p class="license"><a href="https://github.com/schelter87/Zeitrechner/blob/main/LICENSE" target="_blank" rel="noopener"><span id="licTxt">MIT-Lizenz</span> · © 2026 schelter87</a><span class="web-ver"><span class="desk-ver" hidden> · <span class="desk-lbl">Windows-Programm</span> <span class="desk-num"></span></span> · Web v28</span><script>(function (s, d) { if (d && d.version) { s.querySelector('.desk-num').textContent = d.version; s.firstChild.hidden = false; } })(document.currentScript.previousElementSibling, window.zrDesktop); // Exe: Programmversion aus preload.js</script></p>
   </footer>
 </div>
 
@@ -415,7 +415,7 @@ Die Prüfung rechnet das Kontrastverhältnis nach WCAG 2.2 aus. Text braucht min
 Mit Absicht: Druck, PDF, Excel und CSV bleiben immer im Standard – schwarz auf weiß, Systemschrift, 100 %. So ist ein Protokoll immer gleich gut lesbar und spart Tinte, egal welche Anzeige du gewählt hast.
 
 ### Wie hängen der Zoom im Browser, in den Einstellungen und im Windows-Programm zusammen? {#q-zoom}
-Im Browser gibt es zwei Zooms: den Zoom in den Anzeige-Einstellungen (50–300 %, wird gespeichert) und den eigenen Zoom des Browsers ([[Strg]]+[[+]] / [[Strg]]+[[-]], am Handy mit zwei Fingern). Beide wirken zusammen. Im Windows-Programm gibt es nur einen Zoom, den des Programmfensters ([[Strg]]+[[+]] / [[Strg]]+[[-]] / [[Strg]]+[[0]] und [[Strg]]+Mausrad). Ab Programmversion 1.5.0 lässt er sich auch in den Anzeige-Einstellungen wählen – es ist dieselbe Einstellung.
+Im Browser gibt es zwei Zooms: den Zoom in den Anzeige-Einstellungen (50–300 %, wird gespeichert) und den eigenen Zoom des Browsers ([[Strg]]+[[+]] / [[Strg]]+[[-]], am Handy mit zwei Fingern). Beide wirken zusammen. Im Windows-Programm gibt es nur einen Zoom, den des Programms ([[Strg]]+[[+]] / [[Strg]]+[[-]] / [[Strg]]+[[0]] und [[Strg]]+Mausrad). Ab Programmversion 1.5.0 lässt er sich auch in den Anzeige-Einstellungen wählen – es ist dieselbe Einstellung, und sie gilt für alle Fenster des Programms.
 
 ### Darf ich den Zeitrechner kopieren, verändern oder weitergeben? {#q-fork}
 Ja, ausdrücklich. Der Code steht unter der MIT-Lizenz. Die einzige Bedingung: Copyright-Hinweis und Lizenztext müssen mitgegeben werden. Die Schulferien-Daten stehen unter der ODbL und behalten diese Lizenz; Quelle und Lizenz müssen also auch in Kopien genannt werden. Mehr dazu unter [Forken und Weiterentwickeln](#fork).
@@ -541,9 +541,15 @@ Was im Windows-Programm anders ist (ab Version 1.4.0):
 - **📂 Ordner öffnen** im Kalender öffnet den Sicherungsordner im Explorer.
 - Kann der Ordner nicht angelegt oder beschrieben werden (z. B. gesperrt oder umgeleitet), zeigt der Kalender einen Hinweis; die Einträge bleiben im Programm gespeichert.
 - **Speichern:** Excel, CSV und .ics fragen mit „Speichern unter“ nach dem Ort; der Dialog startet in `Dokumente\Zeitrechner`. Für ein PDF im Druckdialog „Microsoft Print to PDF“ wählen.
-- **Zoom:** [[Strg]]+[[+]] vergrößert, [[Strg]]+[[-]] verkleinert, [[Strg]]+[[0]] setzt auf 100 % zurück; [[Strg]]+Mausrad geht auch. Die Stufe wird gemerkt.
-- **Version:** Unten auf jeder Seite steht „Windows-Programm 1.4.0 · Web v…“.
-- **Kalender groß:** „⛶ Groß“ und die Kalender-Seite kommen mit Version 1.5.0 ins Windows-Programm; die Kalender-Seite öffnet sich dort in einem eigenen Fenster.
+- **Zoom:** [[Strg]]+[[+]] vergrößert, [[Strg]]+[[-]] verkleinert, [[Strg]]+[[0]] setzt auf 100 % zurück; [[Strg]]+Mausrad geht auch. Die Stufe wird gemerkt. Ab 1.5.0 gilt sie für alle Fenster des Programms und lässt sich auch unter „🎨 Anzeige“ → Zoom wählen.
+- **Version:** Unten auf jeder Seite steht „Windows-Programm <Version> · Web v…“, z. B. „Windows-Programm 1.5.0 · Web v28“.
+
+Neu ab Version 1.5.0:
+- **Kalender-Fenster:** „📅 Kalender-Seite“ öffnet die Kalender-Seite in einem eigenen Fenster; das Hauptfenster bleibt, wie es ist. Ist das Kalender-Fenster schon offen, kommt es nach vorn. „← Zeitrechner“ schließt das Kalender-Fenster und holt das Hauptfenster nach vorn, ohne es neu zu laden. „ℹ️ Über“ öffnet sich im jeweiligen Fenster.
+- **Größe und Position** des Kalender-Fensters werden gemerkt, auch „maximiert“. Liegt die gemerkte Position auf keinem vorhandenen Bildschirm mehr (z. B. zweiter Bildschirm abgesteckt), öffnet es mittig auf dem Hauptbildschirm.
+- **Abgleich:** Eigene Einträge, Region, Schulart und Arten werden zwischen beiden Fenstern sofort abgeglichen.
+- Die Fenster sind unabhängig voneinander. Das Programm endet, wenn das letzte Fenster geschlossen wird. Ein zweiter Start des Programms holt das Hauptfenster nach vorn (und öffnet es neu, falls es geschlossen war).
+- **„⛶ Groß“** im Kalender gibt es jetzt auch im Windows-Programm.
 
 Selbst bauen (benötigt Node.js): im Ordner `desktop` die Befehle `npm install` und `npm run dist` ausführen. Die fertige Datei liegt dann unter `desktop/dist/`.
 
@@ -552,7 +558,7 @@ Selbst bauen (benötigt Node.js): im Ordner `desktop` die Befehle `npm install` 
 - **Rechner:** Ziffern, `,` bzw. `.`, `+ - * / ^ ( ) % : !`, [[Enter]] oder `=` rechnet, [[Rücktaste]] löscht ein Zeichen, [[Entf]] die Eingabe, [[Esc]] schließt; Pfeiltasten bewegen im Tastenfeld.
 - **Kalender:** Pfeiltasten (Tag/Woche), [[Bild↑]]/[[Bild↓]] (Monat, mit [[Umschalt]]: Jahr), [[Pos1]]/[[Ende]] (Wochenanfang/-ende), [[Esc]] schließt. Auf der Kalender-Seite öffnet [[Enter]] den gewählten Tag rechts in der Seitenleiste; [[Esc]] führt vom Formular zurück zum Tag und von der Seitenleiste zurück in den Monat.
 - **Diese Seite:** Alles ist mit [[Tab]] erreichbar. In der Suche springt [[Enter]] zum ersten Treffer, [[Esc]] leert die Suche.
-- **Windows-Programm:** [[Strg]]+[[+]] / [[Strg]]+[[-]] / [[Strg]]+[[0]] und [[Strg]]+Mausrad zoomen.
+- **Windows-Programm:** [[Strg]]+[[+]] / [[Strg]]+[[-]] / [[Strg]]+[[0]] und [[Strg]]+Mausrad zoomen (in allen Fenstern gleich).
 - **Anzeige-Einstellungen:** Alles ist mit [[Tab]] erreichbar. Im Farbfeld ändern die Pfeiltasten Sättigung (links/rechts) und Helligkeit (hoch/runter), mit [[Umschalt]] in größeren Schritten; [[Esc]] schließt. Eigene Tastenkürzel gibt es nicht.
 - **Feedback:** [[Tab]] wechselt zwischen den Feldern, [[Esc]] schließt das Fenster; danach steht der Fokus wieder auf dem Knopf „💬 Feedback“.
 
@@ -617,7 +623,7 @@ Das Windows-Programm (ab 1.4.0) legt zusätzlich zum Speicher in `%APPDATA%\Zeit
 | `Dokumente\Zeitrechner\Sicherung\zeitrechner-eintraege.ics` | automatische Sicherung deiner eigenen Kalendereinträge (wie der .ics-Export) |
 | `Dokumente\Zeitrechner\Sicherung\zeitrechner-eintraege-vorher.ics` | der Stand vor der letzten Änderung |
 | `Dokumente\Zeitrechner\Sicherung\zeitrechner-eintraege-<Datum>.ics` | nur wenn alle Einträge gelöscht oder ersetzt wurden: der Stand davor, dauerhaft aufbewahrt |
-| `%APPDATA%\Zeitrechner\settings.json` | nur die Zoomstufe |
+| `%APPDATA%\Zeitrechner\settings.json` | die Zoomstufe und ab 1.5.0 Größe und Position des Kalender-Fensters |
 
 Exporte (Excel, CSV, .ics) landen nur dort, wo du sie im Dialog „Speichern unter“ ablegst. Nichts davon wird ins Internet gesendet.
 
@@ -683,6 +689,7 @@ Du darfst den Zeitrechner forken, kopieren, übersetzen, umbauen und eigene Fass
 - `desktop/` enthält das Windows-Programm (Electron).
 
 # Versionen {#versions}
+- **Web v28, Exe 1.5.0 (05.12.2026):** Windows-Programm 1.5.0: Kalender-Seite in einem eigenen Fenster (Größe und Position werden gemerkt), „⛶ Groß“ im Kalender, Zoom auch unter „🎨 Anzeige“ und gemeinsam für alle Fenster. Das Programm enthält damit alle Neuerungen seit Web v22, u. a. die Anzeige-Einstellungen mit den mitgelieferten Schriften. Auf der Webseite ändern sich nur Texte auf dieser Seite.
 - **Web v27 (05.12.2026):** Kalender groß: Knopf „⛶ Groß“ im Kalender-Fenster und eigene Kalender-Seite („📅 Kalender-Seite“ in der oberen Leiste) mit Einträgen in den Tageszellen, Seitenleiste und Druck im Querformat. Region, Schulart und Arten werden jetzt auch zwischen Tabs abgeglichen. Außerdem: „💬 Feedback“ auch auf der Kalender-Seite, die Überschrift im Kalender-Fenster wird nicht mehr gekürzt (die Knöpfe brechen um), die Farbe für Urlaub ist im hellen Standard-Schema etwas dunkler (besserer Kontrast), und „Web v…“ steht jetzt auch beim Öffnen per Doppelklick unten auf der Seite.
 - **Web v26 (05.12.2026):** Interner Umbau: Kalender-Code und Schulferien-Daten stehen in eigenen Dateien (`calendar.js`, `caldata.js`), gemeinsam für die deutsche und die englische Seite. Sichtbar ändert sich nichts.
 - **Web v25 (05.12.2026):** Geburtstag des Projekts Dokumentensuche (3.12.) als besonderer Tag im Kalender.
@@ -780,7 +787,7 @@ Der Zeitrechner prüft Ihre Farben. Er prüft: Kann man die Schrift gut vom Hint
 Das ist Absicht. Ausdrucke sind immer schwarz auf weiß. Auch PDF, Excel und CSV sehen immer gleich aus. So spart der Drucker Farbe. Und jeder kann das Blatt gut lesen.
 
 ### Welcher Zoom gilt? {#q-zoom}
-Zoom heißt: alles größer oder kleiner machen. Im Browser gibt es 2 Arten von Zoom. Den Zoom im Fenster „Anzeige“. Und den Zoom vom Browser. Den Zoom vom Browser machen Sie mit [[Strg]] und [[+]]. Am Handy machen Sie ihn mit 2 Fingern. Beide Arten wirken zusammen. Im Windows-Programm gibt es nur einen Zoom. Sie machen ihn mit [[Strg]] und [[+]] oder mit [[Strg]] und [[-]]. Ab der Programm-Version 1.5.0 geht das auch im Fenster „Anzeige“.
+Zoom heißt: alles größer oder kleiner machen. Im Browser gibt es 2 Arten von Zoom. Den Zoom im Fenster „Anzeige“. Und den Zoom vom Browser. Den Zoom vom Browser machen Sie mit [[Strg]] und [[+]]. Am Handy machen Sie ihn mit 2 Fingern. Beide Arten wirken zusammen. Im Windows-Programm gibt es nur einen Zoom. Sie machen ihn mit [[Strg]] und [[+]] oder mit [[Strg]] und [[-]]. Ab der Programm-Version 1.5.0 geht das auch im Fenster „Anzeige“. Der Zoom gilt dann in allen Fenstern vom Programm.
 
 ### Darf ich den Zeitrechner kopieren und ändern? {#q-fork}
 Ja, das ist ausdrücklich erlaubt. Der Zeitrechner hat eine Lizenz. Eine Lizenz sind die Regeln für die Nutzung. Die Lizenz heißt MIT-Lizenz. Sie dürfen fast alles. Sie müssen nur den Lizenz-Text mitgeben. Für die Schulferien gelten eigene Regeln. Mehr steht unter [Kopieren und weiterentwickeln](#fork).
@@ -901,6 +908,13 @@ Das kann das Windows-Programm zusätzlich (ab Version 1.4.0):
 - Wenn Sie etwas speichern, fragt das Programm: Wohin? Es schlägt den Ordner „Dokumente“, dann „Zeitrechner“ vor.
 - Mit [[Strg]] und [[+]] wird alles größer. Mit [[Strg]] und [[-]] wird alles kleiner. Mit [[Strg]] und [[0]] ist alles wieder normal.
 
+Neu ab Version 1.5.0:
+- Die Kalender-Seite öffnet sich in einem eigenen Fenster. Drücken Sie dazu oben auf „📅 Kalender-Seite“.
+- Das Programm merkt sich, wie groß das Kalender-Fenster ist und wo es steht.
+- Mit „← Zeitrechner“ schließen Sie das Kalender-Fenster. Dann sehen Sie wieder den Zeitrechner. Dort ist alles noch so wie vorher.
+- Ihre Termine sind in beiden Fenstern gleich.
+- Den Zoom stellen Sie jetzt auch im Fenster „Anzeige“ ein.
+
 ## Mit der Tastatur bedienen {#d-keys}
 - Mit der Taste [[Tab]] springen Sie von Knopf zu Knopf.
 - Mit [[Enter]] kommt eine Rechnung ins Protokoll.
@@ -967,7 +981,7 @@ Der Browser speichert außerdem die Dateien vom Zeitrechner. Das braucht er für
 Wichtig: Sichern Sie Ihre Termine vor dem Löschen.
 
 ## Windows-Programm: Dateien auf dem PC {#p-exe}
-Das Windows-Programm speichert eine Sicherung von Ihren Terminen. Die Sicherung ist eine Datei im Ordner „Dokumente“, dann „Zeitrechner“, dann „Sicherung“. Dort ist auch der Stand vor der letzten Änderung. Außerdem merkt sich das Programm, wie groß Sie die Schrift eingestellt haben. Nichts davon wird ins Internet geschickt.
+Das Windows-Programm speichert eine Sicherung von Ihren Terminen. Die Sicherung ist eine Datei im Ordner „Dokumente“, dann „Zeitrechner“, dann „Sicherung“. Dort ist auch der Stand vor der letzten Änderung. Außerdem merkt sich das Programm den Zoom. Und es merkt sich, wie groß das Kalender-Fenster ist und wo es steht. Nichts davon wird ins Internet geschickt.
 
 > Vielleicht nutzen Sie OneDrive. OneDrive kopiert den Ordner „Dokumente“ ins Internet. Dann ist auch die Sicherung bei OneDrive.
 
@@ -1019,6 +1033,7 @@ Jede Seite ist eine eigene Datei. Die Dateien heißen zum Beispiel „Zeitrechne
 
 # Versionen {#versions}
 Eine Version ist ein Stand vom Programm. Das sind die wichtigsten Versionen:
+- **Web v28 und Windows-Programm 1.5.0 (05.12.2026):** Im Windows-Programm hat die Kalender-Seite jetzt ein eigenes Fenster. Den Zoom stellen Sie dort auch im Fenster „Anzeige“ ein.
 - **Web v27 (05.12.2026):** Der Kalender kann jetzt groß sein. Neu ist auch eine eigene Seite für den Kalender. Die Seite können Sie drucken. Die Farbe für Urlaub ist jetzt etwas dunkler. So ist sie besser zu sehen.
 - **Web v26 (05.12.2026):** Der Kalender steht jetzt in einer eigenen Datei. Sie sehen keinen Unterschied.
 - **Web v25 (05.12.2026):** Im Kalender steht jetzt auch der Geburtstag vom Projekt Dokumentensuche (3. Dezember).
@@ -1112,7 +1127,7 @@ The check calculates the contrast ratio according to WCAG 2.2. Text needs at lea
 On purpose: print, PDF, Excel and CSV always stay standard – black on white, system font, 100 %. That way a report is always equally readable and saves ink, whatever display you chose.
 
 ### How do browser zoom, the zoom setting and the Windows program fit together? {#q-zoom}
-In the browser there are two zooms: the zoom in the display settings (50–300 %, saved) and the browser’s own zoom ([[Ctrl]]+[[+]] / [[Ctrl]]+[[-]], pinch on phones). Both apply together. The Windows program has only one zoom, that of the program window ([[Ctrl]]+[[+]] / [[Ctrl]]+[[-]] / [[Ctrl]]+[[0]] and [[Ctrl]]+mouse wheel). From program version 1.5.0 it can also be chosen in the display settings – it is the same setting.
+In the browser there are two zooms: the zoom in the display settings (50–300 %, saved) and the browser’s own zoom ([[Ctrl]]+[[+]] / [[Ctrl]]+[[-]], pinch on phones). Both apply together. The Windows program has only one zoom, that of the program ([[Ctrl]]+[[+]] / [[Ctrl]]+[[-]] / [[Ctrl]]+[[0]] and [[Ctrl]]+mouse wheel). From program version 1.5.0 it can also be chosen in the display settings – it is the same setting, and it applies to all windows of the program.
 
 ### May I copy, change or share the Time Converter? {#q-fork}
 Yes, explicitly. The code is licensed under the MIT License. The only condition: the copyright notice and the licence text must be included. The school holiday data is licensed under the ODbL and keeps that licence, so the source and licence must also be named in copies. More under [Forking and further development](#fork).
@@ -1238,9 +1253,15 @@ What is different in the Windows program (version 1.4.0 and later):
 - **📂 Open folder** in the calendar opens the backup folder in Explorer.
 - If the folder cannot be created or written to (e.g. locked or redirected), the calendar shows a notice; your entries remain stored in the program.
 - **Saving:** Excel, CSV and .ics ask where to save with “Save as”; the dialog starts in `Documents\Zeitrechner`. For a PDF, choose “Microsoft Print to PDF” in the print dialog.
-- **Zoom:** [[Ctrl]]+[[+]] zooms in, [[Ctrl]]+[[-]] zooms out, [[Ctrl]]+[[0]] resets to 100 %; [[Ctrl]]+mouse wheel works too. The level is remembered.
-- **Version:** the bottom of every page shows “Windows program 1.4.0 · Web v…”.
-- **Large calendar:** “⛶ Large” and the calendar page come to the Windows program with version 1.5.0; there the calendar page opens in a window of its own.
+- **Zoom:** [[Ctrl]]+[[+]] zooms in, [[Ctrl]]+[[-]] zooms out, [[Ctrl]]+[[0]] resets to 100 %; [[Ctrl]]+mouse wheel works too. The level is remembered. From 1.5.0 it applies to all windows of the program and can also be chosen under “🎨 Display” → Zoom.
+- **Version:** the bottom of every page shows “Windows program <version> · Web v…”, e.g. “Windows program 1.5.0 · Web v28”.
+
+New in version 1.5.0:
+- **Calendar window:** “📅 Calendar page” opens the calendar page in a window of its own; the main window stays as it is. If the calendar window is already open, it comes to the front. “← Time Converter” closes the calendar window and brings the main window to the front without reloading it. “ℹ️ About” opens in the window you are in.
+- **Size and position** of the calendar window are remembered, including “maximized”. If the remembered position is no longer on any screen (e.g. a second screen was unplugged), it opens centred on the main screen.
+- **In step:** your own entries, region, school type and kinds are kept in step between both windows immediately.
+- The windows are independent of each other. The program ends when the last window is closed. Starting the program a second time brings the main window to the front (and opens it again if it was closed).
+- **“⛶ Large”** in the calendar is now available in the Windows program too.
 
 Build it yourself (requires Node.js): in the `desktop` folder run `npm install` and `npm run dist`. The finished file is then in `desktop/dist/`.
 
@@ -1249,7 +1270,7 @@ Build it yourself (requires Node.js): in the `desktop` folder run `npm install` 
 - **Calculator:** digits, `.` or `,`, `+ - * / ^ ( ) % : !`, [[Enter]] or `=` calculates, [[Backspace]] deletes a character, [[Delete]] clears the entry, [[Esc]] closes; arrow keys move within the keypad.
 - **Calendar:** arrow keys (day/week), [[Page Up]]/[[Page Down]] (month, with [[Shift]]: year), [[Home]]/[[End]] (start/end of week), [[Esc]] closes. On the calendar page, [[Enter]] opens the selected day in the sidebar on the right; [[Esc]] goes from the form back to the day and from the sidebar back to the month.
 - **This page:** everything can be reached with [[Tab]]. In the search, [[Enter]] jumps to the first result and [[Esc]] clears the search.
-- **Windows program:** [[Ctrl]]+[[+]] / [[Ctrl]]+[[-]] / [[Ctrl]]+[[0]] and [[Ctrl]]+mouse wheel zoom.
+- **Windows program:** [[Ctrl]]+[[+]] / [[Ctrl]]+[[-]] / [[Ctrl]]+[[0]] and [[Ctrl]]+mouse wheel zoom (the same in all windows).
 - **Display settings:** everything can be reached with [[Tab]]. In the colour field the arrow keys change saturation (left/right) and brightness (up/down), with [[Shift]] in bigger steps; [[Esc]] closes. There are no extra keyboard shortcuts.
 - **Feedback:** [[Tab]] moves between the fields, [[Esc]] closes the window; focus then returns to the “💬 Feedback” button.
 
@@ -1314,7 +1335,7 @@ In addition to its storage in `%APPDATA%\Zeitrechner`, the Windows program (1.4.
 | `Documents\Zeitrechner\Sicherung\zeitrechner-eintraege.ics` | automatic backup of your own calendar entries (like the .ics export) |
 | `Documents\Zeitrechner\Sicherung\zeitrechner-eintraege-vorher.ics` | the state before the last change |
 | `Documents\Zeitrechner\Sicherung\zeitrechner-eintraege-<date>.ics` | only if all entries were deleted or replaced: the state before, kept permanently |
-| `%APPDATA%\Zeitrechner\settings.json` | only the zoom level |
+| `%APPDATA%\Zeitrechner\settings.json` | the zoom level and, from 1.5.0, size and position of the calendar window |
 
 Exports (Excel, CSV, .ics) are only saved where you put them in the “Save as” dialog. None of this is sent to the internet.
 
@@ -1380,6 +1401,7 @@ You may fork, copy, translate and rework the Time Converter and publish versions
 - `desktop/` contains the Windows program (Electron).
 
 # Versions {#versions}
+- **Web v28, exe 1.5.0 (5 Dec 2026):** Windows program 1.5.0: calendar page in a window of its own (size and position are remembered), “⛶ Large” in the calendar, zoom also under “🎨 Display” and shared by all windows. The program thus includes everything new since Web v22, including the display settings with the bundled fonts. On the website only texts on this page change.
 - **Web v27 (5 Dec 2026):** large calendar: “⛶ Large” button in the calendar window and a calendar page of its own (“📅 Calendar page” in the top bar) with entries in the day cells, a sidebar and landscape printing. Region, school type and kinds are now also kept in step between tabs. Also: “💬 Feedback” on the calendar page too, the heading in the calendar window is no longer shortened (the buttons wrap instead), the colour for vacation is slightly darker in the light standard scheme (better contrast), and “Web v…” is now also shown at the bottom of the page when you open it by double-click.
 - **Web v26 (5 Dec 2026):** internal restructuring: the calendar code and the school holiday data are in files of their own (`calendar.js`, `caldata.js`), shared by the German and the English page. Nothing visible changes.
 - **Web v25 (5 Dec 2026):** birthday of the project Dokumentensuche (3 Dec) as a special day in the calendar.

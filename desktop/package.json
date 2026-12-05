@@ -1,7 +1,7 @@
 {
   "name": "zeitrechner-desktop",
   "productName": "Zeitrechner",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "author": "schelter87",
   "license": "MIT",
   "description": "Zeitrechner / Time Converter als Windows-Programm",
@@ -33,7 +33,7 @@
     }
   },
   "devDependencies": {
-    "electron": "^45.6.0",
+    "electron": "^45.6.1",
     "electron-builder": "^26.18.0"
   }
 }

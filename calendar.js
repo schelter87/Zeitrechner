@@ -1071,9 +1071,11 @@
         out.push([cls, sym, t]);
       });
       if (!out.length) return '';
-      var h = out.slice(0, 8).map(function (x, i) { return '<span class="' + x[0] + (i >= 3 ? ' ci-x' : '') + '"><span class="sym">' + x[1] + '</span>' + esc(x[2]) + '</span>'; }).join('');
+      // Druck: höchstens 6 Zeilen je Tag (6 Einträge oder 5 und „+n“), damit ein Monat mit 6 Wochenzeilen auf eine A4-Querformat-Seite passt
+      var np = out.length > 6 ? 5 : out.length;
+      var h = out.slice(0, np).map(function (x, i) { return '<span class="' + x[0] + (i >= 3 ? ' ci-x' : '') + '"><span class="sym">' + x[1] + '</span>' + esc(x[2]) + '</span>'; }).join('');
       if (out.length > 3) h += '<span class="ci-more ci-more-s">' + esc(STR.more(out.length - 3)) + '</span>'; // Bildschirm: 3 Zeilen
-      if (out.length > 8) h += '<span class="ci-more ci-more-p">' + esc(STR.more(out.length - 8)) + '</span>'; // Druck: 8 Zeilen
+      if (out.length > np) h += '<span class="ci-more ci-more-p">' + esc(STR.more(out.length - np)) + '</span>';
       return '<span class="ci-list" aria-hidden="true">' + h + '</span>';
     }
     function renderDetail(map) {
