@@ -7,6 +7,15 @@ Die Versionsanzeige in der Fußzeile („Web v…“ in `index.html`, `Zeitrechn
 
 Neue Dateien, die offline verfügbar sein sollen, zusätzlich in die Liste `FILES` in `sw.js` eintragen.
 
+## Anzeige-Einstellungen (display.js, fonts/)
+`display.js` und alle Dateien in `fonts/` (Schriften und Lizenztexte) gehören in die Liste `FILES` in `sw.js`. Bei Änderungen an `display.js` oder `fonts/` ebenfalls `VERSION` in `sw.js` und „Web v…“ hochzählen.
+
+Beim nächsten Bau der Exe (1.5.0) `display.js` in `FILES` und `fonts` in `DIRS` in `desktop/copy-web.js` eintragen. Bis dahin bricht `npm run dist` bewusst mit einer Meldung ab (fehlende Datei `display.js`).
+
+Die Lizenztexte der Schriften (`fonts/LICENSE-*.txt`) nie verändern, auch nicht die Copyright-Zeilen mit Namen oder Adressen. Die Schriftdateien selbst nur unverändert ersetzen. In `about.html` und im Code bei den Schriften nur auf die Lizenzdatei verweisen („siehe Lizenzdatei“).
+
+Standardwerte der Anzeige-Einstellungen dürfen das Aussehen nicht verändern: Neue CSS-Regeln in den Seiten für Schriftgrößen in `rem`, 1-px-Rahmen als `var(--zr-bw, 1px) var(--zr-bs, solid) …`, Rundungen als `calc(Npx * var(--zr-rf, 1))` und Schriftstärken als `max(N, var(--zr-fwb, 400))` schreiben.
+
 ## Windows-Programm (.exe)
 Nach jedem neuen Build (`npm run dist` in `desktop/`) die erzeugte .exe aus `desktop/dist/` zusätzlich nach `releases/` kopieren. Der Ordner `releases/` ist in der `.gitignore` eingetragen und kommt nicht ins Repository.
 

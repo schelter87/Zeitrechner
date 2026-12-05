@@ -14,6 +14,7 @@ This repository contains the program in two languages, each as a standalone file
 | `index.html`         | Startseite / Start page |
 | `about.html`         | Über / About: FAQ, Dokumentation, Datenschutz, Lizenzen (Deutsch, Einfache Sprache, English) |
 | `manifest.json`, `sw.js`, `icons/` | PWA (App-Installation, offline) / PWA (app install, offline) |
+| `display.js`, `fonts/` | Anzeige-Einstellungen und mitgelieferte Schriften (SIL OFL 1.1) / display settings and bundled fonts (SIL OFL 1.1) |
 
 ---
 
@@ -41,6 +42,7 @@ Das Programm läuft komplett offline im Browser. Es muss nichts installiert werd
 - Protokoll mit Zeitstempel für beliebig viele Berechnungen
 - PDF-Export bzw. Druck des Protokolls
 - **Dunkelmodus**: Umschalter oben auf jeder Seite mit „Automatisch“ (folgt der Systemeinstellung), „Hell“ und „Dunkel“. Die Auswahl wird im Browser gespeichert und gilt auf allen Seiten. PDF-Protokoll und Druck bleiben immer hell.
+- **Anzeige-Einstellungen** (Knopf „🎨 Anzeige“ neben dem Farbmodus): 8 Farbschemas inkl. hohem Kontrast, eigene Farben mit Farbwähler und Kontrastprüfung nach WCAG 2.2, Schriften (u. a. Atkinson Hyperlegible, Lexend, OpenDyslexic), Schriftgröße 80–200 %, Zeilen-, Buchstaben- und Wortabstand, Rahmen, Zoom 50–300 %, große Klickflächen, Animationen aus. Gilt auf allen Seiten; Druck, PDF, Excel und CSV bleiben immer Standard. Schriften liegen lokal in `fonts/`, es gibt keine Anfragen an fremde Server.
 - **Über-Seite** (`about.html`, Link „ℹ️ Über“ oben): häufige Fragen, ausführliche Dokumentation, Datenschutz (alle gespeicherten Daten und wie man sie löscht), Lizenzen und Quellen – durchsuchbar und wahlweise auf Deutsch, in Einfacher Sprache oder auf Englisch (`about.html?lang=de`, `?lang=de-einfach`, `?lang=en`).
 
 ### Benutzung
@@ -205,6 +207,9 @@ Alternativ direkt über die [Issues](https://github.com/schelter87/Zeitrechner/i
 Dieses Projekt steht unter der [MIT-Lizenz](LICENSE).<br>
 This project is licensed under the [MIT License](LICENSE).
 
+**Ausnahme – Schriften:** Die Dateien in `fonts/` (Atkinson Hyperlegible, Lexend, OpenDyslexic) stehen **nicht** unter der MIT-Lizenz, sondern unter der SIL Open Font License 1.1. Copyright-Hinweise und Lizenztexte: siehe die Lizenzdateien `fonts/LICENSE-*.txt` (unverändert).<br>
+**Exception – fonts:** the files in `fonts/` (Atkinson Hyperlegible, Lexend, OpenDyslexic) are **not** covered by the MIT License but by the SIL Open Font License 1.1. Copyright notices and licence texts: see the licence files `fonts/LICENSE-*.txt` (unchanged).
+
 **Ausnahme – Schulferien-Daten:** Der Datenblock zwischen `CALDATA:BEGIN` und `CALDATA:END` in `Zeitrechner.html` und `TimeConverter.html` steht **nicht** unter der MIT-Lizenz. Er stammt von [OpenHolidays](https://www.openholidaysapi.org/) ([Daten auf GitHub](https://github.com/openpotato/openholidaysapi.data)) und steht unter der [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Er wurde aufbereitet (nur Schulferien, kompakt kodiert); der Datenstand steht im Kommentar des Blocks. Die Feiertagsregeln selbst werden im Code berechnet und mit OpenHolidays abgeglichen.<br>
 **Exception – school holiday data:** the data block between `CALDATA:BEGIN` and `CALDATA:END` in `Zeitrechner.html` and `TimeConverter.html` is **not** covered by the MIT License. It comes from [OpenHolidays](https://www.openholidaysapi.org/) ([data on GitHub](https://github.com/openpotato/openholidaysapi.data)) and is licensed under the [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/). It has been processed (school holidays only, compactly encoded); the data date is noted in the block’s comment. The public holiday rules themselves are calculated in the code and checked against OpenHolidays.
 
@@ -240,6 +245,7 @@ The program runs entirely offline in your browser. No installation required.
 - Timestamped report for any number of calculations
 - PDF export / printing of the report
 - **Dark mode**: switch at the top of every page with “Auto” (follows the system setting), “Light” and “Dark”. The choice is saved in the browser and applies to all pages. The PDF report and printouts always stay light.
+- **Display settings** (“🎨 Display” button next to the colour mode): 8 colour schemes including high contrast, custom colours with colour picker and WCAG 2.2 contrast check, fonts (including Atkinson Hyperlegible, Lexend, OpenDyslexic), font size 80–200 %, line, letter and word spacing, borders, zoom 50–300 %, large click targets, animations off. Applies to all pages; print, PDF, Excel and CSV always stay standard. Fonts are stored locally in `fonts/`; there are no requests to third-party servers.
 - **About page** (`about.html`, link “ℹ️ About” at the top): FAQ, detailed documentation, privacy (all stored data and how to delete it), licences and sources – searchable and available in German, plain German (“Einfache Sprache”) or English (`about.html?lang=de`, `?lang=de-einfach`, `?lang=en`).
 
 ### Usage
@@ -401,4 +407,4 @@ Alternatively, go directly to the [issues](https://github.com/schelter87/Zeitrec
 
 ### License
 
-This project is licensed under the [MIT License](LICENSE). The school holiday data in the calendar comes from [OpenHolidays](https://www.openholidaysapi.org/) under the [ODbL](https://opendatacommons.org/licenses/odbl/1-0/) – see “Lizenz / License” above.
+This project is licensed under the [MIT License](LICENSE). The school holiday data in the calendar comes from [OpenHolidays](https://www.openholidaysapi.org/) under the [ODbL](https://opendatacommons.org/licenses/odbl/1-0/) – see “Lizenz / License” above. The fonts in `fonts/` are under the SIL Open Font License 1.1 (see the licence files there).

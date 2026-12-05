@@ -5,7 +5,7 @@
  * Der Browser erkennt dann den geänderten Service Worker, lädt alle Dateien neu
  * in einen frischen Cache und löscht den alten.
  */
-const VERSION = 'v23';
+const VERSION = 'v24';
 const CACHE = 'zeitrechner-' + VERSION;
 
 const FILES = [
@@ -14,6 +14,16 @@ const FILES = [
   './Zeitrechner.html',
   './TimeConverter.html',
   './about.html',
+  './display.js',
+  './fonts/atkinson-hyperlegible-latin-400-normal.woff2',
+  './fonts/atkinson-hyperlegible-latin-700-normal.woff2',
+  './fonts/lexend-latin-400-normal.woff2',
+  './fonts/lexend-latin-700-normal.woff2',
+  './fonts/opendyslexic-latin-400-normal.woff2',
+  './fonts/opendyslexic-latin-700-normal.woff2',
+  './fonts/LICENSE-AtkinsonHyperlegible.txt',
+  './fonts/LICENSE-Lexend.txt',
+  './fonts/LICENSE-OpenDyslexic.txt',
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png',

@@ -15,6 +15,8 @@
     if (zrTheme === 'light' || zrTheme === 'dark') document.documentElement.setAttribute('data-theme', zrTheme);
   } catch (e) {}
 </script>
+<!-- Anzeige-Einstellungen (Farben, Schrift, Rahmen, Zoom) vor dem ersten Zeichnen -->
+<script src="display.js"></script>
 <script>
   // PWA (Manifest + Service Worker) nur über http/https, nicht bei file:// oder in Electron
   if (location.protocol === 'https:' || location.protocol === 'http:') {
@@ -64,36 +66,46 @@
   html { scroll-padding-top: 12px; }
   body {
     margin: 0; background: var(--bg); color: var(--text);
-    font-family: "Segoe UI", system-ui, -apple-system, sans-serif; font-size: 16px; line-height: 1.55;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif; font-size: 1rem; line-height: 1.55;
     overflow-wrap: break-word;
   }
-  body.lang-simple { font-size: 17px; line-height: 1.65; }
+  body.lang-simple { font-size: 1.0625rem; line-height: 1.65; }
   .wrap { max-width: 860px; margin: 0 auto; padding: 24px 16px 48px; }
   a { color: var(--accent); }
   a:hover { color: var(--accent-dark); }
-  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: calc(3px * var(--zr-rf, 1)); }
   .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-  .skip { position: absolute; left: 8px; top: -100px; z-index: 10; padding: 8px 14px; border-radius: 8px; background: var(--accent); color: var(--on-accent); font-weight: 600; text-decoration: none; }
+  .skip { position: absolute; left: 8px; top: -100px; z-index: 10; padding: 8px 14px; border-radius: calc(8px * var(--zr-rf, 1)); background: var(--accent); color: var(--on-accent); font-weight: max(600, var(--zr-fwb, 400)); text-decoration: none; }
   .skip:focus { top: 8px; color: var(--on-accent); }
 
   /* Kopfzeile wie im Zeitrechner */
   /* Zeile 1: Farbschema und Sprache (bricht bei Platzmangel um), Zeile 2: Navigation */
   .top-bar { display: flex; flex-direction: column; align-items: stretch; gap: 10px; margin-bottom: 14px; }
   .switches { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; min-width: 0; }
-  .top-nav { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 14px; }
+  .top-nav { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .875rem; }
   .top-nav a { color: var(--muted); text-decoration: none; }
   .top-nav a:hover { color: var(--accent); text-decoration: underline; }
   /* Beide Schalter gleich: Rahmen, Rundung, Höhe, Abstände, aktive Farbe; Text bricht nie um */
-  .switch { display: inline-flex; flex-wrap: nowrap; align-items: stretch; gap: 2px; padding: 2px; border: 1px solid var(--input-border); border-radius: 999px; background: var(--card); margin: 0; max-width: 100%; }
+  .switch { display: inline-flex; flex-wrap: nowrap; align-items: stretch; gap: 2px; padding: 2px; border: var(--zr-bw, 1px) var(--zr-bs, solid) var(--input-border); border-radius: calc(999px * var(--zr-rf, 1)); background: var(--card); margin: 0; max-width: 100%; }
   .switch label { position: relative; display: block; margin: 0; cursor: pointer; }
   .switch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; opacity: 0; cursor: pointer; }
-  .switch label > span, .switch .sw-label { display: block; padding: 4px 10px; border-radius: 999px; font-size: 13px; line-height: 20px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+  .switch label > span, .switch .sw-label { display: block; padding: 4px 10px; border-radius: calc(999px * var(--zr-rf, 1)); font-size: .8125rem; line-height: 1.25rem; font-weight: max(600, var(--zr-fwb, 400)); color: var(--muted); white-space: nowrap; }
   .switch label:hover > span { color: var(--text); }
   .switch input:checked + span { background: var(--accent); color: var(--on-accent); }
   .switch input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
   /* Beschriftung im Rahmen: nicht anklickbar, mit Trennlinie zu den Optionen */
-  .switch .sw-label { color: var(--text); cursor: default; border-radius: 999px 0 0 999px; border-right: 1px solid var(--border); padding-right: 9px; margin-right: 1px; }
-  .switch .sw-icon { font-weight: 400; }
+  .switch .sw-label { color: var(--text); cursor: default; border-radius: calc(999px * var(--zr-rf, 1)) 0 0 calc(999px * var(--zr-rf, 1)); border-right: var(--zr-bw, 1px) var(--zr-bs, solid) var(--border); padding-right: 9px; margin-right: 1px; }
+  .switch .sw-icon { font-weight: max(400, var(--zr-fwb, 400)); }
+  /* Dritter Schalter „🎨 Anzeige“: ein Knopf im gleichen Rahmen, öffnet die Anzeige-Einstellungen (display.js) */
+  .switch button.sw-btn { display: block; margin: 0; padding: 4px 10px; border: 0; border-radius: calc(999px * var(--zr-rf, 1)); background: transparent; font: inherit; font-size: .8125rem; line-height: 1.25rem; font-weight: max(600, var(--zr-fwb, 400)); color: var(--accent); white-space: nowrap; cursor: pointer; }
+  .switch button.sw-btn:hover { background: var(--hl); color: var(--text); }
+  .switch button.sw-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .switches.stacked .switch button.sw-btn { flex: 1 1 auto; text-align: center; }
+  .switches[data-fit="1"] .switch button.sw-btn { padding-left: 7px; padding-right: 7px; }
+  .switches[data-fit="2"] .switch button.sw-btn { padding-left: 5px; padding-right: 5px; }
+  .switches[data-fit="3"] .switch button.sw-btn { padding-left: 3px; padding-right: 3px; }
+  .switches[data-fit="4"] .switch button.sw-btn { padding-left: 5px; padding-right: 5px; font-size: .75rem; }
+  .switches[data-fit="5"] .switch button.sw-btn { padding-left: 3px; padding-right: 3px; font-size: .75rem; }
   /* Untereinander (schmale Bildschirme, per Skript erkannt): beide Rahmen volle Breite, Beschriftungen gleich
      breit (Trennlinien übereinander), Optionen teilen sich den Rest. data-fit = Stufe, falls es eng wird:
      erst weniger Innenabstand (1–3), erst ganz zuletzt 12 px Schrift (4–5). Höhe bleibt immer gleich. */
@@ -105,69 +117,69 @@
   .switches[data-fit="1"] .switch label > span, .switches[data-fit="1"] .sw-label { padding-left: 7px; padding-right: 7px; }
   .switches[data-fit="2"] .switch label > span, .switches[data-fit="2"] .sw-label { padding-left: 5px; padding-right: 5px; }
   .switches[data-fit="3"] .switch label > span, .switches[data-fit="3"] .sw-label { padding-left: 3px; padding-right: 3px; }
-  .switches[data-fit="4"] .switch label > span, .switches[data-fit="4"] .sw-label { padding-left: 5px; padding-right: 5px; font-size: 12px; }
-  .switches[data-fit="5"] .switch label > span, .switches[data-fit="5"] .sw-label { padding-left: 3px; padding-right: 3px; font-size: 12px; }
+  .switches[data-fit="4"] .switch label > span, .switches[data-fit="4"] .sw-label { padding-left: 5px; padding-right: 5px; font-size: .75rem; }
+  .switches[data-fit="5"] .switch label > span, .switches[data-fit="5"] .sw-label { padding-left: 3px; padding-right: 3px; font-size: .75rem; }
 
-  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 22px 24px; box-shadow: 0 1px 3px var(--shadow); margin-bottom: 18px; min-width: 0; }
-  h1 { margin: 0 0 4px; font-size: 28px; line-height: 1.25; }
+  .card { background: var(--card); border: var(--zr-bw, 1px) var(--zr-bs, solid) var(--border); border-radius: calc(12px * var(--zr-rf, 1)); padding: 22px 24px; box-shadow: 0 1px 3px var(--shadow); margin-bottom: 18px; min-width: 0; }
+  h1 { margin: 0 0 4px; font-size: 1.75rem; line-height: 1.25; }
   .sub { margin: 0 0 16px; color: var(--muted); }
-  h2 { font-size: 22px; margin: 0 0 12px; line-height: 1.3; }
-  h3 { font-size: 18px; margin: 20px 0 8px; line-height: 1.35; }
+  h2 { font-size: 1.375rem; margin: 0 0 12px; line-height: 1.3; }
+  h3 { font-size: 1.125rem; margin: 20px 0 8px; line-height: 1.35; }
   p, ul, ol, table, .note { margin: 0 0 12px; }
   ul, ol { padding-left: 22px; }
   li { margin: 3px 0; }
-  code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .92em; background: var(--hl); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
-  kbd { font-family: Consolas, "Cascadia Mono", monospace; font-size: .88em; border: 1px solid var(--input-border); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; background: var(--card); white-space: nowrap; }
+  code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .92em; background: var(--hl); padding: 1px 5px; border-radius: calc(4px * var(--zr-rf, 1)); overflow-wrap: anywhere; }
+  kbd { font-family: Consolas, "Cascadia Mono", monospace; font-size: .88em; border: var(--zr-bw, 1px) var(--zr-bs, solid) var(--input-border); border-bottom-width: 2px; border-radius: calc(4px * var(--zr-rf, 1)); padding: 0 5px; background: var(--card); white-space: nowrap; }
   a { overflow-wrap: anywhere; }
-  .note { border-left: 4px solid var(--warn-border); background: var(--warn-bg); padding: 10px 14px; border-radius: 0 8px 8px 0; }
+  .note { border-left: 4px solid var(--warn-border); background: var(--warn-bg); padding: 10px 14px; border-radius: 0 calc(8px * var(--zr-rf, 1)) calc(8px * var(--zr-rf, 1)) 0; }
   .note p:last-child { margin-bottom: 0; }
-  table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  th, td { text-align: left; vertical-align: top; padding: 7px 8px; border-bottom: 1px solid var(--border); }
-  th { font-size: 12px; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; font-size: .875rem; }
+  th, td { text-align: left; vertical-align: top; padding: 7px 8px; border-bottom: var(--zr-bw, 1px) var(--zr-bs, solid) var(--border); }
+  th { font-size: .75rem; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); }
   td code { word-break: break-all; }
-  mark { background: var(--mark); color: var(--mark-text); border-radius: 2px; padding: 0 1px; }
+  mark { background: var(--mark); color: var(--mark-text); border-radius: calc(2px * var(--zr-rf, 1)); padding: 0 1px; }
 
   /* Suche */
   .search-row { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: flex-end; }
   .search-row .field { flex: 1 1 260px; min-width: 0; }
   .search-row .field.scope { flex: 0 1 200px; }
-  label.lb { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+  label.lb { display: block; font-size: .8125rem; font-weight: max(600, var(--zr-fwb, 400)); color: var(--muted); margin-bottom: 4px; }
   input[type="search"], select {
-    width: 100%; max-width: 100%; font: inherit; font-size: 16px; /* mind. 16 px: kein Hineinzoomen auf dem iPhone */
-    padding: 9px 11px; border: 1px solid var(--input-border); border-radius: 8px; background: var(--input-bg); color: var(--text);
+    width: 100%; max-width: 100%; font: inherit; font-size: 1rem; /* mind. 16 px: kein Hineinzoomen auf dem iPhone */
+    padding: 9px 11px; border: var(--zr-bw, 1px) var(--zr-bs, solid) var(--input-border); border-radius: calc(8px * var(--zr-rf, 1)); background: var(--input-bg); color: var(--text);
   }
   input[type="search"]:focus, select:focus { outline: 3px solid var(--accent); outline-offset: 1px; }
-  .count { margin: 10px 0 0; font-weight: 600; min-height: 1.5em; }
+  .count { margin: 10px 0 0; font-weight: max(600, var(--zr-fwb, 400)); min-height: 1.5em; }
   .hits { margin: 6px 0 0; padding-left: 22px; }
   .hits:empty { display: none; }
-  .hits .in { color: var(--muted); font-size: 14px; }
+  .hits .in { color: var(--muted); font-size: .875rem; }
 
   /* Inhaltsverzeichnis */
   .toc ol { margin: 0; padding-left: 22px; }
-  .toc ul { margin: 2px 0 6px; padding-left: 18px; font-size: 15px; }
+  .toc ul { margin: 2px 0 6px; padding-left: 18px; font-size: .9375rem; }
   .toc a { text-decoration: none; }
   .toc a:hover { text-decoration: underline; }
 
   /* Abschnitte */
   .asec h2[tabindex], .ablock h3[tabindex] { outline-offset: 4px; }
-  .ablock { border-top: 1px solid var(--border); padding-top: 4px; }
+  .ablock { border-top: var(--zr-bw, 1px) var(--zr-bs, solid) var(--border); padding-top: 4px; }
   .asec > h2 + .ablock, .asec > .intro + .ablock { border-top: 0; }
-  details.faq { border: 1px solid var(--border); border-radius: 8px; padding: 0 14px; margin: 8px 0; }
+  details.faq { border: var(--zr-bw, 1px) var(--zr-bs, solid) var(--border); border-radius: calc(8px * var(--zr-rf, 1)); padding: 0 14px; margin: 8px 0; }
   details.faq > summary { cursor: pointer; padding: 10px 0; list-style-position: outside; margin-left: 18px; }
-  details.faq > summary h3 { display: inline; font-size: 17px; margin: 0; }
-  details.faq[open] > summary { border-bottom: 1px solid var(--border); margin-bottom: 10px; }
+  details.faq > summary h3 { display: inline; font-size: 1.0625rem; margin: 0; }
+  details.faq[open] > summary { border-bottom: var(--zr-bw, 1px) var(--zr-bs, solid) var(--border); margin-bottom: 10px; }
   .ext { font-size: .85em; }
 
-  footer { text-align: center; font-size: 13px; color: var(--muted); margin-top: 8px; }
+  footer { text-align: center; font-size: .8125rem; color: var(--muted); margin-top: 8px; }
   footer a { color: var(--muted); }
   footer a:hover { color: var(--accent); }
-  footer .license { margin: 6px 0 0; font-size: 12px; }
+  footer .license { margin: 6px 0 0; font-size: .75rem; }
 
   @media (max-width: 480px) {
     .wrap { padding: 16px 10px 40px; }
     .card { padding: 18px 14px; }
-    h1 { font-size: 24px; }
-    h2 { font-size: 20px; }
+    h1 { font-size: 1.5rem; }
+    h2 { font-size: 1.25rem; }
     details.faq { padding: 0 10px; }
     th, td { padding: 6px 4px; }
   }
@@ -190,55 +202,55 @@
   }
   /* Feedback: Knopf in der Kopfzeile (sieht aus wie die Links daneben) und Dialog.
      Gleicher Block in Zeitrechner.html, TimeConverter.html und about.html. */
-  button.fb-open { font: inherit; font-weight: 400; line-height: inherit; padding: 0; margin: 0; border: 0; border-radius: 3px; background: none; color: var(--muted); cursor: pointer; }
+  button.fb-open { font: inherit; font-weight: max(400, var(--zr-fwb, 400)); line-height: inherit; padding: 0; margin: 0; border: 0; border-radius: calc(3px * var(--zr-rf, 1)); background: none; color: var(--muted); cursor: pointer; }
   button.fb-open:hover { background: none; color: var(--accent); text-decoration: underline; }
   button.fb-open:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   html.fb-lock { overflow: hidden; }
   dialog.fb {
-    padding: 0; border: 1px solid var(--border); border-radius: 14px; background: var(--card); color: var(--text);
-    box-shadow: 0 12px 40px rgba(0,0,0,.35); width: 560px; max-width: calc(100vw - 24px);
+    padding: 0; border: var(--zr-bw, 1px) var(--zr-bs, solid) var(--border); border-radius: calc(14px * var(--zr-rf, 1)); background: var(--card); color: var(--text);
+    box-shadow: 0 12px 40px rgba(0,0,0,.35); width: 35rem; max-width: calc(100vw - 24px);
     max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); overflow: hidden; overscroll-behavior: contain;
-    font-family: "Segoe UI", system-ui, -apple-system, sans-serif; font-size: 15px; line-height: 1.45; text-align: left;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif; font-size: .9375rem; line-height: 1.45; text-align: left;
   }
   dialog.fb::backdrop { background: rgba(0,0,0,.45); }
   .fb-box { display: flex; flex-direction: column; max-height: calc(100vh - 26px); max-height: calc(100dvh - 26px); }
-  .fb-head { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 16px; border-bottom: 1px solid var(--border); flex: none; }
-  .fb-head h2 { flex: 1 1 auto; min-width: 0; margin: 0; font-size: 17px; line-height: 1.3; border-radius: 4px; }
+  .fb-head { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 16px; border-bottom: var(--zr-bw, 1px) var(--zr-bs, solid) var(--border); flex: none; }
+  .fb-head h2 { flex: 1 1 auto; min-width: 0; margin: 0; font-size: 1.0625rem; line-height: 1.3; border-radius: calc(4px * var(--zr-rf, 1)); }
   .fb-head h2:focus { outline: none; }
   .fb-head h2:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   dialog.fb .fb-head button.fb-x { order: 2; }
-  dialog.fb button.fb-x { flex: none; min-width: 44px; min-height: 44px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font: inherit; font-size: 26px; font-weight: 400; line-height: 1; cursor: pointer; }
+  dialog.fb button.fb-x { flex: none; min-width: 44px; min-height: 44px; padding: 0 10px; border: 0; border-radius: calc(8px * var(--zr-rf, 1)); background: transparent; color: var(--muted); font: inherit; font-size: 1.625rem; font-weight: max(400, var(--zr-fwb, 400)); line-height: 1; cursor: pointer; }
   dialog.fb button.fb-x:hover { background: var(--hl); color: var(--text); }
   .fb-body { padding: 12px 16px 4px; overflow-y: auto; overscroll-behavior: contain; min-height: 0; }
   .fb-f { margin: 0 0 12px; }
-  dialog.fb .fb-lb { display: block; margin: 0 0 4px; font-size: 14px; font-weight: 600; color: var(--text); }
-  .fb-hint { margin: 0 0 6px; font-size: 13px; color: var(--muted); }
+  dialog.fb .fb-lb { display: block; margin: 0 0 4px; font-size: .875rem; font-weight: max(600, var(--zr-fwb, 400)); color: var(--text); }
+  .fb-hint { margin: 0 0 6px; font-size: .8125rem; color: var(--muted); }
   dialog.fb select, dialog.fb input.fb-in, dialog.fb textarea {
     display: block; width: 100%; max-width: 100%; height: auto; margin: 0; box-sizing: border-box;
-    font: inherit; font-size: 16px; line-height: 1.4; /* mind. 16 px: kein Hineinzoomen auf dem iPhone */
-    padding: 8px 10px; border: 1px solid var(--input-border); border-radius: 8px; background: var(--input-bg); color: var(--text);
+    font: inherit; font-size: 1rem; line-height: 1.4; /* mind. 16 px: kein Hineinzoomen auf dem iPhone */
+    padding: 8px 10px; border: var(--zr-bw, 1px) var(--zr-bs, solid) var(--input-border); border-radius: calc(8px * var(--zr-rf, 1)); background: var(--input-bg); color: var(--text);
   }
   dialog.fb textarea { resize: vertical; min-height: 7.5em; }
   dialog.fb select:focus, dialog.fb input.fb-in:focus, dialog.fb textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: transparent; }
   dialog.fb [aria-invalid="true"] { border-color: var(--warn); }
-  dialog.fb label.fb-chk { display: flex; align-items: flex-start; gap: 8px; margin: 0; font-size: 15px; font-weight: 600; color: var(--text); cursor: pointer; }
+  dialog.fb label.fb-chk { display: flex; align-items: flex-start; gap: 8px; margin: 0; font-size: .9375rem; font-weight: max(600, var(--zr-fwb, 400)); color: var(--text); cursor: pointer; }
   dialog.fb .fb-chk input { width: 20px; height: 20px; flex: none; margin: 1px 0 0; padding: 0; accent-color: var(--accent); }
   .fb-chk + .fb-hint { margin: 4px 0 0 28px; }
-  .fb-note { margin: 0 0 12px; padding: 8px 12px; border-left: 4px solid var(--warn-border); background: var(--warn-bg); border-radius: 0 8px 8px 0; font-size: 14px; }
-  .fb-pre { margin: 0; padding: 8px 10px; max-height: 12em; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-family: Consolas, "Cascadia Mono", monospace; font-size: 13px; line-height: 1.4; background: var(--hl); color: var(--text); border-radius: 8px; }
-  .fb-long { margin: 6px 0 0; font-size: 13px; color: var(--warn); }
-  .fb-act { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 16px 2px; border-top: 1px solid var(--border); flex: none; }
-  dialog.fb .fb-act button { flex: 1 1 180px; min-height: 44px; margin: 0; padding: 8px 14px; border: 1px solid var(--accent); border-radius: 8px; font: inherit; font-size: 15px; font-weight: 600; line-height: 1.3; cursor: pointer; }
+  .fb-note { margin: 0 0 12px; padding: 8px 12px; border-left: 4px solid var(--warn-border); background: var(--warn-bg); border-radius: 0 calc(8px * var(--zr-rf, 1)) calc(8px * var(--zr-rf, 1)) 0; font-size: .875rem; }
+  .fb-pre { margin: 0; padding: 8px 10px; max-height: 12em; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-family: Consolas, "Cascadia Mono", monospace; font-size: .8125rem; line-height: 1.4; background: var(--hl); color: var(--text); border-radius: calc(8px * var(--zr-rf, 1)); }
+  .fb-long { margin: 6px 0 0; font-size: .8125rem; color: var(--warn); }
+  .fb-act { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 16px 2px; border-top: var(--zr-bw, 1px) var(--zr-bs, solid) var(--border); flex: none; }
+  dialog.fb .fb-act button { flex: 1 1 180px; min-height: 44px; margin: 0; padding: 8px 14px; border: var(--zr-bw, 1px) var(--zr-bs, solid) var(--accent); border-radius: calc(8px * var(--zr-rf, 1)); font: inherit; font-size: .9375rem; font-weight: max(600, var(--zr-fwb, 400)); line-height: 1.3; cursor: pointer; }
   dialog.fb button.fb-gh { background: var(--accent); color: var(--on-accent); }
   dialog.fb button.fb-gh:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
   dialog.fb button.fb-cp { background: var(--card); color: var(--accent); }
   dialog.fb button.fb-cp:hover { background: var(--hl); }
   dialog.fb button:focus-visible, .fb-pre:focus-visible, .fb-chk input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-  .fb-status { margin: 0; padding: 2px 16px 10px; min-height: 1.6em; font-size: 14px; font-weight: 600; flex: none; }
+  .fb-status { margin: 0; padding: 2px 16px 10px; min-height: 1.6em; font-size: .875rem; font-weight: max(600, var(--zr-fwb, 400)); flex: none; }
   .fb-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   @media (max-width: 600px) {
     dialog.fb {
-      width: 100%; max-width: 100%; margin: auto 0 0; border-radius: 16px 16px 0 0; border-bottom: none;
+      width: 100%; max-width: 100%; margin: auto 0 0; border-radius: calc(16px * var(--zr-rf, 1)) calc(16px * var(--zr-rf, 1)) 0 0; border-bottom: none;
       max-height: calc(100vh - 12px); max-height: calc(100dvh - 12px);
       padding-bottom: env(safe-area-inset-bottom); padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right);
     }
@@ -267,6 +279,10 @@
         <label><input type="radio" name="alang" value="de"><span lang="de">Deutsch</span></label>
         <label><input type="radio" name="alang" value="de-einfach"><span lang="de">Einfache Sprache</span></label>
         <label><input type="radio" name="alang" value="en"><span lang="en">English</span></label>
+      </div>
+      <div class="switch" id="dispSwitch" role="group" aria-labelledby="dispLegend" data-zr>
+        <span class="sw-label" aria-hidden="true"><span class="sw-icon">🎨</span> <span id="dispLegend">Anzeige</span></span>
+        <button type="button" class="zr-disp-open sw-btn no-print" id="dispBtn" aria-haspopup="dialog" title="Anzeige-Einstellungen: Farben, Schrift, Rahmen, Zoom">Einstellungen …</button>
       </div>
     </div>
     <nav class="top-nav" id="topNav" aria-label="Navigation">
@@ -312,7 +328,7 @@
 
   <footer>
     <a href="https://github.com/schelter87/Zeitrechner" target="_blank" rel="noopener" id="lnkSource">Quellcode auf GitHub</a>
-    <p class="license"><a href="https://github.com/schelter87/Zeitrechner/blob/main/LICENSE" target="_blank" rel="noopener"><span id="licTxt">MIT-Lizenz</span> · © 2026 schelter87</a><span class="web-ver" hidden><span class="desk-ver" hidden> · <span class="desk-lbl">Windows-Programm</span> <span class="desk-num"></span></span> · Web v23</span><script>(function (s, d) { if (d && d.version) { s.querySelector('.desk-num').textContent = d.version; s.firstChild.hidden = false; s.hidden = false; } else if (/^https?:$/.test(location.protocol)) s.hidden = false; })(document.currentScript.previousElementSibling, window.zrDesktop); // Exe: Programmversion aus preload.js</script></p>
+    <p class="license"><a href="https://github.com/schelter87/Zeitrechner/blob/main/LICENSE" target="_blank" rel="noopener"><span id="licTxt">MIT-Lizenz</span> · © 2026 schelter87</a><span class="web-ver" hidden><span class="desk-ver" hidden> · <span class="desk-lbl">Windows-Programm</span> <span class="desk-num"></span></span> · Web v24</span><script>(function (s, d) { if (d && d.version) { s.querySelector('.desk-num').textContent = d.version; s.firstChild.hidden = false; s.hidden = false; } else if (/^https?:$/.test(location.protocol)) s.hidden = false; })(document.currentScript.previousElementSibling, window.zrDesktop); // Exe: Programmversion aus preload.js</script></p>
   </footer>
 </div>
 
@@ -385,6 +401,18 @@ Der Speicher eines Browsers gehört immer zu einer Adresse und zu einem Programm
 
 ### Warum warnt Windows beim Start der .exe (SmartScreen)? {#q-smartscreen}
 Die .exe ist nicht digital signiert. Windows SmartScreen zeigt bei unsignierten Programmen „Der Computer wurde durch Windows geschützt“. Über „Weitere Informationen“ → „Trotzdem ausführen“ startet das Programm. Führe nur eine .exe aus, die du aus einer vertrauenswürdigen Quelle hast oder selbst gebaut hast.
+
+### Wie mache ich die Schrift größer oder die Farben kontrastreicher? {#q-display}
+Über den Knopf **„🎨 Anzeige“** oben neben Automatisch / Hell / Dunkel (am Handy nur 🎨, auf dieser Seite der dritte Schalter „🎨 Anzeige“). Dort stellst du Schriftgröße (80–200 %), Schriftart, Farbschema (z. B. Hoher Kontrast oder Gelb auf Schwarz), eigene Farben, Rahmen und Zoom ein. Alles wirkt sofort und gilt auf allen Seiten. Mehr unter [Anzeige-Einstellungen](#d-display).
+
+### Was bedeutet „zu schwach“ in der Kontrastprüfung? {#q-contrast}
+Die Prüfung rechnet das Kontrastverhältnis nach WCAG 2.2 aus. Text braucht mindestens 4,5:1 (Stufe AA), besser 7:1 (AAA); Feldrahmen, Fokusrahmen und Markierungen im Kalender brauchen mindestens 3:1. „Zu schwach“ heißt: Das Farbpaar ist für viele Menschen schlecht zu erkennen. „Verbessern“ passt die betroffene eigene Farbe an, bis der Wert reicht. Die mitgelieferten Farbschemas sind alle geprüft.
+
+### Warum sieht der Ausdruck anders aus als der Bildschirm? {#q-display-print}
+Mit Absicht: Druck, PDF, Excel und CSV bleiben immer im Standard – schwarz auf weiß, Systemschrift, 100 %. So ist ein Protokoll immer gleich gut lesbar und spart Tinte, egal welche Anzeige du gewählt hast.
+
+### Wie hängen der Zoom im Browser, in den Einstellungen und im Windows-Programm zusammen? {#q-zoom}
+Im Browser gibt es zwei Zooms: den Zoom in den Anzeige-Einstellungen (50–300 %, wird gespeichert) und den eigenen Zoom des Browsers ([[Strg]]+[[+]] / [[Strg]]+[[-]], am Handy mit zwei Fingern). Beide wirken zusammen. Im Windows-Programm gibt es nur einen Zoom, den des Programmfensters ([[Strg]]+[[+]] / [[Strg]]+[[-]] / [[Strg]]+[[0]] und [[Strg]]+Mausrad). Ab Programmversion 1.5.0 lässt er sich auch in den Anzeige-Einstellungen wählen – es ist dieselbe Einstellung.
 
 ### Darf ich den Zeitrechner kopieren, verändern oder weitergeben? {#q-fork}
 Ja, ausdrücklich. Der Code steht unter der MIT-Lizenz. Die einzige Bedingung: Copyright-Hinweis und Lizenztext müssen mitgegeben werden. Die Schulferien-Daten stehen unter der ODbL und behalten diese Lizenz; Quelle und Lizenz müssen also auch in Kopien genannt werden. Mehr dazu unter [Forken und Weiterentwickeln](#fork).
@@ -470,7 +498,23 @@ Arten, jeweils mit eigener Markierung in der Legende und einzeln ein- und aussch
 Oben rechts zeigt eine Uhr Wochentag, Datum und Uhrzeit mit Sekunden sowie die Zeitzone (z. B. `Europe/Berlin · MEZ (UTC+01:00)`). Sie nutzt nur die Gerätezeit, braucht kein Internet und wird für Bildschirmleser nicht jede Sekunde vorgelesen. Sie erscheint nicht im Druck.
 
 ## Hell und Dunkel {#d-theme}
-Oben auf jeder Seite gibt es den Umschalter **Automatisch / Hell / Dunkel**. „Automatisch“ folgt der Systemeinstellung. Die Wahl wird im Browser gespeichert und gilt auf allen Seiten, auch auf dieser. PDF-Protokoll und Druck bleiben immer hell.
+Oben auf jeder Seite gibt es den Umschalter **Automatisch / Hell / Dunkel**. „Automatisch“ folgt der Systemeinstellung. Die Wahl wird im Browser gespeichert und gilt auf allen Seiten, auch auf dieser. PDF-Protokoll und Druck bleiben immer hell. Weitere Farbschemas, eigene Farben und mehr gibt es in den [Anzeige-Einstellungen](#d-display).
+
+## Anzeige-Einstellungen {#d-display}
+Der Knopf **„🎨 Anzeige“** steht oben neben dem Umschalter Automatisch / Hell / Dunkel (am Handy nur das Symbol 🎨, auf dieser Seite als dritter Schalter). Er öffnet ein Fenster. Alle Änderungen wirken sofort, werden im Browser gespeichert und gelten auf allen Seiten, auch auf der Startseite.
+- **Farbmodus und Farbschema:** Automatisch / Hell / Dunkel ist dieselbe Einstellung wie oben auf der Seite. Dazu gibt es 8 Farbschemas: Standard, Hoher Kontrast hell, Hoher Kontrast dunkel, Gelb auf Schwarz, Weiß auf Blau, Sepia, Creme und Dunkelgrau sanft. Jedes Schema hat ein Gegenstück für den anderen Farbmodus; schaltest du oben auf Hell oder Dunkel, erscheint das passende.
+- **Kontrast erhöhen:** gedämpfte Texte und Rahmen in voller Textfarbe.
+- **Eigene Farben:** Hintergrund, Text, Akzent, Rahmen und Fokusrahmen, getrennt für Hell und Dunkel. Der Farbwähler hat ein Farbfeld (auch mit den Pfeiltasten bedienbar), einen Farbton-Regler, Felder für HEX, RGB, HSL und Farbnamen (z. B. `navy`) und eine Schnellauswahl.
+- **Kontrastprüfung:** zeigt für die wichtigen Farbpaare das Verhältnis nach WCAG 2.2 (AA/AAA) und bietet bei eigenen Farben „Verbessern“ an.
+- **Schrift:** Systemschrift, Atkinson Hyperlegible (für Sehbehinderung entwickelt), Lexend, OpenDyslexic (für Legasthenie), Verdana, Arial, Tahoma, Georgia oder eine eigene installierte Schrift; Größe 80–200 %, Stärke Normal / Halbfett / Fett, Zeilen-, Buchstaben- und Wortabstand.
+- **Rahmen:** Stärke, Art (durchgezogen, gestrichelt, gepunktet, doppelt), Rundung, Fokusrahmen und „Kräftige Rahmen“.
+- **Zoom:** 50–300 % in festen Stufen. Im Windows-Programm gilt der Zoom des Programmfensters (siehe [Zoom](#q-zoom)).
+- **Bedienung:** Links unterstreichen, große Klickflächen (mindestens 44 × 44 Pixel), Animationen ausschalten.
+- **Zurücksetzen:** je Abschnitt (der Farbmodus bleibt) oder alles auf einmal; „Alles zurücksetzen“ stellt auch den Farbmodus wieder auf „Automatisch“.
+
+Im Kalender bleiben Feiertage, Ferien, besondere Tage und eigene Einträge in jedem Farbschema unterscheidbar, weil jede Art neben der Farbe eine eigene Form hat (fette Zahl und Fläche, Schraffur, Balken, ◆, ★, ●). Bei hohem Kontrast und mit „Kontrast erhöhen“ bekommen eigene Einträge zusätzlich ein Zeichen je Kategorie: ● Standard, ▲ Arbeit, ■ Privat, ◆ Geburtstag, ★ Urlaub, ✚ Wichtig.
+
+Druck, PDF, Excel und CSV bleiben immer im Standard (schwarz auf weiß, 100 %). Am iPhone sind Eingabefelder auch bei kleiner Schrift oder kleinem Zoom mindestens 16 Pixel groß, damit Safari beim Antippen nicht hineinzoomt; Zoomen mit zwei Fingern bleibt immer möglich.
 
 ## Als App installieren und offline nutzen {#d-app}
 Die Online-Fassung lässt sich als App installieren (PWA). Sie bekommt ein eigenes Fenster und ein Symbol und funktioniert nach dem ersten Aufruf **ohne Internet**.
@@ -501,6 +545,7 @@ Selbst bauen (benötigt Node.js): im Ordner `desktop` die Befehle `npm install` 
 - **Kalender:** Pfeiltasten (Tag/Woche), [[Bild↑]]/[[Bild↓]] (Monat, mit [[Umschalt]]: Jahr), [[Pos1]]/[[Ende]] (Wochenanfang/-ende), [[Esc]] schließt.
 - **Diese Seite:** Alles ist mit [[Tab]] erreichbar. In der Suche springt [[Enter]] zum ersten Treffer, [[Esc]] leert die Suche.
 - **Windows-Programm:** [[Strg]]+[[+]] / [[Strg]]+[[-]] / [[Strg]]+[[0]] und [[Strg]]+Mausrad zoomen.
+- **Anzeige-Einstellungen:** Alles ist mit [[Tab]] erreichbar. Im Farbfeld ändern die Pfeiltasten Sättigung (links/rechts) und Helligkeit (hoch/runter), mit [[Umschalt]] in größeren Schritten; [[Esc]] schließt. Eigene Tastenkürzel gibt es nicht.
 - **Feedback:** [[Tab]] wechselt zwischen den Feldern, [[Esc]] schließt das Fenster; danach steht der Fokus wieder auf dem Knopf „💬 Feedback“.
 
 ## Feedback geben {#d-feedback}
@@ -529,6 +574,7 @@ Diese Schlüssel legt der Zeitrechner im lokalen Speicher (localStorage) des Bro
 | Schlüssel | Zweck |
 |---|---|
 | `zeitrechner-theme` | Farbschema: Automatisch, Hell oder Dunkel |
+| `zeitrechner-display` | Anzeige-Einstellungen: Farbschema, eigene Farben, Schrift, Rahmen, Zoom und Bedienung (nur gespeichert, wenn etwas vom Standard abweicht) |
 | `zeitrechner-sollzeit` | Sollzeit pro Tag für „Arbeitstage“ |
 | `zeitrechner-calc-mode` | Rechner einfach oder wissenschaftlich |
 | `zeitrechner-calc-angle` | Winkelmaß DEG oder RAD |
@@ -593,11 +639,22 @@ Der Zeitrechner steht unter der [MIT-Lizenz](https://github.com/schelter87/Zeitr
 - Berlin 08.05.2025: [berlin.de](https://www.berlin.de/aktuelles/9188766-958090-einmaliger-feiertag-am-8-mai-2025.html)
 - Berlin 17.06.2028: [Gesetz- und Verordnungsblatt Berlin (PDF)](https://pardok.parlament-berlin.de/starweb/adis/citat/VT/19/gvbl/g24280460.pdf)
 
+## Schriften {#l-fonts}
+Für die Anzeige-Einstellungen liegen drei Schriften im Ordner `fonts/` bei. Sie werden nur aus diesem Ordner geladen, nie von fremden Servern, und nur dann, wenn du sie auswählst. Die Dateien sind unverändert übernommen (Format WOFF2, Zeichensatz „latin“, aus den Fontsource-Paketen). Die Schriften stehen **nicht** unter der MIT-Lizenz, sondern unter der SIL Open Font License 1.1. Die Lizenztexte mit den Copyright-Hinweisen liegen unverändert daneben.
+
+| Schrift | Lizenz | Copyright und Lizenztext |
+|---|---|---|
+| Atkinson Hyperlegible | SIL Open Font License 1.1 | siehe Lizenzdatei [LICENSE-AtkinsonHyperlegible.txt](fonts/LICENSE-AtkinsonHyperlegible.txt) |
+| Lexend | SIL Open Font License 1.1 | siehe Lizenzdatei [LICENSE-Lexend.txt](fonts/LICENSE-Lexend.txt) |
+| OpenDyslexic | SIL Open Font License 1.1, geschützter Schriftname („Reserved Font Name“) | siehe Lizenzdatei [LICENSE-OpenDyslexic.txt](fonts/LICENSE-OpenDyslexic.txt) |
+
+Verdana, Arial, Tahoma, Georgia und eigene installierte Schriften werden nicht mitgeliefert; sie kommen vom Gerät.
+
 ## Windows-Programm {#l-exe}
 Die .exe enthält [Electron](https://www.electronjs.org/) 45 (MIT-Lizenz) und damit Chromium (BSD-Lizenz und weitere Lizenzen). Gebaut wird sie mit electron-builder (MIT-Lizenz). Die Lizenztexte `LICENSE.electron.txt` und `LICENSES.chromium.html` werden mit dem Programm ausgeliefert.
 
 ## Standards und Formate {#l-standards}
-Der Zeitrechner verwendet keine fremden Bibliotheken und keine fremden Schriften (nur Systemschriften). Folgende offene Standards werden ohne Bibliothek selbst umgesetzt: iCalendar (RFC 5545) für .ics-Dateien, Office Open XML für .xlsx-Dateien und ISO 8601 für Kalenderwochen.
+Der Zeitrechner verwendet keine fremden Bibliotheken. Schriften kommen vom Gerät oder – nur auf Wunsch – aus dem mitgelieferten Ordner `fonts/` (siehe [Schriften](#l-fonts)). Folgende offene Standards werden ohne Bibliothek selbst umgesetzt: iCalendar (RFC 5545) für .ics-Dateien, Office Open XML für .xlsx-Dateien und ISO 8601 für Kalenderwochen.
 
 # Forken und Weiterentwickeln {#fork}
 ## Ausdrücklich erwünscht {#f-welcome}
@@ -611,10 +668,12 @@ Du darfst den Zeitrechner forken, kopieren, übersetzen, umbauen und eigene Fass
 ## Aufbau und Werkzeuge {#f-howto}
 - Jede Seite ist eine einzelne HTML-Datei mit eingebettetem CSS und JavaScript, ohne Build-Schritt: `Zeitrechner.html`, `TimeConverter.html`, `index.html`, `about.html`.
 - `manifest.json`, `sw.js` und `icons/` machen die Seite installierbar und offline nutzbar. Bei jeder Änderung `VERSION` in `sw.js` hochzählen.
+- `display.js` (Anzeige-Einstellungen, von allen Seiten geladen) und `fonts/` (Schriften mit Lizenztexten). Beide stehen in `FILES` in `sw.js`.
 - `tools/build-calendar.mjs` aktualisiert die Schulferien aus den OpenHolidays-Daten und prüft die Feiertagsregeln.
 - `desktop/` enthält das Windows-Programm (Electron).
 
 # Versionen {#versions}
+- **Web v24 (05.12.2026):** Anzeige-Einstellungen (Knopf „🎨 Anzeige“): 8 Farbschemas mit hohem Kontrast, eigene Farben mit Farbwähler und Kontrastprüfung nach WCAG 2.2, Schriften für Sehbehinderung und Legasthenie, Schriftgröße und Abstände, Rahmen, Zoom, große Klickflächen, Animationen aus.
 - **Web v23 (03.12.2026):** Geburtstage der Projekte Zeitrechner, Epochalypse und repo2social als besondere Tage im Kalender.
 - **Web v22, Exe 1.4.0 (03.12.2026):** Windows-Programm mit Seite „Über“, Feedback, automatischer Sicherung der eigenen Kalendereinträge in Dokumente\Zeitrechner\Sicherung, „Speichern unter“ in Dokumente\Zeitrechner, Zoom und Versionsanzeige.
 - **Web v20 (03.12.2026):** Knopf „💬 Feedback“: Fehler, Ideen, Hinweise zur Barrierefreiheit, Fragen und Lob als vorausgefülltes Formular auf GitHub öffnen oder als Text kopieren.
@@ -694,6 +753,18 @@ Jeder Browser hat seinen eigenen Speicher. Das Windows-Programm hat auch einen e
 
 ### Warum warnt Windows beim Programm? {#q-smartscreen}
 Das Windows-Programm hat keine digitale Unterschrift. Windows warnt deshalb. Die Warnung heißt „Der Computer wurde durch Windows geschützt“. Drücken Sie auf „Weitere Informationen“. Drücken Sie dann auf „Trotzdem ausführen“. Starten Sie aber nur Programme aus einer sicheren Quelle.
+
+### Wie mache ich die Schrift größer? {#q-display}
+Oben auf der Seite ist der Knopf „🎨 Anzeige“. Am Handy sehen Sie nur das Zeichen 🎨. Drücken Sie auf den Knopf. Ein Fenster geht auf. Dort stellen Sie die Größe von der Schrift ein. Sie können auch eine andere Schrift wählen. Und Sie können andere Farben wählen. Zum Beispiel: gelbe Schrift auf schwarzem Grund. Mehr steht unter [Anzeige einstellen](#d-display).
+
+### Was heißt „zu schwach“ bei den Farben? {#q-contrast}
+Der Zeitrechner prüft Ihre Farben. Er prüft: Kann man die Schrift gut vom Hintergrund unterscheiden? Das nennt man Kontrast. „Zu schwach“ heißt: Der Unterschied ist zu klein. Viele Menschen können das schlecht lesen. Drücken Sie dann auf „Verbessern“. Der Zeitrechner ändert die Farbe ein bisschen. Danach ist sie gut lesbar.
+
+### Warum ist der Ausdruck nicht in meinen Farben? {#q-display-print}
+Das ist Absicht. Ausdrucke sind immer schwarz auf weiß. Auch PDF, Excel und CSV sehen immer gleich aus. So spart der Drucker Farbe. Und jeder kann das Blatt gut lesen.
+
+### Welcher Zoom gilt? {#q-zoom}
+Zoom heißt: alles größer oder kleiner machen. Im Browser gibt es 2 Arten von Zoom. Den Zoom im Fenster „Anzeige“. Und den Zoom vom Browser. Den Zoom vom Browser machen Sie mit [[Strg]] und [[+]]. Am Handy machen Sie ihn mit 2 Fingern. Beide Arten wirken zusammen. Im Windows-Programm gibt es nur einen Zoom. Sie machen ihn mit [[Strg]] und [[+]] oder mit [[Strg]] und [[-]]. Ab der Programm-Version 1.5.0 geht das auch im Fenster „Anzeige“.
 
 ### Darf ich den Zeitrechner kopieren und ändern? {#q-fork}
 Ja, das ist ausdrücklich erlaubt. Der Zeitrechner hat eine Lizenz. Eine Lizenz sind die Regeln für die Nutzung. Die Lizenz heißt MIT-Lizenz. Sie dürfen fast alles. Sie müssen nur den Lizenz-Text mitgeben. Für die Schulferien gelten eigene Regeln. Mehr steht unter [Kopieren und weiterentwickeln](#fork).
@@ -775,7 +846,19 @@ Sie können jede Art ein- und ausschalten. Wählen Sie einmal Ihr Land und Ihr B
 Oben rechts ist eine Uhr. Sie zeigt den Tag, das Datum und die Uhrzeit. Sie zeigt auch die Zeitzone. Die Zeitzone sagt, in welchem Teil der Welt die Uhr gilt. Die Uhr braucht kein Internet. Sie nimmt die Zeit von Ihrem Gerät.
 
 ## Hell und Dunkel {#d-theme}
-Oben auf jeder Seite ist ein Schalter. Dort wählen Sie: Automatisch, Hell oder Dunkel. „Automatisch“ heißt: wie bei Ihrem Gerät eingestellt. Ihre Wahl gilt für alle Seiten vom Zeitrechner. Ausdrucke sind immer hell.
+Oben auf jeder Seite ist ein Schalter. Dort wählen Sie: Automatisch, Hell oder Dunkel. „Automatisch“ heißt: wie bei Ihrem Gerät eingestellt. Ihre Wahl gilt für alle Seiten vom Zeitrechner. Ausdrucke sind immer hell. Noch mehr Farben gibt es unter [Anzeige einstellen](#d-display).
+
+## Anzeige einstellen {#d-display}
+Oben auf der Seite ist der Knopf „🎨 Anzeige“. Drücken Sie darauf. Ein Fenster geht auf. Dort stellen Sie ein, wie der Zeitrechner aussieht. Jede Änderung wirkt sofort. Sie gilt für alle Seiten vom Zeitrechner. Das können Sie einstellen:
+- **Farben:** 8 fertige Farb-Zusammenstellungen. Zum Beispiel „Hoher Kontrast“ oder „Gelb auf Schwarz“. Sie können auch eigene Farben wählen.
+- **Kontrast-Prüfung:** Der Zeitrechner prüft, ob Ihre Farben gut lesbar sind.
+- **Schrift:** die Größe von 80 bis 200 Prozent. Die Art der Schrift. Zum Beispiel OpenDyslexic. Diese Schrift ist für Menschen mit Lese-Rechtschreib-Schwäche gemacht. Atkinson Hyperlegible ist für Menschen gemacht, die schlecht sehen. Sie können auch die Abstände zwischen Zeilen, Buchstaben und Wörtern größer machen.
+- **Rahmen:** dicker, gestrichelt, eckig oder rund.
+- **Zoom:** alles größer oder kleiner, von 50 bis 300 Prozent.
+- **Bedienung:** Links unterstreichen. Große Knöpfe. Keine Bewegungen auf dem Bildschirm.
+- **Zurücksetzen:** Dann ist alles wieder wie am Anfang. Auch Hell und Dunkel steht dann wieder auf „Automatisch“.
+
+Im Kalender sind Feiertage, Ferien und Termine immer gut zu unterscheiden. Sie haben nicht nur eine Farbe. Sie haben auch eine Form. Ausdrucke sind immer schwarz auf weiß.
 
 ## Als App installieren {#d-app}
 Eine App ist ein Programm mit eigenem Symbol. Sie können den Zeitrechner als App installieren. Dann geht er auch ohne Internet.
@@ -801,6 +884,7 @@ Das kann das Windows-Programm zusätzlich (ab Version 1.4.0):
 - Mit [[Enter]] kommt eine Rechnung ins Protokoll.
 - Mit [[Esc]] schließen Sie den Rechner, den Kalender oder das Fenster „Feedback“.
 - Im Kalender wechseln Sie mit den Pfeiltasten den Tag.
+- Im Fenster „Anzeige“ ändern Sie die Farbe im Farbfeld mit den Pfeiltasten.
 - Auf dieser Seite: [[Enter]] in der Suche springt zum ersten Treffer. [[Esc]] löscht die Suche.
 
 ## Rückmeldung geben {#d-feedback}
@@ -833,6 +917,7 @@ Ihr Browser hat einen kleinen Speicher. Dieser Speicher heißt localStorage. Der
 | Name im Speicher | Was ist das? |
 |---|---|
 | `zeitrechner-theme` | Ihre Wahl: Hell, Dunkel oder Automatisch |
+| `zeitrechner-display` | wie der Zeitrechner aussieht: Farben, Schrift, Rahmen und Zoom |
 | `zeitrechner-sollzeit` | Ihre Arbeitszeit pro Tag |
 | `zeitrechner-calc-mode` | welcher Taschenrechner: einfach oder wissenschaftlich |
 | `zeitrechner-calc-angle` | wie der Rechner Winkel misst |
@@ -884,11 +969,17 @@ Diese Seiten zeigen, dass es die einmaligen Feiertage gibt:
 - 08.05.2025 in Berlin: [berlin.de](https://www.berlin.de/aktuelles/9188766-958090-einmaliger-feiertag-am-8-mai-2025.html)
 - 17.06.2028 in Berlin: [Gesetzblatt von Berlin](https://pardok.parlament-berlin.de/starweb/adis/citat/VT/19/gvbl/g24280460.pdf)
 
+## Schriften {#l-fonts}
+Der Zeitrechner bringt 3 Schriften mit: Atkinson Hyperlegible, Lexend und OpenDyslexic. Sie liegen im Ordner `fonts`. Der Zeitrechner lädt sie nicht aus dem Internet. Für diese Schriften gilt eine eigene Lizenz. Sie heißt SIL Open Font License. Wem die Schriften gehören, steht in den Lizenz-Dateien. Die Lizenz-Dateien sind auf Englisch.
+- [Lizenz-Datei für Atkinson Hyperlegible](fonts/LICENSE-AtkinsonHyperlegible.txt)
+- [Lizenz-Datei für Lexend](fonts/LICENSE-Lexend.txt)
+- [Lizenz-Datei für OpenDyslexic](fonts/LICENSE-OpenDyslexic.txt)
+
 ## Windows-Programm {#l-exe}
 Das Windows-Programm nutzt ein fremdes Programm. Es heißt [Electron](https://www.electronjs.org/). Electron hat die MIT-Lizenz. In Electron steckt der Browser Chromium. Chromium hat auch eigene Lizenzen. Die Lizenz-Texte liegen dem Programm bei.
 
 ## Standards {#l-standards}
-Ein Standard ist eine feste Regel für Dateien. Der Zeitrechner nutzt diese Standards: iCalendar für Kalender-Dateien, Office Open XML für Excel-Dateien und ISO 8601 für Kalenderwochen. Der Zeitrechner nutzt keine fremden Programmteile. Er nutzt keine fremden Schriften.
+Ein Standard ist eine feste Regel für Dateien. Der Zeitrechner nutzt diese Standards: iCalendar für Kalender-Dateien, Office Open XML für Excel-Dateien und ISO 8601 für Kalenderwochen. Der Zeitrechner nutzt keine fremden Programmteile. Er lädt keine Schriften aus dem Internet. Die 3 Schriften für die Anzeige bringt er selbst mit.
 
 # Kopieren und weiterentwickeln {#fork}
 ## Das ist erwünscht {#f-welcome}
@@ -904,6 +995,7 @@ Jede Seite ist eine einzelne Datei. Die Dateien heißen zum Beispiel „Zeitrech
 
 # Versionen {#versions}
 Eine Version ist ein Stand vom Programm. Das sind die wichtigsten Versionen:
+- **Web v24 (05.12.2026):** Neu ist der Knopf „🎨 Anzeige“. Dort stellen Sie Farben, Schrift, Rahmen und Zoom ein.
 - **Web v23 (03.12.2026):** Im Kalender stehen jetzt die Geburtstage von 3 Projekten.
 - **Web v22 und Windows-Programm 1.4.0 (03.12.2026):** Das Windows-Programm sichert Termine von allein. Neu im Programm: Hilfe-Seite, Feedback und Zoom.
 - **Web v20 (03.12.2026):** Neuer Knopf „💬 Feedback“. Damit melden Sie Fehler, Ideen, Fragen und Lob.
@@ -979,6 +1071,18 @@ Browser storage always belongs to one address and one program. The website, the 
 
 ### Why does Windows show a warning when starting the .exe (SmartScreen)? {#q-smartscreen}
 The .exe is not digitally signed. For unsigned programs, Windows SmartScreen shows “Windows protected your PC”. Click “More info” → “Run anyway” to start the program. Only run an .exe that you got from a trusted source or built yourself.
+
+### How do I make the text larger or the colours more contrasting? {#q-display}
+Use the **“🎨 Display”** button at the top next to Auto / Light / Dark (on phones only 🎨; on this page the third switch “🎨 Display”). There you set the font size (80–200 %), typeface, colour scheme (e.g. high contrast or yellow on black), custom colours, borders and zoom. Everything takes effect immediately and applies to all pages. More under [Display settings](#d-display).
+
+### What does “too weak” mean in the contrast check? {#q-contrast}
+The check calculates the contrast ratio according to WCAG 2.2. Text needs at least 4.5:1 (level AA), ideally 7:1 (AAA); input borders, the focus ring and calendar markers need at least 3:1. “Too weak” means the colour pair is hard to see for many people. “Improve” adjusts the custom colour concerned until the ratio is sufficient. All built-in colour schemes have been checked.
+
+### Why does the printout look different from the screen? {#q-display-print}
+On purpose: print, PDF, Excel and CSV always stay standard – black on white, system font, 100 %. That way a report is always equally readable and saves ink, whatever display you chose.
+
+### How do browser zoom, the zoom setting and the Windows program fit together? {#q-zoom}
+In the browser there are two zooms: the zoom in the display settings (50–300 %, saved) and the browser’s own zoom ([[Ctrl]]+[[+]] / [[Ctrl]]+[[-]], pinch on phones). Both apply together. The Windows program has only one zoom, that of the program window ([[Ctrl]]+[[+]] / [[Ctrl]]+[[-]] / [[Ctrl]]+[[0]] and [[Ctrl]]+mouse wheel). From program version 1.5.0 it can also be chosen in the display settings – it is the same setting.
 
 ### May I copy, change or share the Time Converter? {#q-fork}
 Yes, explicitly. The code is licensed under the MIT License. The only condition: the copyright notice and the licence text must be included. The school holiday data is licensed under the ODbL and keeps that licence, so the source and licence must also be named in copies. More under [Forking and further development](#fork).
@@ -1064,7 +1168,23 @@ Kinds, each with its own marking in the legend and each can be switched on or of
 At the top right, a clock shows the weekday, date and time with seconds as well as the time zone (e.g. `Europe/London · GMT (UTC+00:00)`). It only uses the device time, needs no internet and is not read out to screen readers every second. It never appears in printouts.
 
 ## Light and dark {#d-theme}
-At the top of every page there is the switch **Auto / Light / Dark**. “Auto” follows the system setting. The choice is saved in the browser and applies to all pages, including this one. The PDF report and printouts always stay light.
+At the top of every page there is the switch **Auto / Light / Dark**. “Auto” follows the system setting. The choice is saved in the browser and applies to all pages, including this one. The PDF report and printouts always stay light. More colour schemes, custom colours and more are in the [Display settings](#d-display).
+
+## Display settings {#d-display}
+The **“🎨 Display”** button is at the top next to the Auto / Light / Dark switch (on phones only the 🎨 symbol, on this page as the third switch). It opens a window. All changes take effect immediately, are saved in the browser and apply to all pages, including the start page.
+- **Colour mode and scheme:** Auto / Light / Dark is the same setting as at the top of the page. There are 8 colour schemes: Standard, High contrast light, High contrast dark, Yellow on black, White on blue, Sepia, Cream and Soft dark grey. Each scheme has a counterpart for the other colour mode; when you switch to Light or Dark at the top, the matching one appears.
+- **Increase contrast:** muted text and borders in full text colour.
+- **Custom colours:** background, text, accent, borders and focus ring, separately for light and dark. The colour picker has a colour field (also usable with the arrow keys), a hue slider, fields for HEX, RGB, HSL and colour names (e.g. `navy`) and quick picks.
+- **Contrast check:** shows the WCAG 2.2 ratio (AA/AAA) for the important colour pairs and offers “Improve” for custom colours.
+- **Font:** system font, Atkinson Hyperlegible (designed for low vision), Lexend, OpenDyslexic (for dyslexia), Verdana, Arial, Tahoma, Georgia or an installed font of your choice; size 80–200 %, weight normal / semibold / bold, line, letter and word spacing.
+- **Borders:** width, style (solid, dashed, dotted, double), corner rounding, focus ring and “Strong borders”.
+- **Zoom:** 50–300 % in fixed steps. In the Windows program the zoom of the program window applies (see [Zoom](#q-zoom)).
+- **Interaction:** underline links, large click targets (at least 44 × 44 pixels), turn off animations.
+- **Reset:** per section (the colour mode stays) or everything at once; “Reset everything” also sets the colour mode back to “Auto”.
+
+In the calendar, public holidays, school holidays, special days and your own entries stay distinguishable in every colour scheme because each kind has its own shape besides its colour (bold number and fill, hatching, bar, ◆, ★, ●). With high contrast and with “Increase contrast”, your own entries also get a symbol per category: ● Standard, ▲ Work, ■ Private, ◆ Birthday, ★ Vacation, ✚ Important.
+
+Print, PDF, Excel and CSV always stay standard (black on white, 100 %). On the iPhone, input fields stay at least 16 pixels even with a small font or zoom so that Safari does not zoom in when you tap them; pinch zoom always remains possible.
 
 ## Install as an app and use offline {#d-app}
 The online version can be installed as an app (PWA). It then gets its own window and icon and works **without internet** after the first visit.
@@ -1095,6 +1215,7 @@ Build it yourself (requires Node.js): in the `desktop` folder run `npm install` 
 - **Calendar:** arrow keys (day/week), [[Page Up]]/[[Page Down]] (month, with [[Shift]]: year), [[Home]]/[[End]] (start/end of week), [[Esc]] closes.
 - **This page:** everything can be reached with [[Tab]]. In the search, [[Enter]] jumps to the first result and [[Esc]] clears the search.
 - **Windows program:** [[Ctrl]]+[[+]] / [[Ctrl]]+[[-]] / [[Ctrl]]+[[0]] and [[Ctrl]]+mouse wheel zoom.
+- **Display settings:** everything can be reached with [[Tab]]. In the colour field the arrow keys change saturation (left/right) and brightness (up/down), with [[Shift]] in bigger steps; [[Esc]] closes. There are no extra keyboard shortcuts.
 - **Feedback:** [[Tab]] moves between the fields, [[Esc]] closes the window; focus then returns to the “💬 Feedback” button.
 
 ## Sending feedback {#d-feedback}
@@ -1123,6 +1244,7 @@ The Time Converter creates these keys in the browser’s local storage (localSto
 | Key | Purpose |
 |---|---|
 | `zeitrechner-theme` | colour scheme: Auto, Light or Dark |
+| `zeitrechner-display` | display settings: colour scheme, custom colours, font, borders, zoom and interaction (only saved when something differs from the standard) |
 | `zeitrechner-sollzeit` | target time per day for “Working days” |
 | `zeitrechner-calc-mode` | basic or scientific calculator |
 | `zeitrechner-calc-angle` | angle unit DEG or RAD |
@@ -1187,11 +1309,22 @@ The Time Converter is licensed under the [MIT License](https://github.com/schelt
 - Berlin 8 May 2025: [berlin.de](https://www.berlin.de/aktuelles/9188766-958090-einmaliger-feiertag-am-8-mai-2025.html)
 - Berlin 17 June 2028: [Berlin law gazette (PDF)](https://pardok.parlament-berlin.de/starweb/adis/citat/VT/19/gvbl/g24280460.pdf)
 
+## Fonts {#l-fonts}
+Three fonts for the display settings are included in the `fonts/` folder. They are only loaded from this folder, never from third-party servers, and only when you choose them. The files are taken over unchanged (WOFF2 format, “latin” character set, from the Fontsource packages). The fonts are **not** under the MIT License but under the SIL Open Font License 1.1. The licence texts with the copyright notices are included unchanged next to them.
+
+| Font | Licence | Copyright and licence text |
+|---|---|---|
+| Atkinson Hyperlegible | SIL Open Font License 1.1 | see licence file [LICENSE-AtkinsonHyperlegible.txt](fonts/LICENSE-AtkinsonHyperlegible.txt) |
+| Lexend | SIL Open Font License 1.1 | see licence file [LICENSE-Lexend.txt](fonts/LICENSE-Lexend.txt) |
+| OpenDyslexic | SIL Open Font License 1.1, Reserved Font Name | see licence file [LICENSE-OpenDyslexic.txt](fonts/LICENSE-OpenDyslexic.txt) |
+
+Verdana, Arial, Tahoma, Georgia and installed fonts of your choice are not included; they come from the device.
+
 ## Windows program {#l-exe}
 The .exe contains [Electron](https://www.electronjs.org/) 45 (MIT License) and therefore Chromium (BSD licence and further licences). It is built with electron-builder (MIT License). The licence texts `LICENSE.electron.txt` and `LICENSES.chromium.html` are shipped with the program.
 
 ## Standards and formats {#l-standards}
-The Time Converter uses no third-party libraries and no third-party fonts (system fonts only). These open standards are implemented without any library: iCalendar (RFC 5545) for .ics files, Office Open XML for .xlsx files and ISO 8601 for calendar weeks.
+The Time Converter uses no third-party libraries. Fonts come from the device or – only if you choose them – from the included `fonts/` folder (see [Fonts](#l-fonts)). These open standards are implemented without any library: iCalendar (RFC 5545) for .ics files, Office Open XML for .xlsx files and ISO 8601 for calendar weeks.
 
 # Forking and further development {#fork}
 ## Explicitly welcome {#f-welcome}
@@ -1205,10 +1338,12 @@ You may fork, copy, translate and rework the Time Converter and publish versions
 ## Structure and tools {#f-howto}
 - Every page is a single HTML file with embedded CSS and JavaScript, without a build step: `Zeitrechner.html`, `TimeConverter.html`, `index.html`, `about.html`.
 - `manifest.json`, `sw.js` and `icons/` make the site installable and usable offline. Increase `VERSION` in `sw.js` with every change.
+- `display.js` (display settings, loaded by every page) and `fonts/` (fonts with licence texts). Both are listed in `FILES` in `sw.js`.
 - `tools/build-calendar.mjs` updates the school holidays from the OpenHolidays data and checks the holiday rules.
 - `desktop/` contains the Windows program (Electron).
 
 # Versions {#versions}
+- **Web v24 (5 Dec 2026):** display settings (“🎨 Display” button): 8 colour schemes including high contrast, custom colours with colour picker and WCAG 2.2 contrast check, fonts for low vision and dyslexia, font size and spacing, borders, zoom, large click targets, animations off.
 - **Web v23 (3 Dec 2026):** birthdays of the projects Zeitrechner, Epochalypse and repo2social as special days in the calendar.
 - **Web v22, exe 1.4.0 (3 Dec 2026):** Windows program with the “About” page, feedback, automatic backup of your own calendar entries to Documents\Zeitrechner\Sicherung, “Save as” starting in Documents\Zeitrechner, zoom and version display.
 - **Web v20 (3 Dec 2026):** “💬 Feedback” button: open bugs, ideas, accessibility issues, questions and praise as a pre-filled form on GitHub or copy them as text.
@@ -1237,21 +1372,21 @@ You may fork, copy, translate and rework the Time Converter and publish versions
       search: 'Hilfe durchsuchen', ph: 'z. B. Feiertage, Datenschutz, Excel …', scope: 'Bereich', all: 'Alles', faq: 'FAQ', doc: 'Dokumentation',
       keys: 'Enter springt zum ersten Treffer, Escape leert die Suche.',
       hits: function (n) { return n === 1 ? '1 Treffer' : n + ' Treffer'; }, none: 'Keine Treffer. Versuche ein anderes Wort.',
-      toc: 'Inhalt', lang: 'Sprache', theme: 'Farbmodus', auto: 'Automatisch', light: 'Hell', dark: 'Dunkel', autoTitle: 'Folgt der Systemeinstellung',
+      toc: 'Inhalt', lang: 'Sprache', theme: 'Farbmodus', auto: 'Automatisch', light: 'Hell', dark: 'Dunkel', autoTitle: 'Folgt der Systemeinstellung', disp: 'Anzeige', dispBtn: 'Einstellungen …', dispTitle: 'Anzeige-Einstellungen: Farben, Schrift, Rahmen, Zoom',
       nav: 'Navigation', source: 'Quellcode auf GitHub', lic: 'MIT-Lizenz', newTab: '(öffnet in neuem Tab)', inSec: 'in', desk: 'Windows-Programm' },
     'de-einfach': { html: 'de', title: 'Über den Zeitrechner (Einfache Sprache)', sub: 'Fragen, Anleitung, Datenschutz und Lizenzen in Einfacher Sprache',
       back: '← Zurück zum Zeitrechner', backHref: 'Zeitrechner.html', home: 'Startseite', skip: 'Zum Inhalt springen',
       search: 'Suchen', ph: 'Ein Wort eingeben, zum Beispiel Kalender', scope: 'Wo suchen?', all: 'Überall', faq: 'Fragen', doc: 'Anleitung',
       keys: 'Mit Enter springen Sie zum ersten Treffer. Mit Escape löschen Sie die Suche.',
       hits: function (n) { return n === 1 ? '1 Treffer gefunden' : n + ' Treffer gefunden'; }, none: 'Nichts gefunden. Probieren Sie ein anderes Wort.',
-      toc: 'Inhalt', lang: 'Sprache', theme: 'Farbmodus', auto: 'Automatisch', light: 'Hell', dark: 'Dunkel', autoTitle: 'Wie bei Ihrem Gerät eingestellt',
+      toc: 'Inhalt', lang: 'Sprache', theme: 'Farbmodus', auto: 'Automatisch', light: 'Hell', dark: 'Dunkel', autoTitle: 'Wie bei Ihrem Gerät eingestellt', disp: 'Anzeige', dispBtn: 'Einstellen', dispTitle: 'Farben, Schrift und Größe einstellen',
       nav: 'Navigation', source: 'Quellcode bei GitHub', lic: 'MIT-Lizenz', newTab: '(öffnet in neuem Tab)', inSec: 'in', desk: 'Windows-Programm' },
     'en': { html: 'en', title: 'About the Time Converter', sub: 'FAQ, documentation, privacy and licences',
       back: '← Back to the Time Converter', backHref: 'TimeConverter.html', home: 'Home', skip: 'Skip to content',
       search: 'Search help', ph: 'e.g. holidays, privacy, Excel …', scope: 'Section', all: 'Everything', faq: 'FAQ', doc: 'Documentation',
       keys: 'Enter jumps to the first result, Escape clears the search.',
       hits: function (n) { return n === 1 ? '1 result' : n + ' results'; }, none: 'No results. Try another word.',
-      toc: 'Contents', lang: 'Language', theme: 'Theme', auto: 'Auto', light: 'Light', dark: 'Dark', autoTitle: 'Follows the system setting',
+      toc: 'Contents', lang: 'Language', theme: 'Theme', auto: 'Auto', light: 'Light', dark: 'Dark', autoTitle: 'Follows the system setting', disp: 'Display', dispBtn: 'Settings …', dispTitle: 'Display settings: colours, font, borders, zoom',
       nav: 'Navigation', source: 'Source code on GitHub', lic: 'MIT License', newTab: '(opens in a new tab)', inSec: 'in', desk: 'Windows program' }
   };
 
@@ -1447,6 +1582,7 @@ You may fork, copy, translate and rework the Time Converter and publish versions
     $('#tocTitle').textContent = u.toc; $('#langLegend').textContent = u.lang;
     $('#themeLegend').textContent = u.theme; $('#thAuto').textContent = u.auto; $('#thLight').textContent = u.light; $('#thDark').textContent = u.dark;
     $('#thAuto').parentNode.title = u.autoTitle;
+    $('#dispLegend').textContent = u.disp; $('#dispBtn').textContent = u.dispBtn; $('#dispBtn').title = u.dispTitle;
     $('.desk-lbl').textContent = u.desk; // Fußzeile in der Exe
     $('#lnkSource').textContent = u.source; $('#licTxt').textContent = u.lic;
     $$('input[name=alang]').forEach(function (r) { r.checked = r.value === LANG; });
@@ -1460,7 +1596,7 @@ You may fork, copy, translate and rework the Time Converter and publish versions
     var box = $('.switches'), sw = $$('.switches > .switch'), labels = $$('.switches .sw-label');
     function clearWidths() { labels.forEach(function (l) { l.style.width = ''; }); }
     box.classList.remove('stacked'); box.removeAttribute('data-fit'); clearWidths();
-    if (sw[1].getBoundingClientRect().top < sw[0].getBoundingClientRect().bottom) return; // eine Zeile
+    if (sw[1].getBoundingClientRect().top < sw[0].getBoundingClientRect().bottom) return; // Farbmodus und Sprache in einer Zeile (der Schalter „Anzeige“ darf darunter umbrechen)
     box.classList.add('stacked');
     for (var lv = 0; lv <= 5; lv++) {
       box.setAttribute('data-fit', lv); clearWidths();
@@ -1481,6 +1617,9 @@ You may fork, copy, translate and rework the Time Converter and publish versions
     requestAnimationFrame(function () { fitPending = false; fitSwitches(); });
   });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitSwitches);
+  // Anzeige-Einstellungen geändert (Schrift, Größe, Zoom …) oder eine Schrift fertig geladen: neu ausrichten
+  document.addEventListener('zr-display', function () { requestAnimationFrame(fitSwitches); });
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function () { requestAnimationFrame(fitSwitches); });
 
   function setLang(lang, first) {
     LANG = lang;
