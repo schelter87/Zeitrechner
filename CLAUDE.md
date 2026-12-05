@@ -7,6 +7,11 @@ Die Versionsanzeige in der Fußzeile („Web v…“ in `index.html`, `Zeitrechn
 
 Neue Dateien, die offline verfügbar sein sollen, zusätzlich in die Liste `FILES` in `sw.js` eintragen.
 
+## Kalender (calendar.js, caldata.js)
+Der Kalender-Code steht nur in `calendar.js` (gemeinsam für `Zeitrechner.html` und `TimeConverter.html`, Texte DE und EN, Sprache aus `<html lang>`). Die Schulferien-Daten stehen in `caldata.js` (ODbL) und werden nur mit `tools/build-calendar.mjs` erzeugt, nie von Hand bearbeitet. `caldata.js` muss vor `calendar.js` geladen werden. Beide Dateien gehören in `FILES` in `sw.js`; bei Änderungen daran ebenfalls `VERSION` in `sw.js` und „Web v…“ hochzählen. Beim nächsten Bau der Exe (1.5.0) `calendar.js` und `caldata.js` in `FILES` in `desktop/copy-web.js` eintragen.
+
+Änderungen am Kalender-Dialog mit einem Vorher/Nachher-Vergleich (DOM und berechnete Stile in vielen Zuständen) prüfen.
+
 ## Anzeige-Einstellungen (display.js, fonts/)
 `display.js` und alle Dateien in `fonts/` (Schriften und Lizenztexte) gehören in die Liste `FILES` in `sw.js`. Bei Änderungen an `display.js` oder `fonts/` ebenfalls `VERSION` in `sw.js` und „Web v…“ hochzählen.
 
@@ -26,6 +31,9 @@ Die Datei `googlee1adf2e0be1d8ac4.html` im Hauptverzeichnis nie löschen, umbene
 
 ## Commit und Push
 Vor jedem Commit und vor jedem Push auf die ausdrückliche Freigabe des Nutzers warten. Eine Freigabe gilt nur für den jeweiligen Vorgang.
+
+## Fehlgeschlagene Tests
+Schlägt ein Test fehl, sofort STOPP: nicht committen, nicht pushen, dem Nutzer berichten und auf seine Freigabe warten. Das gilt auch, wenn die Ursache vermutlich im Testskript liegt. Testerwartungen nicht eigenmächtig anpassen und dann weitermachen. Eine vorab erteilte Freigabe für Commit und Push („nur wenn alle Tests grün sind“) gilt dann nicht mehr.
 
 ## Sprache
 Antworten immer auf Deutsch.

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /*
- * Baut die Schulferien-Daten für den Kalender aus OpenHolidays und schreibt sie in Zeitrechner.html und
- * TimeConverter.html – ausschließlich zwischen <!-- CALDATA:BEGIN --> und <!-- CALDATA:END -->.
+ * Baut die Schulferien-Daten für den Kalender aus OpenHolidays und schreibt sie nach caldata.js (die Datei wird
+ * komplett neu geschrieben). caldata.js wird von Zeitrechner.html und TimeConverter.html vor calendar.js geladen.
  *
  * Quelle: OpenHolidays (https://www.openholidaysapi.org/), Daten-Repository
  *   https://github.com/openpotato/openholidaysapi.data – Lizenz: ODC Open Database License (ODbL),
@@ -24,7 +24,8 @@ const args = process.argv.slice(2);
 const opt = Object.fromEntries(args.filter(a => a.startsWith('--')).map(a => { const [k, v] = a.slice(2).split('='); return [k, v ?? true]; }));
 const SRC = args.find(a => !a.startsWith('--'));
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const FILES = ['Zeitrechner.html', 'TimeConverter.html'];
+const DATA_FILE = 'caldata.js';     // Schulferien-Daten (ODbL), wird hier erzeugt
+const ENGINE_FILE = 'calendar.js';  // Kalender-Code mit dem Block CALENGINE (für --check)
 if (!SRC || !fs.existsSync(path.join(SRC, 'de', 'holidays'))) {
   console.error('Aufruf: node tools/build-calendar.mjs <pfad/zu/openholidaysapi.data/src> [--stand=JJJJ-MM-TT] [--check]');
   process.exit(1);
@@ -113,25 +114,20 @@ out.stand = stand;
 
 const json = JSON.stringify(out).replace(/</g, '\\u003c');
 const block = [
-  '<!-- CALDATA:BEGIN -->',
-  '<!-- Schulferien für den Kalender. Automatisch erzeugt mit tools/build-calendar.mjs, bitte nicht von Hand bearbeiten.',
-  `     Quelle: OpenHolidays (https://www.openholidaysapi.org/, Daten: https://github.com/openpotato/openholidaysapi.data), Stand ${stand}.`,
-  '     Dieser Datenblock steht unter der ODC Open Database License (ODbL) 1.0: https://opendatacommons.org/licenses/odbl/1-0/',
-  `     Aufbereitet: nur Schulferien (Typ „School“), kompakt kodiert; ${Object.keys(out.r).length} Regionen, ${nameList.length} Ferien-Namen. -->`,
-  `<script type="application/json" id="calData">${json}</script>`,
-  '<!-- CALDATA:END -->'
+  '/* CALDATA – Schulferien für den Kalender. Automatisch erzeugt mit tools/build-calendar.mjs, bitte nicht von Hand bearbeiten.',
+  ` * Quelle: OpenHolidays (https://www.openholidaysapi.org/, Daten: https://github.com/openpotato/openholidaysapi.data), Stand ${stand}.`,
+  ' * Dieser Datenblock steht unter der ODC Open Database License (ODbL) 1.0: https://opendatacommons.org/licenses/odbl/1-0/',
+  ` * Aufbereitet: nur Schulferien (Typ „School“), kompakt kodiert; ${Object.keys(out.r).length} Regionen, ${nameList.length} Ferien-Namen.`,
+  ' */',
+  `window.ZR_CALDATA = ${json};`,
+  ''
 ].join('\n');
-for (const f of FILES) {
-  const file = path.join(ROOT, f), html = fs.readFileSync(file, 'utf8');
-  const B = '<!-- CALDATA:BEGIN -->', E = '<!-- CALDATA:END -->', b = html.indexOf(B), e = html.indexOf(E);
-  if (b < 0 || e < b || html.indexOf(B, b + 1) >= 0) { console.error('Markierungen CALDATA fehlen oder sind doppelt in ' + f); process.exit(1); }
-  fs.writeFileSync(file, html.slice(0, b) + block + html.slice(e + E.length));
-}
+fs.writeFileSync(path.join(ROOT, DATA_FILE), block);
 console.log(`Schulferien, Stand ${stand}: ${Object.keys(out.r).length} Regionen, Datenblock ${json.length} Zeichen\n` + report.join('\n'));
 
 // ---- Prüfung: Feiertagsregeln der App gegen OpenHolidays 2020–2030 ----
 function check() {
-  const html = fs.readFileSync(typeof opt.engine === 'string' ? opt.engine : path.join(ROOT, FILES[0]), 'utf8');
+  const html = fs.readFileSync(typeof opt.engine === 'string' ? opt.engine : path.join(ROOT, ENGINE_FILE), 'utf8');
   const m = /\/\/ CALENGINE:BEGIN[\s\S]*?\/\/ CALENGINE:END/.exec(html);
   if (!m) { console.error('CALENGINE-Block nicht gefunden'); process.exitCode = 1; return; }
   const box = {}; vm.runInNewContext(m[0] + '\nthis.Z = ZRCal;', box);

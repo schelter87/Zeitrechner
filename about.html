@@ -328,7 +328,7 @@
 
   <footer>
     <a href="https://github.com/schelter87/Zeitrechner" target="_blank" rel="noopener" id="lnkSource">Quellcode auf GitHub</a>
-    <p class="license"><a href="https://github.com/schelter87/Zeitrechner/blob/main/LICENSE" target="_blank" rel="noopener"><span id="licTxt">MIT-Lizenz</span> · © 2026 schelter87</a><span class="web-ver" hidden><span class="desk-ver" hidden> · <span class="desk-lbl">Windows-Programm</span> <span class="desk-num"></span></span> · Web v25</span><script>(function (s, d) { if (d && d.version) { s.querySelector('.desk-num').textContent = d.version; s.firstChild.hidden = false; s.hidden = false; } else if (/^https?:$/.test(location.protocol)) s.hidden = false; })(document.currentScript.previousElementSibling, window.zrDesktop); // Exe: Programmversion aus preload.js</script></p>
+    <p class="license"><a href="https://github.com/schelter87/Zeitrechner/blob/main/LICENSE" target="_blank" rel="noopener"><span id="licTxt">MIT-Lizenz</span> · © 2026 schelter87</a><span class="web-ver" hidden><span class="desk-ver" hidden> · <span class="desk-lbl">Windows-Programm</span> <span class="desk-num"></span></span> · Web v26</span><script>(function (s, d) { if (d && d.version) { s.querySelector('.desk-num').textContent = d.version; s.firstChild.hidden = false; s.hidden = false; } else if (/^https?:$/.test(location.protocol)) s.hidden = false; })(document.currentScript.previousElementSibling, window.zrDesktop); // Exe: Programmversion aus preload.js</script></p>
   </footer>
 </div>
 
@@ -629,7 +629,7 @@ Safari kann Website-Daten löschen, wenn eine Seite 7 Tage nicht geöffnet wurde
 Der Zeitrechner steht unter der [MIT-Lizenz](https://github.com/schelter87/Zeitrechner/blob/main/LICENSE), Copyright © 2026 schelter87. Du darfst ihn nutzen, kopieren, verändern, zusammenführen, veröffentlichen, verbreiten, unterlizenzieren und verkaufen. Bedingung ist nur, dass der Copyright-Hinweis und der Lizenztext in allen Kopien oder wesentlichen Teilen enthalten sind. Die Software wird ohne Gewährleistung bereitgestellt.
 
 ## Schulferien und Feiertage {#l-data}
-- **Schulferien:** [OpenHolidays](https://www.openholidaysapi.org/) ([Daten auf GitHub](https://github.com/openpotato/openholidaysapi.data)), Lizenz [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/), Datenstand 13.04.2026. Die Daten wurden aufbereitet (nur Schulferien, kompakt kodiert) und stehen im Block zwischen `CALDATA:BEGIN` und `CALDATA:END` in `Zeitrechner.html` und `TimeConverter.html`. Dieser Block steht **nicht** unter der MIT-Lizenz.
+- **Schulferien:** [OpenHolidays](https://www.openholidaysapi.org/) ([Daten auf GitHub](https://github.com/openpotato/openholidaysapi.data)), Lizenz [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/), Datenstand 13.04.2026. Die Daten wurden aufbereitet (nur Schulferien, kompakt kodiert) und stehen in der Datei `caldata.js`. Diese Datei steht **nicht** unter der MIT-Lizenz.
 - **Quelle und Lizenz müssen auch bei Forks und Kopien genannt werden.**
 - **Feiertage:** Die Regeln werden im Code selbst berechnet und nur mit OpenHolidays abgeglichen; es werden dafür keine fremden Daten übernommen.
 
@@ -666,13 +666,15 @@ Du darfst den Zeitrechner forken, kopieren, übersetzen, umbauen und eigene Fass
 - Eine Bitte, keine Bedingung: Mach deutlich, dass es sich um eine eigene Fassung handelt.
 
 ## Aufbau und Werkzeuge {#f-howto}
-- Jede Seite ist eine einzelne HTML-Datei mit eingebettetem CSS und JavaScript, ohne Build-Schritt: `Zeitrechner.html`, `TimeConverter.html`, `index.html`, `about.html`.
+- Jede Seite ist eine HTML-Datei mit eingebettetem CSS und JavaScript, ohne Build-Schritt: `Zeitrechner.html`, `TimeConverter.html`, `index.html`, `about.html`.
+- `calendar.js` enthält den Kalender (Feiertage, besondere Tage, eigene Einträge, .ics) für `Zeitrechner.html` und `TimeConverter.html`, `caldata.js` die Schulferien-Daten (ODbL).
 - `manifest.json`, `sw.js` und `icons/` machen die Seite installierbar und offline nutzbar. Bei jeder Änderung `VERSION` in `sw.js` hochzählen.
 - `display.js` (Anzeige-Einstellungen, von allen Seiten geladen) und `fonts/` (Schriften mit Lizenztexten). Beide stehen in `FILES` in `sw.js`.
-- `tools/build-calendar.mjs` aktualisiert die Schulferien aus den OpenHolidays-Daten und prüft die Feiertagsregeln.
+- `tools/build-calendar.mjs` schreibt `caldata.js` aus den OpenHolidays-Daten neu und prüft die Feiertagsregeln in `calendar.js`.
 - `desktop/` enthält das Windows-Programm (Electron).
 
 # Versionen {#versions}
+- **Web v26 (05.12.2026):** Interner Umbau: Kalender-Code und Schulferien-Daten stehen in eigenen Dateien (`calendar.js`, `caldata.js`), gemeinsam für die deutsche und die englische Seite. Sichtbar ändert sich nichts.
 - **Web v25 (05.12.2026):** Geburtstag des Projekts Dokumentensuche (3.12.) als besonderer Tag im Kalender.
 - **Web v24 (05.12.2026):** Anzeige-Einstellungen (Knopf „🎨 Anzeige“): 8 Farbschemas mit hohem Kontrast, eigene Farben mit Farbwähler und Kontrastprüfung nach WCAG 2.2, Schriften für Sehbehinderung und Legasthenie, Schriftgröße und Abstände, Rahmen, Zoom, große Klickflächen, Animationen aus.
 - **Web v23 (03.12.2026):** Geburtstage der Projekte Zeitrechner, Epochalypse und repo2social als besondere Tage im Kalender.
@@ -992,10 +994,11 @@ Sie dürfen den Zeitrechner kopieren. Sie dürfen ihn ändern und verbessern. Ei
 - Eine Bitte: Schreiben Sie dazu, dass es Ihre eigene Fassung ist.
 
 ## So ist der Zeitrechner gebaut {#f-howto}
-Jede Seite ist eine einzelne Datei. Die Dateien heißen zum Beispiel „Zeitrechner.html“ und „about.html“. Sie brauchen keine zusätzlichen Programme zum Ändern. Ein einfacher Text-Editor reicht. Den ganzen Quellcode finden Sie bei [GitHub](https://github.com/schelter87/Zeitrechner).
+Jede Seite ist eine eigene Datei. Die Dateien heißen zum Beispiel „Zeitrechner.html“ und „about.html“. Der Kalender steht in der Datei „calendar.js“. Die Schulferien stehen in der Datei „caldata.js“. Sie brauchen keine zusätzlichen Programme zum Ändern. Ein einfacher Text-Editor reicht. Den ganzen Quellcode finden Sie bei [GitHub](https://github.com/schelter87/Zeitrechner).
 
 # Versionen {#versions}
 Eine Version ist ein Stand vom Programm. Das sind die wichtigsten Versionen:
+- **Web v26 (05.12.2026):** Der Kalender steht jetzt in einer eigenen Datei. Sie sehen keinen Unterschied.
 - **Web v25 (05.12.2026):** Im Kalender steht jetzt auch der Geburtstag vom Projekt Dokumentensuche (3. Dezember).
 - **Web v24 (05.12.2026):** Neu ist der Knopf „🎨 Anzeige“. Dort stellen Sie Farben, Schrift, Rahmen und Zoom ein.
 - **Web v23 (03.12.2026):** Im Kalender stehen jetzt die Geburtstage von 3 Projekten.
@@ -1301,7 +1304,7 @@ Safari may delete website data if a page has not been opened for 7 days. Your ow
 The Time Converter is licensed under the [MIT License](https://github.com/schelter87/Zeitrechner/blob/main/LICENSE), copyright © 2026 schelter87. You may use, copy, modify, merge, publish, distribute, sublicense and sell it. The only condition is that the copyright notice and the licence text are included in all copies or substantial portions. The software is provided without warranty.
 
 ## School holidays and public holidays {#l-data}
-- **School holidays:** [OpenHolidays](https://www.openholidaysapi.org/) ([data on GitHub](https://github.com/openpotato/openholidaysapi.data)), licensed under the [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/), data as of 13 April 2026. The data has been processed (school holidays only, compactly encoded) and sits in the block between `CALDATA:BEGIN` and `CALDATA:END` in `Zeitrechner.html` and `TimeConverter.html`. This block is **not** covered by the MIT License.
+- **School holidays:** [OpenHolidays](https://www.openholidaysapi.org/) ([data on GitHub](https://github.com/openpotato/openholidaysapi.data)), licensed under the [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/), data as of 13 April 2026. The data has been processed (school holidays only, compactly encoded) and sits in the file `caldata.js`. This file is **not** covered by the MIT License.
 - **The source and licence must also be named in forks and copies.**
 - **Public holidays:** the rules are calculated in the code itself and only checked against OpenHolidays; no third-party data is taken over for them.
 
@@ -1338,13 +1341,15 @@ You may fork, copy, translate and rework the Time Converter and publish versions
 - A request, not a condition: make it clear that it is a version of your own.
 
 ## Structure and tools {#f-howto}
-- Every page is a single HTML file with embedded CSS and JavaScript, without a build step: `Zeitrechner.html`, `TimeConverter.html`, `index.html`, `about.html`.
+- Every page is an HTML file with embedded CSS and JavaScript, without a build step: `Zeitrechner.html`, `TimeConverter.html`, `index.html`, `about.html`.
+- `calendar.js` contains the calendar (public holidays, special days, your own entries, .ics) for `Zeitrechner.html` and `TimeConverter.html`, `caldata.js` the school holiday data (ODbL).
 - `manifest.json`, `sw.js` and `icons/` make the site installable and usable offline. Increase `VERSION` in `sw.js` with every change.
 - `display.js` (display settings, loaded by every page) and `fonts/` (fonts with licence texts). Both are listed in `FILES` in `sw.js`.
-- `tools/build-calendar.mjs` updates the school holidays from the OpenHolidays data and checks the holiday rules.
+- `tools/build-calendar.mjs` rewrites `caldata.js` from the OpenHolidays data and checks the holiday rules in `calendar.js`.
 - `desktop/` contains the Windows program (Electron).
 
 # Versions {#versions}
+- **Web v26 (5 Dec 2026):** internal restructuring: the calendar code and the school holiday data are in files of their own (`calendar.js`, `caldata.js`), shared by the German and the English page. Nothing visible changes.
 - **Web v25 (5 Dec 2026):** birthday of the project Dokumentensuche (3 Dec) as a special day in the calendar.
 - **Web v24 (5 Dec 2026):** display settings (“🎨 Display” button): 8 colour schemes including high contrast, custom colours with colour picker and WCAG 2.2 contrast check, fonts for low vision and dyslexia, font size and spacing, borders, zoom, large click targets, animations off.
 - **Web v23 (3 Dec 2026):** birthdays of the projects Zeitrechner, Epochalypse and repo2social as special days in the calendar.

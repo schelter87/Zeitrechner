@@ -14,6 +14,7 @@ This repository contains the program in two languages, each as a standalone file
 | `index.html`         | Startseite / Start page |
 | `about.html`         | Über / About: FAQ, Dokumentation, Datenschutz, Lizenzen (Deutsch, Einfache Sprache, English) |
 | `manifest.json`, `sw.js`, `icons/` | PWA (App-Installation, offline) / PWA (app install, offline) |
+| `calendar.js`, `caldata.js` | Kalender (gemeinsam für beide Sprachen) und Schulferien-Daten (ODbL) / calendar (shared by both languages) and school holiday data (ODbL) |
 | `display.js`, `fonts/` | Anzeige-Einstellungen und mitgelieferte Schriften (SIL OFL 1.1) / display settings and bundled fonts (SIL OFL 1.1) |
 
 ---
@@ -210,12 +211,12 @@ This project is licensed under the [MIT License](LICENSE).
 **Ausnahme – Schriften:** Die Dateien in `fonts/` (Atkinson Hyperlegible, Lexend, OpenDyslexic) stehen **nicht** unter der MIT-Lizenz, sondern unter der SIL Open Font License 1.1. Copyright-Hinweise und Lizenztexte: siehe die Lizenzdateien `fonts/LICENSE-*.txt` (unverändert).<br>
 **Exception – fonts:** the files in `fonts/` (Atkinson Hyperlegible, Lexend, OpenDyslexic) are **not** covered by the MIT License but by the SIL Open Font License 1.1. Copyright notices and licence texts: see the licence files `fonts/LICENSE-*.txt` (unchanged).
 
-**Ausnahme – Schulferien-Daten:** Der Datenblock zwischen `CALDATA:BEGIN` und `CALDATA:END` in `Zeitrechner.html` und `TimeConverter.html` steht **nicht** unter der MIT-Lizenz. Er stammt von [OpenHolidays](https://www.openholidaysapi.org/) ([Daten auf GitHub](https://github.com/openpotato/openholidaysapi.data)) und steht unter der [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Er wurde aufbereitet (nur Schulferien, kompakt kodiert); der Datenstand steht im Kommentar des Blocks. Die Feiertagsregeln selbst werden im Code berechnet und mit OpenHolidays abgeglichen.<br>
-**Exception – school holiday data:** the data block between `CALDATA:BEGIN` and `CALDATA:END` in `Zeitrechner.html` and `TimeConverter.html` is **not** covered by the MIT License. It comes from [OpenHolidays](https://www.openholidaysapi.org/) ([data on GitHub](https://github.com/openpotato/openholidaysapi.data)) and is licensed under the [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/). It has been processed (school holidays only, compactly encoded); the data date is noted in the block’s comment. The public holiday rules themselves are calculated in the code and checked against OpenHolidays.
+**Ausnahme – Schulferien-Daten:** Die Datei `caldata.js` steht **nicht** unter der MIT-Lizenz. Er stammt von [OpenHolidays](https://www.openholidaysapi.org/) ([Daten auf GitHub](https://github.com/openpotato/openholidaysapi.data)) und steht unter der [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Er wurde aufbereitet (nur Schulferien, kompakt kodiert); der Datenstand steht im Kommentar am Anfang der Datei. Die Feiertagsregeln selbst werden im Code berechnet und mit OpenHolidays abgeglichen.<br>
+**Exception – school holiday data:** the file `caldata.js` is **not** covered by the MIT License. It comes from [OpenHolidays](https://www.openholidaysapi.org/) ([data on GitHub](https://github.com/openpotato/openholidaysapi.data)) and is licensed under the [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/). It has been processed (school holidays only, compactly encoded); the data date is noted in the comment at the top of the file. The public holiday rules themselves are calculated in the code and checked against OpenHolidays.
 
 **Schulferien aktualisieren / Updating school holidays:**
 1. `git clone --depth 1 -b develop https://github.com/openpotato/openholidaysapi.data`
-2. `node tools/build-calendar.mjs <pfad>/openholidaysapi.data/src` – ersetzt nur den Bereich zwischen den Markierungen / only replaces the area between the markers
+2. `node tools/build-calendar.mjs <pfad>/openholidaysapi.data/src` – schreibt `caldata.js` neu / rewrites `caldata.js`
 3. `node tools/build-calendar.mjs <pfad>/openholidaysapi.data/src --check` – vergleicht die Feiertagsregeln mit OpenHolidays 2020–2030 / compares the holiday rules with OpenHolidays 2020–2030
 4. `VERSION` in `sw.js` und „Web v…“ hochzählen / increase `VERSION` in `sw.js` and “Web v…”
 
